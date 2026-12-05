@@ -1750,35 +1750,15 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
 .pal-foot .kbd { min-width: 18px; padding: 2px 4px; }
 @media (max-width: 639px) { .pal-foot { display: none; } dialog[open].dlg-palette { padding-top: 12px; } }
 
-/* Resume / CV */
-.cv-wrap { padding: 20px 12px 32px; }
-@media (min-width: 640px) { .cv-wrap { padding: 32px 40px 48px; } }
-.paper {
-  max-width: 794px; margin: 0 auto; padding: 52px 56px; border-radius: 6px;
-  background: #ffffff; color: #27272a; font-family: var(--font-sans); font-size: 12.5px; line-height: 1.55;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 30px 80px -24px rgba(0, 0, 0, 0.55);
-  -webkit-print-color-adjust: exact; print-color-adjust: exact;
-}
-.paper h1 { margin: 0; font-size: 25px; font-weight: 600; letter-spacing: -0.03em; color: #09090b; line-height: 1.2; }
-.paper .cv-role { margin-top: 3px; font-size: 13px; color: #52525b; }
-.paper .cv-contact { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 12px; font-family: var(--font-mono); font-size: 10.5px; color: #3f3f46; }
-.paper .cv-contact a { color: inherit; }
-.paper h2 { margin: 22px 0 8px; padding-bottom: 5px; border-bottom: 1px solid #e4e4e7; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a; }
-.paper p { margin: 0; }
-.cv-entry + .cv-entry { margin-top: 11px; }
-.cv-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.cv-entry-title { font-weight: 600; font-size: 13px; color: #09090b; letter-spacing: -0.01em; }
-.cv-entry-date { flex: none; font-family: var(--font-mono); font-size: 10.5px; color: #71717a; white-space: nowrap; }
-.cv-entry-sub { color: #52525b; }
-.paper ul { margin: 4px 0 0; padding-left: 15px; }
-.paper li { margin-top: 2px; }
-.paper li::marker { color: #a1a1aa; }
-.paper strong { font-weight: 600; color: #09090b; }
-.paper code { font-family: var(--font-mono); font-size: 0.9em; }
-.cv-skills { display: grid; grid-template-columns: 150px 1fr; gap: 3px 14px; }
-.cv-skills dt { font-weight: 500; color: #09090b; }
-.cv-skills dd { margin: 0; color: #3f3f46; }
-@media (max-width: 639px) { .paper { padding: 28px 20px; } .cv-skills { grid-template-columns: 1fr; } .cv-skills dd { margin-bottom: 6px; } .cv-entry-head { flex-direction: column; gap: 0; } }
+/* Resume / CV: the PDF itself, shown by the browser's viewer */
+.dlg-cv .panel { display: flex; flex-direction: column; overflow: hidden; }
+.cv-frame { display: block; flex: 1; width: 100%; min-height: 0; border: 0; background: var(--surface-2); }
+.cv-fallback { flex: 1; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 32px 24px; text-align: center; }
+.cv-fallback-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); }
+.cv-fallback-icon .icon { width: 24px; height: 24px; }
+.cv-fallback h3 { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+.cv-fallback p { margin: 0; max-width: 34ch; color: var(--text-2); font-size: 14px; }
+.cv-fallback-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
 
 /* Toasts */
 .toasts { position: fixed; left: 50%; bottom: 24px; z-index: 1000; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; width: max-content; max-width: calc(100vw - 24px); }
@@ -1797,9 +1777,8 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
 .noscript { max-width: 640px; margin: 80px auto; padding: 0 24px; color: var(--text-2); }
 
 /* ==========================================================================
-   Print — prints the CV when triggered from the resume preview
+   Print — ink-friendly version of the page
    ========================================================================== */
-#print-root { display: none; }
 @media print {
   @page { size: A4; margin: 12mm 14mm; }
   /* Printing always uses light ink-friendly colours, whatever the on-screen theme. */
@@ -1816,9 +1795,6 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
   .tabs, .tk-all summary { display: none !important; }
   .tk-all > *:not(summary) { display: block !important; }
   .card, .pub, .tl-item, .stack-row, .row, .lang { break-inside: avoid; }
-  html.print-cv body > *:not(#print-root) { display: none !important; }
-  html.print-cv #print-root { display: block; }
-  html.print-cv .paper { box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
 }
 
 /* ==========================================================================
@@ -1989,7 +1965,6 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
   </footer>
 </div>
 
-<div id="print-root" aria-hidden="true"></div>
 
 <dialog class="dlg-palette" id="dlg-palette" aria-label="Command menu">
   <div class="panel pal" tabindex="-1">
@@ -2099,7 +2074,6 @@ const ICONS = {
   copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
-  printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
   cap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
@@ -2850,49 +2824,29 @@ function readerHTML(post) {
   </div>`;
 }
 
-function resumeHTML() {
-  const p = D.profile, c = D.contact;
-  const entry = (title, sub, date, inner = "") =>
-    `<div class="cv-entry"><div class="cv-entry-head"><span class="cv-entry-title">${title}</span><span class="cv-entry-date">${esc(date)}</span></div>${sub ? `<div class="cv-entry-sub">${sub}</div>` : ""}${inner}</div>`;
-  return `<div class="paper">
-    <h1>${esc(p.name)}</h1>
-    <div class="cv-role">${esc(p.role)} · ${esc(p.focus)}</div>
-    <div class="cv-contact">
-      <span>${esc(p.location)}</span>
-      ${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}
-      ${c.phone ? `<span>${esc(c.phone)}</span>` : ""}
-      ${c.github ? `<a href="${esc(c.github)}"${extAttrs}>${esc(shortUrl(c.github))}</a>` : ""}
-      ${c.linkedin ? `<a href="${esc(c.linkedin)}"${extAttrs}>${esc(shortUrl(c.linkedin))}</a>` : ""}
-    </div>
-    <h2>Summary</h2>
-    <p>${inline(p.bio.join(" "))}</p>
-    <h2>Technical skills</h2>
-    <dl class="cv-skills">${D.skills.map((g) => `<dt>${esc(g.group)}</dt><dd>${esc(g.items.join(", "))}</dd>`).join("")}</dl>
-    <h2>Experience</h2>
-    ${D.experience.map((e) => entry(esc(e.role), `${esc(e.org)} · ${esc(e.location)}`, fmtRange(e.start, e.end),
-      `<ul>${e.bullets.map((b) => `<li>${inline(b)}</li>`).join("")}</ul>`)).join("")}
-    <h2>Projects</h2>
-    ${D.projects.map((pr) => entry(esc(pr.title), esc(pr.stack.join(", ")), pr.year, `<ul><li>${esc(pr.summary)}</li></ul>`)).join("")}
-    <h2>Education</h2>
-    ${D.education.map((e) => entry(esc(e.degree), `${esc(e.school)} · ${esc(e.location)}`, fmtRange(e.start, e.end),
-      e.coursework?.length ? `<div class="cv-entry-sub">Coursework: ${esc(e.coursework.join(", "))}</div>` : "")).join("")}
-    <h2>Publications</h2>
-    ${D.publications.map((pb) => entry(`“${esc(pb.title)}”`, `${esc(pb.venue)}${pb.role ? ` · ${esc(pb.role)}` : ""}`, pb.year)).join("")}
-    <h2>Certifications</h2>
-    <ul>${D.certifications.map((ce) => `<li><strong>${esc(ce.title)}</strong>, ${esc(ce.issuer)} (${esc(fmtMonth(ce.date))})${ce.credentialId ? `, ID <code>${esc(ce.credentialId)}</code>` : ""}</li>`).join("")}</ul>
-    <h2>Languages &amp; volunteering</h2>
-    <p>${D.languages.map((l) => `${esc(l.name)} (${esc(l.level)}${l.learning ? `, learning ${esc(l.learning)}` : ""})`).join(" · ")}</p>
-    ${D.volunteering.map((v) => entry(`${esc(v.role)}, ${esc(v.org)}`, esc(v.location), v.date, `<ul><li>${inline(v.description)}</li></ul>`)).join("")}
-  </div>`;
-}
+/* Resume dialog: embeds the PDF in D.resume.pdfUrl exactly as it is (the browser's own PDF viewer
+   renders it, with its zoom, page and print controls). Phones and tablets, and browsers without an
+   inline PDF viewer, get a card with Open / Download buttons instead. */
+const canShowPdfInline = () =>
+  navigator.pdfViewerEnabled !== false && !matchMedia("(hover: none) and (pointer: coarse)").matches;
 
 function resumeDialogHTML() {
   const pdf = D.resume?.pdfUrl;
-  const extra =
-    (hasValue(pdf) ? `<a class="btn btn-ghost" href="${esc(pdf)}" download aria-label="Download CV (PDF)">${icon("download")}<span class="hide-sm">Download CV (PDF)</span></a>` : "") +
-    `<button class="btn btn-ghost" type="button" data-print-cv aria-label="Print or save as PDF">${icon("printer")}<span class="hide-sm">Print / Save as PDF</span></button>`;
+  const title = `${D.profile.name} — CV (PDF)`;
+  const openBtn = (cls, label) => `<a class="btn ${cls}" href="${esc(pdf)}" target="_blank" rel="noopener" aria-label="Open CV (PDF) in a new tab">${icon("external")}<span${cls === "btn-ghost" ? ' class="hide-sm"' : ""}>${label}</span></a>`;
+  const dlBtn = (cls, label) => `<a class="btn ${cls}" href="${esc(pdf)}" download aria-label="Download CV (PDF)">${icon("download")}<span${cls === "btn-ghost" ? ' class="hide-sm"' : ""}>${label}</span></a>`;
+  const extra = hasValue(pdf) ? openBtn("btn-ghost", "Open") + dlBtn("btn-ghost", "Download CV (PDF)") : "";
   const updated = D.resume?.updated ? `<span class="mono hide-sm" style="color:var(--text-3)">Updated ${esc(fmtMonth(D.resume.updated))}</span>` : "";
-  return `<div class="panel panel-scroll" tabindex="-1">${dlgBar(`<span>Resume</span>${updated}`, "file", extra, "Close resume preview")}<div class="cv-wrap">${resumeHTML()}</div></div>`;
+  let body;
+  if (!hasValue(pdf)) body = `<div class="cv-fallback"><p>${todoMark("TODO: add your CV PDF to assets/ and set resume.pdfUrl")}</p></div>`;
+  else if (canShowPdfInline()) body = `<iframe class="cv-frame" src="${esc(pdf)}" title="${esc(title)}"></iframe>`;
+  else body = `<div class="cv-fallback">
+      <span class="cv-fallback-icon">${icon("file")}</span>
+      <h3>${esc(title)}</h3>
+      <p>Your browser can't show the PDF here. Open it in your PDF viewer or download it.</p>
+      <div class="cv-fallback-actions">${openBtn("btn-primary", "Open PDF")}${dlBtn("btn-secondary", "Download")}</div>
+    </div>`;
+  return `<div class="panel" tabindex="-1">${dlgBar(`<span>Resume</span>${updated}`, "file", extra, "Close resume")}${body}</div>`;
 }
 
 /* ==========================================================================
@@ -2996,15 +2950,6 @@ function downloadCV() {
   document.body.appendChild(a);
   a.click();
   a.remove();
-}
-
-function printCV() {
-  const root = $("#print-root");
-  root.innerHTML = resumeHTML();
-  document.documentElement.classList.add("print-cv");
-  const cleanup = () => { document.documentElement.classList.remove("print-cv"); root.innerHTML = ""; window.removeEventListener("afterprint", cleanup); };
-  window.addEventListener("afterprint", cleanup);
-  window.print();
 }
 
 /* ==========================================================================
@@ -3315,7 +3260,7 @@ function route() {
 
 function setupEvents() {
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-action], [data-open-project], [data-nav-project], [data-open-post], [data-nav-post], [data-close], [data-print-cv], [data-copy-code], [data-copy-link], [data-filter]");
+    const t = e.target.closest("[data-action], [data-open-project], [data-nav-project], [data-open-post], [data-nav-post], [data-close], [data-copy-code], [data-copy-link], [data-filter]");
     if (!t) return;
     const ds = t.dataset;
     if (ds.action === "copy-email") return copyEmail();
@@ -3324,7 +3269,6 @@ function setupEvents() {
     if (ds.openProject || ds.navProject) return openProject(ds.openProject || ds.navProject);
     if (ds.openPost || ds.navPost) return openPost(ds.openPost || ds.navPost);
     if ("close" in ds) return Dialogs.close(t.closest("dialog"));
-    if ("printCv" in ds) return printCV();
     if ("copyCode" in ds) {
       const ok = await copyText($("code", t.closest(".code")).textContent);
       const label = $("span", t);
