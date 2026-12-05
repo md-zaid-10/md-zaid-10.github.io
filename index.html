@@ -14,6 +14,11 @@
    Conventions
    - Dates: "YYYY-MM" (or "YYYY-MM-DD" for writing). `end: null` = "Present".
    - Inline text supports a tiny markdown subset: **bold**, `code`, [text](url).
+   - Languages: English is the default. A `de: { … }` object next to the English
+     fields holds the German version of those fields (anything missing falls back
+     to English). UI labels live in `i18n` below this object.
+   - Numbers inside text: write {n:4806} or {pct:86}; they are formatted per language
+     ("4,806" / "4.806", "86%" / "86 %").
    - Placeholders: any string starting with "TODO" renders as a clearly marked
      TODO chip on the page (never as a broken link). Search for TODO to find them all.
    - projects[].diagram picks one of the built-in architecture illustrations:
@@ -36,6 +41,11 @@ const PORTFOLIO_DATA = {
     description:
       "M.Sc. Artificial Intelligence student at BTU Cottbus building LLM applications, RAG systems, agentic search workflows, data pipelines and FastAPI services.",
     siteUrl: "", // e.g. "https://mohammedzaid.dev" — used for canonical + social tags
+    de: {
+      title: "Mohammedzaid Bhatti — AI/ML Engineer · LLM-Anwendungen, RAG, Agenten & MLOps",
+      description:
+        "Masterstudium Künstliche Intelligenz an der BTU Cottbus: LLM-Anwendungen, RAG-Systeme, agentische Suche, Datenpipelines und FastAPI-Services.",
+    },
   },
 
   profile: {
@@ -60,6 +70,14 @@ const PORTFOLIO_DATA = {
       open: true,
       label: "Open to Working Student & AI/ML Internship Roles",
       region: "Germany",
+      de: { label: "Offen für Werkstudenten- und Praktikumsstellen im KI/ML-Bereich", region: "Deutschland" },
+    },
+    de: {
+      location: "Cottbus, Deutschland",
+      timezoneAbbr: ["MEZ", "MESZ"],
+      headline: "Ich sorge dafür, dass LLMs auf Basis echter Daten antworten – statt etwas aus der Luft zu greifen.",
+      intro:
+        "Masterstudium Künstliche Intelligenz an der BTU Cottbus. Ich baue Retrieval-Pipelines, Agenten, die ihre Tools selbst wählen, und die Services, die sie in Produktion bringen.",
     },
   },
 
@@ -76,9 +94,9 @@ const PORTFOLIO_DATA = {
   },
 
   skills: [
-    { group: "Programming", items: ["Python", "SQL", "Java", "C/C++"] },
+    { group: "Programming", de: { group: "Programmierung" }, items: ["Python", "SQL", "Java", "C/C++"] },
     {
-      group: "Generative AI & LLMs",
+      group: "Generative AI & LLMs", de: { group: "Generative KI & LLMs" },
       items: ["LLM Applications", "RAG", "AI Agents", "Prompt Engineering", "Tool Calling", "LangChain", "LangGraph", "Hugging Face Transformers", "LangSmith"],
     },
     {
@@ -86,23 +104,23 @@ const PORTFOLIO_DATA = {
       items: ["TensorFlow", "PyTorch", "Keras", "Scikit-learn", "Pandas", "NumPy", "Transfer Learning", "Fine-tuning", "Model Evaluation"],
     },
     {
-      group: "Backend, Data & MLOps",
+      group: "Backend, Data & MLOps", de: { group: "Backend, Daten & MLOps" },
       items: ["FastAPI", "REST APIs", "AsyncIO", "Multi-threading", "PostgreSQL", "Docker", "MLflow", "DVC", "GitHub Actions", "CI/CD", "Apache Airflow"],
     },
-    { group: "Databases & Retrieval", items: ["MySQL", "MongoDB", "SQLite", "ChromaDB", "FAISS", "Vector Search"] },
-    { group: "Developer Tools", items: ["Git", "GitHub", "Linux", "VS Code"] },
+    { group: "Databases & Retrieval", de: { group: "Datenbanken & Retrieval" }, items: ["MySQL", "MongoDB", "SQLite", "ChromaDB", "FAISS", "Vector Search"] },
+    { group: "Developer Tools", de: { group: "Entwicklungstools" }, items: ["Git", "GitHub", "Linux", "VS Code"] },
   ],
 
   // Core tools shown as logo tiles in the Toolkit section (the full list above sits behind "Show all").
   toolkit: [
-    { group: "LLM & Agents", items: ["LangChain", "LangGraph", "Hugging Face", "LangSmith", "ChromaDB"] },
-    { group: "Machine learning", items: ["Python", "TensorFlow", "PyTorch", "Keras", "Scikit-learn", "Pandas"] },
+    { group: "LLM & Agents", de: { group: "LLMs & Agenten" }, items: ["LangChain", "LangGraph", "Hugging Face", "LangSmith", "ChromaDB"] },
+    { group: "Machine learning", de: { group: "Machine Learning" }, items: ["Python", "TensorFlow", "PyTorch", "Keras", "Scikit-learn", "Pandas"] },
     { group: "Backend & MLOps", items: ["FastAPI", "PostgreSQL", "Docker", "MLflow", "DVC", "GitHub Actions"] },
   ],
 
   projectFilters: [
-    { id: "all", label: "All" },
-    { id: "llm", label: "LLM & Agents" },
+    { id: "all", label: "All", de: { label: "Alle" } },
+    { id: "llm", label: "LLM & Agents", de: { label: "LLMs & Agenten" } },
     { id: "ml", label: "ML & NLP" },
     { id: "mlops", label: "MLOps & Backend" },
   ],
@@ -117,6 +135,11 @@ const PORTFOLIO_DATA = {
       summary:
         "A multi-turn document assistant that remembers the conversation, rewrites follow-ups before retrieval, and grounds every answer in retrieved sources.",
       metric: "Multi-Turn RAG + LangSmith",
+      de: {
+        summary:
+          "Ein Dokumenten-Assistent für Gespräche über mehrere Runden: Er merkt sich den Verlauf, formuliert Rückfragen vor dem Retrieval um und stützt jede Antwort auf gefundene Quellen.",
+        metric: "Multi-Turn-RAG + LangSmith",
+      },
       stack: ["LangChain", "Groq / LLaMA 3", "ChromaDB", "Hugging Face", "LangSmith"],
       repo: "", // TODO: paste the repository URL once it is public (empty = no repo button or badge)
       demo: null,
@@ -154,6 +177,11 @@ const PORTFOLIO_DATA = {
       summary:
         "A LangGraph agent that decides per query whether to search Wikipedia, ArXiv or the web, then reasons over the results across multiple steps.",
       metric: "Multi-Tool Agent",
+      de: {
+        summary:
+          "Ein LangGraph-Agent, der pro Anfrage entscheidet, ob er Wikipedia, ArXiv oder das Web durchsucht, und die Ergebnisse über mehrere Schritte auswertet.",
+        metric: "Multi-Tool-Agent",
+      },
       stack: ["LangGraph", "LangChain", "FAISS", "Hugging Face", "LangSmith"],
       repo: "", // TODO: paste the repository URL once it is public (empty = no repo button or badge)
       demo: null,
@@ -191,6 +219,11 @@ const PORTFOLIO_DATA = {
       summary:
         "A reproducible path from raw data to a served model: versioned data, tracked experiments, a FastAPI inference endpoint and CI/CD on every push.",
       metric: "Automated CI/CD + DVC",
+      de: {
+        summary:
+          "Ein reproduzierbarer Weg von Rohdaten zum ausgelieferten Modell: versionierte Daten, nachvollziehbare Experimente, ein FastAPI-Inferenz-Endpunkt und CI/CD bei jedem Push.",
+        metric: "Automatisiertes CI/CD + DVC",
+      },
       stack: ["MLflow", "DVC", "Docker", "FastAPI", "GitHub Actions"],
       repo: "", // TODO: paste the repository URL once it is public (empty = no repo button or badge)
       demo: null,
@@ -228,6 +261,11 @@ const PORTFOLIO_DATA = {
       summary:
         "LSTM and GRU language models trained on Shakespeare's Hamlet, deployed as a Streamlit app for real-time next-word prediction.",
       metric: "LSTM & GRU Sequence Model",
+      de: {
+        summary:
+          "LSTM- und GRU-Sprachmodelle, trainiert auf Shakespeares „Hamlet“ und als Streamlit-App für die Vorhersage des nächsten Worts in Echtzeit bereitgestellt.",
+        metric: "LSTM- & GRU-Sequenzmodell",
+      },
       stack: ["Python", "TensorFlow", "LSTM", "GRU", "NLP", "Streamlit"],
       repo: "https://github.com/md-zaid-10/HamletGPT-Next-Word-Prediction",
       demo: "https://lstm-next-word-mv9986nvpm9dfyuhobqwo4.streamlit.app/", // from the repo's README
@@ -263,8 +301,13 @@ const PORTFOLIO_DATA = {
       categories: ["ml"],
       diagram: "ann",
       summary:
-        "A TensorFlow/Keras neural network that predicts whether a bank customer will churn, trained on 10,000 customer records and served as an interactive Streamlit app.",
-      metric: "~86% validation accuracy",
+        "A TensorFlow/Keras neural network that predicts whether a bank customer will churn, trained on {n:10000} customer records and served as an interactive Streamlit app.",
+      metric: "~{pct:86} validation accuracy",
+      de: {
+        summary:
+          "Ein neuronales Netz mit TensorFlow/Keras, das vorhersagt, ob Bankkunden abwandern – trainiert auf {n:10000} Kundendatensätzen und als interaktive Streamlit-App verfügbar.",
+        metric: "~{pct:86} Validierungsgenauigkeit",
+      },
       stack: ["TensorFlow", "Keras", "Scikit-learn", "Pandas", "NumPy", "Streamlit"],
       repo: "https://github.com/md-zaid-10/ANN-Churn-Classifier",
       demo: "https://ann-churn-classifier-fbm4rkdtphwwchu47e57xf.streamlit.app/", // from the repo's README
@@ -301,7 +344,12 @@ const PORTFOLIO_DATA = {
       diagram: "similarity",
       summary:
         "A content-based recommender on the TMDB 5000 dataset: pick a movie and get the five most similar, matched on plot, genres, keywords, top cast and director.",
-      metric: "4,806 movies · cosine similarity",
+      metric: "{n:4806} movies · cosine similarity",
+      de: {
+        summary:
+          "Ein inhaltsbasiertes Empfehlungssystem auf dem Datensatz TMDB 5000: Film auswählen und die fünf ähnlichsten erhalten – abgeglichen über Handlung, Genres, Keywords, Hauptbesetzung und Regie.",
+        metric: "{n:4806} Filme · Kosinus-Ähnlichkeit",
+      },
       stack: ["Python", "Scikit-learn", "NLTK", "Pandas", "NumPy", "Streamlit"],
       repo: "https://github.com/md-zaid-10/Movie-Recommender-ML-Project",
       demo: null, // not deployed yet (the repo has Heroku-style config but no live URL)
@@ -341,11 +389,20 @@ const PORTFOLIO_DATA = {
       start: "2024-12",
       end: "2025-03",
       bullets: [
-        "Built a binary financial-news sentiment classifier with a stacked LSTM (128 → 64 units), reaching **75% test accuracy** on 4,100+ headlines.",
-        "Built the NLP preprocessing pipeline: tokenisation, a 5,000-word vocabulary, 250-token padding and trainable 128-dimensional embeddings.",
+        "Built a binary financial-news sentiment classifier with a stacked LSTM (128 → 64 units), reaching **{pct:75} test accuracy** on {n:4100}+ headlines.",
+        "Built the NLP preprocessing pipeline: tokenisation, a {n:5000}-word vocabulary, 250-token padding and trainable 128-dimensional embeddings.",
         "Evaluated precision, recall and F1, ran error analysis, presented results and published the work as **first author in IJIRT (2025)**.",
       ],
       skills: ["TensorFlow", "Keras", "LSTM", "NLP", "Model Evaluation"],
+      de: {
+        role: "Praktikum Data Science & KI/ML",
+        location: "Neu-Delhi, Indien",
+        bullets: [
+          "Binären Sentiment-Klassifikator für Finanznachrichten mit gestapeltem LSTM (128 → 64 Units) entwickelt: **{pct:75} Testgenauigkeit** auf über {n:4100} Schlagzeilen.",
+          "NLP-Vorverarbeitung aufgebaut: Tokenisierung, Vokabular mit {n:5000} Wörtern, Padding auf 250 Tokens und trainierbare 128-dimensionale Embeddings.",
+          "Precision, Recall und F1 ausgewertet, Fehleranalyse durchgeführt, Ergebnisse präsentiert und die Arbeit **in Erstautorschaft in IJIRT (2025)** veröffentlicht.",
+        ],
+      },
     },
     {
       role: "Python Developer Intern",
@@ -360,6 +417,15 @@ const PORTFOLIO_DATA = {
         "Built Flask and Django REST APIs connecting applications to SQL and NoSQL data, and tested and debugged Python code for in-house software.",
       ],
       skills: ["Python", "SQL", "Pandas", "Flask", "Django", "REST APIs"],
+      de: {
+        role: "Praktikum Python-Entwicklung",
+        location: "Godhra, Indien",
+        bullets: [
+          "SQL-Abfragen zur Extraktion und Aggregation von Daten geschrieben und die Ergebnisse mit pandas und Matplotlib analysiert.",
+          "Wiederkehrende Aufgaben der Datenverarbeitung und -bereinigung mit Python-Skripten automatisiert.",
+          "REST-APIs mit Flask und Django gebaut, die Anwendungen mit SQL- und NoSQL-Daten verbinden, sowie Python-Code für interne Software getestet und debuggt.",
+        ],
+      },
     },
   ],
 
@@ -371,6 +437,7 @@ const PORTFOLIO_DATA = {
       start: "2025-10",
       end: null,
       coursework: ["Languages of AI", "Optimization", "Mathematical Methods", "Biological Neuronal Networks", "Modeling of Perception and Action"],
+      de: { school: "Brandenburgische Technische Universität Cottbus-Senftenberg", location: "Cottbus, Deutschland" },
     },
     {
       degree: "B.Tech Computer Science and Engineering (Artificial Intelligence)",
@@ -379,6 +446,7 @@ const PORTFOLIO_DATA = {
       start: "2021-07",
       end: "2025-04",
       coursework: ["Machine Learning", "Deep Learning", "Data Science", "Operating Systems", "Linear Algebra", "Calculus", "Probability and Statistics", "Python"],
+      de: { location: "Vadodara, Indien" },
     },
   ],
 
@@ -392,6 +460,11 @@ const PORTFOLIO_DATA = {
         "A stacked-LSTM approach to binary sentiment classification of financial news headlines, covering preprocessing, model design and evaluation with precision, recall and F1.",
       url: null, // add the paper link when available
       relatedNote: "financial-sentiment-lstm", // slug of a writing note, or null
+      de: {
+        role: "Erstautorschaft",
+        description:
+          "Ein Ansatz mit gestapelten LSTMs zur binären Sentiment-Klassifikation von Schlagzeilen aus Finanznachrichten – von der Vorverarbeitung über das Modelldesign bis zur Evaluation mit Precision, Recall und F1.",
+      },
     },
   ],
 
@@ -404,8 +477,8 @@ const PORTFOLIO_DATA = {
   ],
 
   languages: [
-    { name: "English", level: "C1" },
-    { name: "German", level: "A2", learning: "B1" },
+    { name: "English", level: "C1", de: { name: "Englisch" } },
+    { name: "German", level: "A2", learning: "B1", de: { name: "Deutsch" } },
     { name: "Hindi", level: "Native" },
     { name: "Gujarati", level: "Native" },
   ],
@@ -417,6 +490,11 @@ const PORTFOLIO_DATA = {
       location: "Berlin, Germany",
       date: "2026",
       description: "Managed a volunteer team covering speakers and operations.",
+      de: {
+        role: "Ehrenamtliches Engagement",
+        location: "Berlin, Deutschland",
+        description: "Ein ehrenamtliches Team für Speaker-Betreuung und Organisation geleitet.",
+      },
     },
   ],
 
@@ -771,6 +849,392 @@ print(classification_report(y_test, y_pred, digits=3))`,
     },
   ],
 };
+
+/* ==========================================================================
+   i18n — every UI label, one object per language. The page starts in English;
+   German is used only after a visitor picks "DE" (remembered in localStorage).
+   Elements in the HTML use data-i18n="key" (text) and
+   data-i18n-attr="aria-label:key; placeholder:key" (attributes).
+   A value can be { one, other } for counts; {name} placeholders are filled in by t().
+   ========================================================================== */
+const i18n = {
+  en: {
+    "skip": "Skip to content",
+    "nav.label": "Primary",
+    "nav.work": "Work",
+    "nav.experience": "Experience",
+    "nav.writing": "Writing",
+    "search": "Search",
+    "lang.group": "Language",
+    "theme.toLight": "Switch to light theme",
+    "theme.toDark": "Switch to dark theme",
+    "theme.tipLight": "Light theme",
+    "theme.tipDark": "Dark theme",
+    "clock.title": "Local time in {place} · {rel}",
+    "clock.same": "same time as you",
+    "clock.ahead": "{h}h ahead of you",
+    "clock.behind": "{h}h behind you",
+    "social.email": "Email",
+
+    "hero.contact": "Get in touch",
+    "hero.copied": "Copied!",
+    "hero.copyTip": "Copy {email}",
+    "hero.cv": "Resume / CV",
+    "hero.download": "Download CV",
+    "hv.tag": "Architecture",
+    "hv.read": "Read the case study",
+    "stack.aria": "Stack",
+
+    "work.title": "Selected work",
+    "work.lede": "Systems I've designed and built end to end. Open a project for its architecture, the decisions behind it and the outcome.",
+    "work.count": { one: "{n} project", other: "{n} projects" },
+    "work.filters": "Filter projects",
+    "work.showing": { one: "Showing {n} project.", other: "Showing {n} projects." },
+    "work.showingIn": { one: "Showing {n} project in {label}.", other: "Showing {n} projects in {label}." },
+    "work.more": "More on GitHub",
+    "card.stack": "Stack",
+    "card.details": "View details",
+    "card.live": "Live demo",
+    "card.liveAria": "Live demo of {title} (opens in a new tab)",
+    "card.oss": "Open source",
+
+    "gh.on": "on GitHub",
+    "gh.total": { one: "contribution in the last year", other: "contributions in the last year" },
+    "gh.count": { one: "{n} contribution", other: "{n} contributions" },
+    "gh.cell": { one: "{n} contribution on {date}", other: "{n} contributions on {date}" },
+    "gh.aria": "GitHub contribution calendar: {total} in the last year.",
+    "gh.less": "Less",
+    "gh.more": "More",
+
+    "exp.title": "Experience",
+    "exp.lede": "Internships where I shipped models, pipelines and APIs, and turned one project into a publication.",
+    "exp.count": { one: "{n} role", other: "{n} roles" },
+
+    "bg.title": "Background",
+    "bg.lede": "Education, research, certifications and the languages I work in.",
+    "bg.tabs": "Background",
+    "bg.inProgress": "{degree} in progress",
+    "bg.degrees": { one: "{n} degree", other: "{n} degrees" },
+    "tab.education": "Education",
+    "tab.publications": "Publications",
+    "tab.certifications": "Certifications",
+    "tab.languages": "Languages",
+    "tab.volunteering": " & volunteering",
+    "edu.coursework": "Relevant coursework",
+    "pub.type": "Journal article",
+    "pub.read": "Read the paper",
+    "pub.notes": "Read the engineering notes",
+    "vol.title": "Volunteering",
+    "lang.native": "Native",
+    "lang.learning": "{level} · learning {target}",
+    "lang.ariaNative": "Native speaker",
+    "lang.aria": "CEFR level {level}",
+    "lang.ariaTarget": "CEFR level {level}, working towards {target}",
+
+    "stack.title": "Toolkit",
+    "stack.lede": "The tools I reach for most, grouped by where they sit in the stack.",
+    "stack.aside": "{core} core · {total} total",
+    "stack.showAll": "Show all {n} tools",
+
+    "writing.title": "Engineering notes",
+    "writing.lede": "Write-ups from my projects and research: what worked, what broke and why.",
+    "writing.langNote": "",
+    "writing.count": { one: "{n} note", other: "{n} notes" },
+    "writing.min": "{n} min read",
+    "writing.minShort": "{n} min",
+
+    "contact.title": "Let's talk.",
+    "contact.lineOpen": "Hiring a working student or AI/ML intern in Germany? I'd like to hear about it.",
+    "contact.line": "Questions about a project, or an idea to discuss? I'd like to hear about it.",
+    "contact.email": "Email me",
+    "contact.copyAria": "Copy {email}",
+
+    "footer.note": "Hand-built with HTML, CSS and vanilla JavaScript. No framework and no build step. Set in Hanken Grotesk, Inter and JetBrains Mono.",
+    "footer.press": "Press",
+    "footer.anywhere": "anywhere",
+    "footer.top": "Back to top",
+
+    "pal.dialog": "Command menu",
+    "pal.placeholder": "Type a command or search…",
+    "pal.input": "Search commands",
+    "pal.list": "Commands",
+    "pal.navigate": "navigate",
+    "pal.select": "select",
+    "pal.close": "close",
+    "pal.g.nav": "Navigation",
+    "pal.g.projects": "Projects",
+    "pal.g.actions": "Actions",
+    "pal.g.writing": "Writing",
+    "pal.goto": "Go to {label}",
+    "pal.s.work": "Work",
+    "pal.s.experience": "Experience",
+    "pal.s.education": "Education",
+    "pal.s.publications": "Publications",
+    "pal.s.certifications": "Certifications",
+    "pal.s.community": "Languages & volunteering",
+    "pal.s.stack": "Toolkit",
+    "pal.s.writing": "Writing",
+    "pal.s.contact": "Contact",
+    "pal.copyEmail": "Copy email address",
+    "pal.cv": "Open resume preview",
+    "pal.download": "Download CV (PDF)",
+    "pal.github": "Open GitHub",
+    "pal.linkedin": "Open LinkedIn",
+    "pal.mail": "Send an email",
+    "pal.lang": "Switch to Deutsch",
+    "pal.empty": "No commands match “{q}”.",
+    "pal.emptyHint": "Try a project name, a section or “theme”.",
+    "pal.kw": "",
+
+    "toast.emailCopied": "Email copied to clipboard",
+    "toast.openMail": "Open mail app",
+    "toast.linkCopied": "Link copied to clipboard",
+    "code.copy": "Copy",
+    "code.copied": "Copied",
+    "code.failed": "Failed",
+    "code.copyAria": "Copy code",
+
+    "note.english": "",
+    "cs.label": "Case study",
+    "cs.close": "Close case study",
+    "cs.prevAria": "Previous project: {title}",
+    "cs.nextAria": "Next project: {title}",
+    "cs.prevTip": "Previous  ←",
+    "cs.nextTip": "Next  →",
+    "cs.repo": "GitHub repository",
+    "cs.demo": "Live demo",
+    "cs.fig": "System architecture",
+    "cs.problem": "Problem statement",
+    "cs.arch": "System architecture",
+    "cs.decisions": "Key technical decisions",
+    "cs.outcomes": "Engineering outcomes",
+    "cs.stack": "Stack",
+    "cs.more": "More projects",
+    "cs.prev": "Previous",
+    "cs.next": "Next",
+    "rd.label": "Engineering notes",
+    "rd.close": "Close note",
+    "rd.copyLink": "Copy link to this note",
+    "rd.copyTip": "Copy link",
+    "rd.more": "More notes",
+    "rd.older": "Older",
+    "rd.newer": "Newer",
+
+    "cv.dialog": "Resume preview",
+    "cv.label": "Resume",
+    "cv.updated": "Updated {date}",
+    "cv.open": "Open",
+    "cv.openAria": "Open CV (PDF) in a new tab",
+    "cv.download": "Download CV (PDF)",
+    "cv.frame": "{name} — CV (PDF)",
+    "cv.close": "Close resume",
+    "cv.fallback": "Your browser can't show the PDF here. Open it in your PDF viewer or download it.",
+    "cv.openPdf": "Open PDF",
+    "cv.downloadShort": "Download",
+
+    "date.present": "Present",
+
+    "dg.rag": "Architecture: the query is rewritten using session memory, matched against ChromaDB, answered by LLaMA 3 and traced in LangSmith.",
+    "dg.agent": "Architecture: a LangGraph reasoning node routes each query to Wikipedia, ArXiv or web search and loops on tool results until it can answer.",
+    "dg.pipeline": "Architecture: ingest, validate, train, evaluate and serve stages, with DVC data versioning, MLflow tracking and GitHub Actions CI.",
+    "dg.sequence": "Architecture: tokens are embedded, passed through recurrent LSTM or GRU cells, and a softmax predicts the next word.",
+    "dg.ann": "Architecture: customer features are encoded and scaled, passed through dense layers of 64 and 32 units, and a sigmoid output gives the churn probability.",
+    "dg.similarity": "Architecture: overview, genres, keywords, top cast and director become one tag string per movie, which is vectorised and compared with cosine similarity to return the five closest movies.",
+  },
+
+  de: {
+    "skip": "Zum Inhalt springen",
+    "nav.label": "Hauptnavigation",
+    "nav.work": "Projekte",
+    "nav.experience": "Erfahrung",
+    "nav.writing": "Notizen",
+    "search": "Suche",
+    "lang.group": "Sprache",
+    "theme.toLight": "Zum hellen Design wechseln",
+    "theme.toDark": "Zum dunklen Design wechseln",
+    "theme.tipLight": "Helles Design",
+    "theme.tipDark": "Dunkles Design",
+    "clock.title": "Ortszeit in {place} · {rel}",
+    "clock.same": "gleiche Zeitzone",
+    "clock.ahead": "+{h} Std. Zeitverschiebung",
+    "clock.behind": "−{h} Std. Zeitverschiebung",
+    "social.email": "E-Mail",
+
+    "hero.contact": "Kontakt aufnehmen",
+    "hero.copied": "Kopiert!",
+    "hero.copyTip": "{email} kopieren",
+    "hero.cv": "Lebenslauf",
+    "hero.download": "Herunterladen",
+    "hv.tag": "Architektur",
+    "hv.read": "Fallstudie lesen",
+    "stack.aria": "Stack",
+
+    "work.title": "Ausgewählte Projekte",
+    "work.lede": "Systeme, die ich von Anfang bis Ende entworfen und umgesetzt habe. Jedes Projekt zeigt Architektur, Designentscheidungen und Ergebnis.",
+    "work.count": { one: "{n} Projekt", other: "{n} Projekte" },
+    "work.filters": "Projekte filtern",
+    "work.showing": { one: "{n} Projekt wird angezeigt.", other: "{n} Projekte werden angezeigt." },
+    "work.showingIn": { one: "{n} Projekt in {label} wird angezeigt.", other: "{n} Projekte in {label} werden angezeigt." },
+    "work.more": "Mehr auf GitHub",
+    "card.stack": "Stack",
+    "card.details": "Details ansehen",
+    "card.live": "Live-Demo",
+    "card.liveAria": "Live-Demo von {title} (öffnet in neuem Tab)",
+    "card.oss": "Open Source",
+
+    "gh.on": "auf GitHub",
+    "gh.total": { one: "Beitrag im letzten Jahr", other: "Beiträge im letzten Jahr" },
+    "gh.count": { one: "{n} Beitrag", other: "{n} Beiträge" },
+    "gh.cell": { one: "{n} Beitrag am {date}", other: "{n} Beiträge am {date}" },
+    "gh.aria": "GitHub-Beitragskalender: {total} im letzten Jahr.",
+    "gh.less": "Weniger",
+    "gh.more": "Mehr",
+
+    "exp.title": "Berufserfahrung",
+    "exp.lede": "Praktika, in denen ich Modelle, Pipelines und APIs umgesetzt habe – eines der Projekte habe ich als Fachartikel veröffentlicht.",
+    "exp.count": { one: "{n} Station", other: "{n} Stationen" },
+
+    "bg.title": "Werdegang",
+    "bg.lede": "Studium, Forschung, Zertifikate und die Sprachen, die ich spreche.",
+    "bg.tabs": "Werdegang",
+    "bg.inProgress": "{degree} laufend",
+    "bg.degrees": { one: "{n} Abschluss", other: "{n} Abschlüsse" },
+    "tab.education": "Ausbildung",
+    "tab.publications": "Publikationen",
+    "tab.certifications": "Zertifikate",
+    "tab.languages": "Sprachen",
+    "tab.volunteering": " & Ehrenamt",
+    "edu.coursework": "Ausgewählte Module",
+    "pub.type": "Fachartikel",
+    "pub.read": "Artikel lesen",
+    "pub.notes": "Technische Notizen lesen",
+    "vol.title": "Ehrenamt",
+    "lang.native": "Muttersprache",
+    "lang.learning": "{level} · lerne {target}",
+    "lang.ariaNative": "Muttersprache",
+    "lang.aria": "GER-Niveau {level}",
+    "lang.ariaTarget": "GER-Niveau {level}, Ziel {target}",
+
+    "stack.title": "Tech-Stack",
+    "stack.lede": "Die Tools, mit denen ich am häufigsten arbeite – geordnet nach ihrer Rolle im Stack.",
+    "stack.aside": "{core} Kern-Tools · {total} insgesamt",
+    "stack.showAll": "Alle {n} Tools anzeigen",
+
+    "writing.title": "Technische Notizen",
+    "writing.lede": "Notizen aus meinen Projekten und meiner Forschung: was funktioniert hat, was nicht – und warum.",
+    "writing.langNote": "Die Beiträge sind auf Englisch.",
+    "writing.count": { one: "{n} Notiz", other: "{n} Notizen" },
+    "writing.min": "{n} Min. Lesezeit",
+    "writing.minShort": "{n} Min.",
+
+    "contact.title": "Lass uns sprechen.",
+    "contact.lineOpen": "Eine Werkstudenten- oder Praktikumsstelle im KI/ML-Bereich zu vergeben? Ich freue mich über eine Nachricht.",
+    "contact.line": "Fragen zu einem Projekt oder eine Idee? Ich freue mich über eine Nachricht.",
+    "contact.email": "E-Mail schreiben",
+    "contact.copyAria": "{email} kopieren",
+
+    "footer.note": "Von Hand gebaut mit HTML, CSS und Vanilla JavaScript – ohne Framework und ohne Build-Schritt. Gesetzt in Hanken Grotesk, Inter und JetBrains Mono.",
+    "footer.press": "Mit",
+    "footer.anywhere": "überall das Befehlsmenü öffnen",
+    "footer.top": "Nach oben",
+
+    "pal.dialog": "Befehlsmenü",
+    "pal.placeholder": "Befehl eingeben oder suchen …",
+    "pal.input": "Befehle durchsuchen",
+    "pal.list": "Befehle",
+    "pal.navigate": "navigieren",
+    "pal.select": "auswählen",
+    "pal.close": "schließen",
+    "pal.g.nav": "Navigation",
+    "pal.g.projects": "Projekte",
+    "pal.g.actions": "Aktionen",
+    "pal.g.writing": "Notizen",
+    "pal.goto": "{label} anzeigen",
+    "pal.s.work": "Projekte",
+    "pal.s.experience": "Berufserfahrung",
+    "pal.s.education": "Ausbildung",
+    "pal.s.publications": "Publikationen",
+    "pal.s.certifications": "Zertifikate",
+    "pal.s.community": "Sprachen & Ehrenamt",
+    "pal.s.stack": "Tech-Stack",
+    "pal.s.writing": "Notizen",
+    "pal.s.contact": "Kontakt",
+    "pal.copyEmail": "E-Mail-Adresse kopieren",
+    "pal.cv": "Lebenslauf öffnen",
+    "pal.download": "Lebenslauf herunterladen (PDF)",
+    "pal.github": "GitHub öffnen",
+    "pal.linkedin": "LinkedIn öffnen",
+    "pal.mail": "E-Mail schreiben",
+    "pal.lang": "Switch to English",
+    "pal.empty": "Keine Befehle für „{q}“ gefunden.",
+    "pal.emptyHint": "Projektname, Abschnitt oder „Design“ versuchen.",
+    "pal.kw": "projekte erfahrung ausbildung lebenslauf kontakt design hell dunkel sprache",
+
+    "toast.emailCopied": "E-Mail-Adresse kopiert",
+    "toast.openMail": "Mail-App öffnen",
+    "toast.linkCopied": "Link kopiert",
+    "code.copy": "Kopieren",
+    "code.copied": "Kopiert",
+    "code.failed": "Fehler",
+    "code.copyAria": "Code kopieren",
+
+    "note.english": "Dieser Beitrag ist auf Englisch.",
+    "cs.label": "Fallstudie",
+    "cs.close": "Fallstudie schließen",
+    "cs.prevAria": "Vorheriges Projekt: {title}",
+    "cs.nextAria": "Nächstes Projekt: {title}",
+    "cs.prevTip": "Zurück  ←",
+    "cs.nextTip": "Weiter  →",
+    "cs.repo": "GitHub-Repository",
+    "cs.demo": "Live-Demo",
+    "cs.fig": "Systemarchitektur",
+    "cs.problem": "Problemstellung",
+    "cs.arch": "Systemarchitektur",
+    "cs.decisions": "Wichtige technische Entscheidungen",
+    "cs.outcomes": "Ergebnisse",
+    "cs.stack": "Stack",
+    "cs.more": "Weitere Projekte",
+    "cs.prev": "Zurück",
+    "cs.next": "Weiter",
+    "rd.label": "Technische Notizen",
+    "rd.close": "Notiz schließen",
+    "rd.copyLink": "Link zu dieser Notiz kopieren",
+    "rd.copyTip": "Link kopieren",
+    "rd.more": "Weitere Notizen",
+    "rd.older": "Älter",
+    "rd.newer": "Neuer",
+
+    "cv.dialog": "Lebenslauf-Vorschau",
+    "cv.label": "Lebenslauf",
+    "cv.updated": "Stand: {date}",
+    "cv.open": "Öffnen",
+    "cv.openAria": "Lebenslauf (PDF) in neuem Tab öffnen",
+    "cv.download": "PDF herunterladen",
+    "cv.frame": "{name} — Lebenslauf (PDF)",
+    "cv.close": "Lebenslauf schließen",
+    "cv.fallback": "Dieser Browser kann das PDF hier nicht anzeigen. Es lässt sich im PDF-Viewer öffnen oder herunterladen.",
+    "cv.openPdf": "PDF öffnen",
+    "cv.downloadShort": "Herunterladen",
+
+    "date.present": "heute",
+
+    "dg.rag": "Architektur: Die Anfrage wird mithilfe des Sitzungsverlaufs umformuliert, in ChromaDB abgeglichen, von LLaMA 3 beantwortet und in LangSmith nachverfolgt.",
+    "dg.agent": "Architektur: Ein LangGraph-Knoten entscheidet für jede Anfrage zwischen Wikipedia, ArXiv und Websuche und wertet die Tool-Ergebnisse so lange aus, bis er antworten kann.",
+    "dg.pipeline": "Architektur: Stufen für Datenaufnahme, Validierung, Training, Evaluation und Bereitstellung, mit Datenversionierung in DVC, Tracking in MLflow und CI über GitHub Actions.",
+    "dg.sequence": "Architektur: Tokens werden eingebettet und durch rekurrente LSTM- oder GRU-Zellen geführt; ein Softmax sagt das nächste Wort vorher.",
+    "dg.ann": "Architektur: Kundenmerkmale werden kodiert und skaliert, durch Dense-Schichten mit 64 und 32 Units geführt, und ein Sigmoid-Ausgang liefert die Abwanderungswahrscheinlichkeit.",
+    "dg.similarity": "Architektur: Handlung, Genres, Keywords, Hauptbesetzung und Regie werden pro Film zu einem Tag-String zusammengefasst, vektorisiert und per Kosinus-Ähnlichkeit verglichen, um die fünf ähnlichsten Filme zu finden.",
+
+    // Skill and tag names with a common German form. Tool and technology names are never translated.
+    terms: {
+      "LLM Applications": "LLM-Anwendungen",
+      "AI Agents": "KI-Agenten",
+      "Model Evaluation": "Modellevaluierung",
+      "Multi-threading": "Multithreading",
+      "Vector Search": "Vektorsuche",
+    },
+  },
+};
 </script>
 
 <script>
@@ -779,6 +1243,7 @@ print(classification_report(y_test, y_pred, digits=3))`,
     try {
       var t = localStorage.getItem("theme");
       if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      if (localStorage.getItem("lang") === "de") document.documentElement.lang = "de";
     } catch (e) {}
     /* The page content and brand are filled from PORTFOLIO_DATA by the script at the end of <body>. On slow
        connections the browser paints before that script arrives; keep <main> and the brand text hidden
@@ -1053,6 +1518,29 @@ kbd, .kbd {
 }
 .cmdk-trigger:hover { border-color: var(--border-strong); color: var(--text-2); background: var(--surface-2); }
 .cmdk-trigger .icon { width: 14px; height: 14px; }
+/* Language switch: EN | DE, the current language has aria-pressed="true" */
+.lang-switch { display: inline-flex; align-items: center; height: 30px; margin-left: 6px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.lang-opt {
+  min-width: 28px; height: 24px; padding: 0 6px; border-radius: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: var(--text-3);
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.lang-opt:hover { color: var(--text); }
+.lang-opt[aria-pressed="true"] { color: var(--text); background: var(--hover); box-shadow: inset 0 0 0 1px var(--border); }
+.lang-opt:focus-visible { outline-offset: -1px; }
+.lang-sep { width: 1px; height: 12px; margin-inline: 1px; background: var(--border); }
+/* Header text is English in the markup: keep it hidden until the chosen language is applied */
+html.booting .nav-links, html.booting .cmdk-label { visibility: hidden; }
+/* Phones: room for the language switch — search becomes an icon button, long names truncate instead of overlapping */
+@media (max-width: 479px) {
+  .cmdk-trigger { width: 34px; padding: 0; justify-content: center; }
+  .cmdk-trigger .mod-key { display: none; }
+  .header-inner { gap: 10px; }
+  .lang-switch { margin-left: 2px; }
+  .lang-opt { min-width: 26px; padding: 0 5px; }
+  .brand { gap: 9px; }
+  .brand-name, .brand-meta { overflow: hidden; text-overflow: ellipsis; }
+}
 .icon-btn {
   position: relative; width: 32px; height: 32px; flex: none; display: inline-grid; place-items: center;
   border-radius: 8px; color: var(--text-2); border: 1px solid transparent;
@@ -1239,6 +1727,11 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .section-title { margin: 0; font-family: var(--font-display); font-size: 25px; line-height: 1.25; font-weight: 800; letter-spacing: -0.035em; }
 .section-aside { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
 .section-lede { margin: 8px 0 32px; max-width: var(--measure); color: var(--text-2); font-size: 15px; }
+.section-note { margin: -22px 0 28px; font-size: 13px; color: var(--text-3); }
+.section-note:empty { display: none; }
+/* "Dieser Beitrag ist auf Englisch." at the top of English-only dialogs in German mode */
+.lang-note { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 22px; padding: 6px 11px 6px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 13px; color: var(--text-2); }
+.lang-note .icon { width: 14px; height: 14px; color: var(--text-3); }
 .subhead {
   display: flex; align-items: center; gap: 10px; margin: 56px 0 20px;
   font-size: 13px; font-weight: 500; color: var(--text); letter-spacing: -0.005em; scroll-margin-top: 80px;
@@ -1875,7 +2368,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 <!-- Background shader layers (decorative; see the "Background shader" CSS and script blocks) -->
 <div class="bg" id="bg" aria-hidden="true"><canvas class="bg-shader" id="bg-shader"></canvas><div class="bg-noise"></div><div class="bg-grain"></div></div>
 
@@ -1889,18 +2382,21 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
           <span class="brand-meta"><span id="brand-location"></span><span aria-hidden="true">·</span><time class="clock" id="clock"></time></span>
         </span>
       </a>
-      <nav class="nav" aria-label="Primary">
+      <nav class="nav" aria-label="Primary" data-i18n-attr="aria-label:nav.label">
         <div class="nav-links">
-          <a class="nav-link" href="#work" data-nav="work">Work</a>
-          <a class="nav-link" href="#experience" data-nav="experience">Experience</a>
-          <a class="nav-link" href="#writing" data-nav="writing">Writing</a>
+          <a class="nav-link" href="#work" data-nav="work" data-i18n="nav.work">Work</a>
+          <a class="nav-link" href="#experience" data-nav="experience" data-i18n="nav.experience">Experience</a>
+          <a class="nav-link" href="#writing" data-nav="writing" data-i18n="nav.writing">Writing</a>
         </div>
         <span class="nav-sep" aria-hidden="true"></span>
         <button class="cmdk-trigger" id="cmdk-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <span class="cmdk-label">Search</span>
+          <span class="cmdk-label" data-i18n="search">Search</span>
           <kbd class="mod-key" aria-hidden="true">⌘K</kbd>
         </button>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.group">
+          <button class="lang-opt" type="button" data-lang="en" lang="en" aria-label="EN – English" aria-pressed="true">EN</button><span class="lang-sep" aria-hidden="true"></span><button class="lang-opt" type="button" data-lang="de" lang="de" aria-label="DE – Deutsch" aria-pressed="false">DE</button>
+        </div>
         <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme" data-tip="Toggle theme" data-tip-pos="bottom">
           <svg class="icon i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
           <svg class="icon i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -1925,12 +2421,12 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
         <div class="hero-actions" style="--d:4">
           <button class="btn btn-primary" type="button" id="cta-contact" data-action="copy-email">
             <span class="btn-swap">
-              <span class="is-idle" data-icon="mail">Get in touch</span>
-              <span class="is-done" data-icon="check" aria-hidden="true">Copied!</span>
+              <span class="is-idle" data-icon="mail"><span data-i18n="hero.contact">Get in touch</span></span>
+              <span class="is-done" data-icon="check" aria-hidden="true"><span data-i18n="hero.copied">Copied!</span></span>
             </span>
           </button>
-          <button class="btn btn-secondary" type="button" data-action="open-cv" aria-haspopup="dialog" data-icon-before="file">Resume / CV</button>
-          <a class="btn btn-ghost btn-download" id="cv-download" download hidden data-icon-before="download">Download CV <span class="mono">(PDF)</span></a>
+          <button class="btn btn-secondary" type="button" data-action="open-cv" aria-haspopup="dialog" data-icon-before="file"><span data-i18n="hero.cv">Resume / CV</span></button>
+          <a class="btn btn-ghost btn-download" id="cv-download" download hidden data-icon-before="download"><span data-i18n="hero.download">Download CV</span> <span class="mono">(PDF)</span></a>
           <div class="socials" id="hero-socials"></div>
         </div>
         </div>
@@ -1940,11 +2436,11 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
 
       <section class="section" id="work" aria-labelledby="work-title">
         <div class="section-head">
-          <h2 class="section-title" id="work-title">Selected work</h2>
+          <h2 class="section-title" id="work-title" data-i18n="work.title">Selected work</h2>
           <span class="section-aside" id="work-count"></span>
         </div>
-        <p class="section-lede">Systems I've designed and built end to end. Open a project for its architecture, the decisions behind it and the outcome.</p>
-        <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+        <p class="section-lede" data-i18n="work.lede">Systems I've designed and built end to end. Open a project for its architecture, the decisions behind it and the outcome.</p>
+        <div class="filters" id="filters" role="group" aria-label="Filter projects" data-i18n-attr="aria-label:work.filters"></div>
         <div class="projects" id="projects"></div>
         <p class="sr-only" id="filter-status" aria-live="polite"></p>
         <div class="more-row"><a class="link-arrow" id="more-github"></a></div>
@@ -1955,30 +2451,30 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
             <span class="gh-total" id="gh-total"></span>
           </div>
           <div class="gh-scroll" id="gh-scroll" tabindex="0" role="group" aria-labelledby="gh-title"></div>
-          <div class="gh-legend" aria-hidden="true">Less<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>More</div>
+          <div class="gh-legend" aria-hidden="true"><span data-i18n="gh.less">Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span data-i18n="gh.more">More</span></div>
         </div>
       </section>
 
       <section class="section" id="experience" aria-labelledby="experience-title">
         <div class="section-head">
-          <h2 class="section-title" id="experience-title">Experience</h2>
+          <h2 class="section-title" id="experience-title" data-i18n="exp.title">Experience</h2>
           <span class="section-aside" id="experience-aside"></span>
         </div>
-        <p class="section-lede">Internships where I shipped models, pipelines and APIs, and turned one project into a publication.</p>
+        <p class="section-lede" data-i18n="exp.lede">Internships where I shipped models, pipelines and APIs, and turned one project into a publication.</p>
         <ol class="tl" id="experience-list"></ol>
       </section>
 
       <section class="section" id="background" aria-labelledby="background-title">
         <div class="section-head">
-          <h2 class="section-title" id="background-title">Background</h2>
+          <h2 class="section-title" id="background-title" data-i18n="bg.title">Background</h2>
           <span class="section-aside" id="background-aside"></span>
         </div>
-        <p class="section-lede">Education, research, certifications and the languages I work in.</p>
-        <div class="tabs" id="bg-tabs" role="tablist" aria-label="Background">
-          <button class="tab" type="button" role="tab" id="tab-education" aria-controls="education" aria-selected="true">Education</button>
-          <button class="tab" type="button" role="tab" id="tab-publications" aria-controls="publications" aria-selected="false" tabindex="-1">Publications</button>
-          <button class="tab" type="button" role="tab" id="tab-certifications" aria-controls="certifications" aria-selected="false" tabindex="-1">Certifications</button>
-          <button class="tab" type="button" role="tab" id="tab-community" aria-controls="community" aria-selected="false" tabindex="-1">Languages<span class="tab-long"> &amp; volunteering</span></button>
+        <p class="section-lede" data-i18n="bg.lede">Education, research, certifications and the languages I work in.</p>
+        <div class="tabs" id="bg-tabs" role="tablist" aria-label="Background" data-i18n-attr="aria-label:bg.tabs">
+          <button class="tab" type="button" role="tab" id="tab-education" aria-controls="education" aria-selected="true" data-i18n="tab.education">Education</button>
+          <button class="tab" type="button" role="tab" id="tab-publications" aria-controls="publications" aria-selected="false" tabindex="-1" data-i18n="tab.publications">Publications</button>
+          <button class="tab" type="button" role="tab" id="tab-certifications" aria-controls="certifications" aria-selected="false" tabindex="-1" data-i18n="tab.certifications">Certifications</button>
+          <button class="tab" type="button" role="tab" id="tab-community" aria-controls="community" aria-selected="false" tabindex="-1"><span data-i18n="tab.languages">Languages</span><span class="tab-long" data-i18n="tab.volunteering"> &amp; volunteering</span></button>
           <span class="tab-indicator" aria-hidden="true"></span>
         </div>
         <div class="tabpanel" role="tabpanel" id="education" aria-labelledby="tab-education" tabindex="0"><ol class="tl" id="education-list"></ol></div>
@@ -1993,26 +2489,27 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
 
       <section class="section" id="stack" aria-labelledby="stack-title">
         <div class="section-head">
-          <h2 class="section-title" id="stack-title">Toolkit</h2>
+          <h2 class="section-title" id="stack-title" data-i18n="stack.title">Toolkit</h2>
           <span class="section-aside" id="stack-aside"></span>
         </div>
-        <p class="section-lede">The tools I reach for most, grouped by where they sit in the stack.</p>
+        <p class="section-lede" data-i18n="stack.lede">The tools I reach for most, grouped by where they sit in the stack.</p>
         <div id="stack-list"></div>
       </section>
 
       <section class="section" id="writing" aria-labelledby="writing-title">
         <div class="section-head">
-          <h2 class="section-title" id="writing-title">Engineering notes</h2>
+          <h2 class="section-title" id="writing-title" data-i18n="writing.title">Engineering notes</h2>
           <span class="section-aside" id="writing-aside"></span>
         </div>
-        <p class="section-lede">Write-ups from my projects and research: what worked, what broke and why.</p>
+        <p class="section-lede" data-i18n="writing.lede">Write-ups from my projects and research: what worked, what broke and why.</p>
+        <p class="section-note" data-i18n="writing.langNote"></p>
         <ul class="posts" id="post-list"></ul>
       </section>
 
       <section class="section cta" id="contact" aria-labelledby="contact-title">
         <div class="cta-panel">
           <div class="cta-glow" aria-hidden="true"></div>
-          <h2 class="cta-title" id="contact-title">Let's talk.</h2>
+          <h2 class="cta-title" id="contact-title" data-i18n="contact.title">Let's talk.</h2>
           <p class="cta-line" id="cta-line"></p>
           <div class="cta-actions" id="cta-actions"></div>
         </div>
@@ -2024,37 +2521,37 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
     <div class="container footer-grid">
       <div>
         <div class="footer-name" id="footer-name"></div>
-        <p class="footer-note">Hand-built with HTML, CSS and vanilla JavaScript. No framework and no build step. Set in Hanken Grotesk, Inter and JetBrains Mono.</p>
-        <div class="footer-hint">Press <kbd class="mod-key">⌘K</kbd> anywhere</div>
+        <p class="footer-note" data-i18n="footer.note">Hand-built with HTML, CSS and vanilla JavaScript. No framework and no build step. Set in Hanken Grotesk, Inter and JetBrains Mono.</p>
+        <div class="footer-hint"><span data-i18n="footer.press">Press</span> <kbd class="mod-key">⌘K</kbd> <span data-i18n="footer.anywhere">anywhere</span></div>
       </div>
       <div class="footer-right">
         <div class="socials" id="footer-socials"></div>
-        <div><span id="copyright"></span> <span aria-hidden="true">·</span> <a class="to-top" href="#top">Back to top <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></a></div>
+        <div><span id="copyright"></span> <span aria-hidden="true">·</span> <a class="to-top" href="#top"><span data-i18n="footer.top">Back to top</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></a></div>
       </div>
     </div>
   </footer>
 </div>
 
 
-<dialog class="dlg-palette" id="dlg-palette" aria-label="Command menu">
+<dialog class="dlg-palette" id="dlg-palette" aria-label="Command menu" data-i18n-attr="aria-label:pal.dialog">
   <div class="panel pal" tabindex="-1">
     <div class="pal-input-row">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input class="pal-input" id="pal-input" type="search" placeholder="Type a command or search…" autocomplete="off" spellcheck="false"
+      <input class="pal-input" id="pal-input" type="search" placeholder="Type a command or search…" data-i18n-attr="placeholder:pal.placeholder; aria-label:pal.input" autocomplete="off" spellcheck="false"
              role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search commands" />
       <kbd>esc</kbd>
     </div>
-    <div class="pal-list" id="pal-list" role="listbox" aria-label="Commands"></div>
+    <div class="pal-list" id="pal-list" role="listbox" aria-label="Commands" data-i18n-attr="aria-label:pal.list"></div>
     <div class="pal-foot" aria-hidden="true">
-      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> navigate</span>
-      <span><kbd class="kbd">↵</kbd> select</span>
-      <span><kbd class="kbd">esc</kbd> close</span>
+      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> <span data-i18n="pal.navigate">navigate</span></span>
+      <span><kbd class="kbd">↵</kbd> <span data-i18n="pal.select">select</span></span>
+      <span><kbd class="kbd">esc</kbd> <span data-i18n="pal.close">close</span></span>
     </div>
   </div>
 </dialog>
 <dialog class="dlg-drawer" id="dlg-project" aria-labelledby="cs-title"></dialog>
 <dialog class="dlg-center" id="dlg-reader" aria-labelledby="rd-title"></dialog>
-<dialog class="dlg-center dlg-cv" id="dlg-cv" aria-label="Resume preview"></dialog>
+<dialog class="dlg-center dlg-cv" id="dlg-cv" aria-label="Resume preview" data-i18n-attr="aria-label:cv.dialog"></dialog>
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
@@ -2075,7 +2572,38 @@ const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC_MAP[c]);
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || "");
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/* ---------- Language ---------- */
+/* English by default; German only after the visitor picks it (never auto-detected from the browser). */
+let LANG = (() => { try { return localStorage.getItem("lang") === "de" ? "de" : "en"; } catch (e) { return "en"; } })();
+/* Numbers: en-GB / de-DE. Dates: en-US keeps the site's original English forms ("Sep 2024", "Oct 12, 2026");
+   en-GB would print "Sept 2024" and "12 Oct 2026". */
+const LOCALES = { en: { num: "en-GB", date: "en-US" }, de: { num: "de-DE", date: "de-DE" } };
+const fmtNum = (n, opts) => new Intl.NumberFormat(LOCALES[LANG].num, opts).format(n);
+/** UI label for `key`; {name} placeholders are filled from `vars` ({n} is number-formatted and picks one/other). */
+function t(key, vars) {
+  let v = i18n[LANG]?.[key] ?? i18n.en[key];
+  if (v == null) return key;
+  if (typeof v === "object") v = v[new Intl.PluralRules(LANG).select(vars?.n ?? 0)] ?? v.other;
+  return vars ? v.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? (k === "n" ? fmtNum(vars.n) : String(vars[k])) : m)) : v;
+}
+/** {n:4806} and {pct:86} inside data text, formatted for the current language. */
+const numTokens = (str) => String(str)
+  .replace(/\{n:([\d.]+)\}/g, (_, v) => fmtNum(+v))
+  .replace(/\{pct:([\d.]+)\}/g, (_, v) => fmtNum(+v / 100, { style: "percent", maximumFractionDigits: 1 }));
+/** A data field in the current language: obj.de.field when German is on and it exists, else obj.field. */
+function L(obj, field) {
+  const own = LANG !== "en" ? obj?.[LANG]?.[field] : undefined;
+  const v = own ?? obj?.[field];
+  if (typeof v === "string") return numTokens(v);
+  return Array.isArray(v) ? v.map((x) => (typeof x === "string" ? numTokens(x) : x)) : v;
+}
+/** Skill/tag names that have a common German form (tool names are never translated). */
+const term = (name) => (LANG !== "en" && i18n[LANG].terms?.[name]) || name;
+/** lang="en" for English-only content shown on the German page (screen readers switch pronunciation). */
+const enAttr = () => (LANG === "en" ? "" : ' lang="en"');
+/** "Dieser Beitrag ist auf Englisch." at the top of English-only dialogs (empty in English). */
+const langNote = () => (t("note.english") ? `<p class="lang-note">${icon("globe")}<span>${esc(t("note.english"))}</span></p>` : "");
 
 /** Inline markdown subset: `code`, **bold**, [text](url). Input is escaped first. */
 function inline(s) {
@@ -2099,15 +2627,16 @@ const todoMark = (v) => {
 };
 
 function fmtMonth(ym) {
-  if (!ym) return "Present";
+  if (!ym) return t("date.present");
   const [y, m] = String(ym).split("-");
-  return m ? `${MONTHS[+m - 1]} ${y}` : y;
+  return m ? new Intl.DateTimeFormat(LOCALES[LANG].date, { month: "short", year: "numeric", timeZone: "UTC" }).format(Date.UTC(+y, +m - 1, 1)) : y;
 }
 const fmtRange = (start, end) => `${fmtMonth(start)} – ${fmtMonth(end)}`;
 function fmtDate(ymd) {
-  const [y, m, d] = ymd.split("-");
-  return `${MONTHS[+m - 1]} ${+d}, ${y}`;
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Intl.DateTimeFormat(LOCALES[LANG].date, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
 }
+const monthShort = (m) => new Intl.DateTimeFormat(LOCALES[LANG].date, { month: "short", timeZone: "UTC" }).format(Date.UTC(2000, m, 1));
 function monthsBetween(start, end) {
   const [y1, m1] = start.split("-").map(Number);
   const now = new Date();
@@ -2207,14 +2736,7 @@ const icon = (name, cls = "") =>
 
 /* ---------- Architecture diagrams (the signature element) ---------- */
 let dgSeq = 0;
-const DIAGRAM_LABELS = {
-  rag: "Architecture: the query is rewritten using session memory, matched against ChromaDB, answered by LLaMA 3 and traced in LangSmith.",
-  agent: "Architecture: a LangGraph reasoning node routes each query to Wikipedia, ArXiv or web search and loops on tool results until it can answer.",
-  pipeline: "Architecture: ingest, validate, train, evaluate and serve stages, with DVC data versioning, MLflow tracking and GitHub Actions CI.",
-  sequence: "Architecture: tokens are embedded, passed through recurrent LSTM or GRU cells, and a softmax predicts the next word.",
-  ann: "Architecture: customer features are encoded and scaled, passed through dense layers of 64 and 32 units, and a sigmoid output gives the churn probability.",
-  similarity: "Architecture: overview, genres, keywords, top cast and director become one tag string per movie, which is vectorised and compared with cosine similarity to return the five closest movies.",
-};
+
 const dgNode = (x, y, w, h, label, o = {}) => {
   const cx = x + w / 2, cy = y + h / 2;
   const size = o.small ? ' style="font-size:7.5px"' : "";
@@ -2362,7 +2884,7 @@ const DIAGRAMS = {
 function diagram(type, { live = false, decorative = false } = {}) {
   if (!DIAGRAMS[type]) return "";
   const id = `dg${++dgSeq}`;
-  const a11y = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${esc(DIAGRAM_LABELS[type])}"`;
+  const a11y = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${esc(t(`dg.${type}`))}"`;
   return `<svg class="dg${live ? " is-live" : ""}" viewBox="0 0 360 168" ${a11y} xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">` +
     `<defs><marker id="${id}-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z"/></marker></defs>` +
     DIAGRAMS[type](id) + `</svg>`;
@@ -2377,7 +2899,7 @@ function setDiagramPlaying(root, playing) {
 ICONS.link = '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>';
 
 const POSTS = [...D.writing].sort((a, b) => b.date.localeCompare(a.date));
-const tagList = (items, cls = "tag") => `<div class="tags">${items.map((t) => `<span class="${cls}">${esc(t)}</span>`).join("")}</div>`;
+const tagList = (items, cls = "tag", attrs = "") => `<div class="tags"${attrs}>${items.map((t) => `<span class="${cls}">${esc(t)}</span>`).join("")}</div>`;
 const extAttrs = ' target="_blank" rel="noopener noreferrer"';
 const shortUrl = (u) => String(u).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
@@ -2416,16 +2938,15 @@ function socialLinks() {
   return [
     c.github && { href: c.github, label: "GitHub", icon: "github", tip: shortUrl(c.github), ext: true },
     c.linkedin && { href: c.linkedin, label: "LinkedIn", icon: "linkedin", tip: shortUrl(c.linkedin), ext: true },
-    c.email && { href: `mailto:${c.email}`, label: "Email", icon: "mail", tip: c.email },
+    c.email && { href: `mailto:${c.email}`, label: t("social.email"), icon: "mail", tip: c.email },
   ].filter(Boolean).map((i) =>
     `<a class="icon-btn" href="${esc(i.href)}" aria-label="${esc(i.label)}" data-tip="${esc(i.tip)}"${i.ext ? extAttrs : ""}>${icon(i.icon)}</a>`
   ).join("");
 }
 
+/* One-time setup of the static shell. Everything with words in it is in renderShellText(). */
 function renderShell() {
-  const p = D.profile, c = D.contact;
-  document.title = D.meta.title;
-  $('meta[name="description"]').setAttribute("content", D.meta.description);
+  const p = D.profile;
   if (D.meta.siteUrl) {
     const link = document.createElement("link");
     link.rel = "canonical"; link.href = D.meta.siteUrl;
@@ -2433,14 +2954,7 @@ function renderShell() {
   }
   $("#monogram").textContent = p.initials;
   $("#brand-name").textContent = p.name;
-  $("#brand-location").textContent = p.location.split(",")[0];
-
-  const a = p.availability;
-  if (a && a.open) {
-    $("#status").innerHTML = `<span class="pulse" aria-hidden="true"></span><span>${esc(a.label)}${a.region ? `<span class="status-region"> · ${esc(a.region)}</span>` : ""}</span>`;
-  } else {
-    $(".hero-status").remove();
-  }
+  if (!(p.availability && p.availability.open)) $(".hero-status").remove();
 
   // Avatar: initials first; the photo replaces them only once it has loaded.
   const av = $("#avatar");
@@ -2455,34 +2969,51 @@ function renderShell() {
   }
 
   $("#hero-title").textContent = p.name;
-  $("#hero-headline").textContent = p.headline;
-  // A pill and the punctuation right after it stay together, so a line never starts with a comma.
-  $("#hero-intro").innerHTML = esc(p.intro).replace(/\{([^}]+)\}([,.;:!?]?)/g, (_, name, punct) =>
-    punct ? `<span class="nowrap">${techPill(name)}${punct}</span>` : techPill(name));
-  $("#cta-contact").setAttribute("data-tip", `Copy ${c.email}`);
   if (hasValue(D.resume?.pdfUrl)) {
     const dl = $("#cv-download");
     dl.href = D.resume.pdfUrl;
     dl.hidden = false;
   }
-  $("#hero-socials").innerHTML = socialLinks();
-  $("#footer-socials").innerHTML = socialLinks();
   $("#footer-name").textContent = p.name;
   $("#copyright").textContent = `© ${new Date().getFullYear()}`;
   $$("[data-icon]").forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
   $$("[data-icon-before]").forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.iconBefore)));
   $$(".mod-key").forEach((k) => (k.textContent = isMac ? "⌘K" : "Ctrl K"));
-
+}
+/** Static markup: data-i18n="key" sets the text, data-i18n-attr="attr:key; attr:key" sets attributes. */
+function applyStatic() {
+  $$("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  $$("[data-i18n-attr]").forEach((el) => el.dataset.i18nAttr.split(";").forEach((pair) => {
+    const [attr, key] = pair.split(":").map((x) => x.trim());
+    if (attr && key) el.setAttribute(attr, t(key));
+  }));
+}
+function renderShellText() {
+  const p = D.profile, c = D.contact, a = p.availability;
+  document.title = L(D.meta, "title");
+  $('meta[name="description"]').setAttribute("content", L(D.meta, "description"));
+  $("#brand-location").textContent = L(p, "location").split(",")[0];
+  const region = L(a, "region");
+  if (a?.open && $("#status")) {
+    $("#status").innerHTML = `<span class="pulse" aria-hidden="true"></span><span>${esc(L(a, "label"))}${region ? `<span class="status-region"> · ${esc(region)}</span>` : ""}</span>`;
+  }
+  $("#hero-headline").textContent = L(p, "headline");
+  // A pill and the punctuation right after it stay together, so a line never starts with a comma.
+  $("#hero-intro").innerHTML = esc(L(p, "intro")).replace(/\{([^}]+)\}([,.;:!?]?)/g, (_, name, punct) =>
+    punct ? `<span class="nowrap">${techPill(name)}${punct}</span>` : techPill(name));
+  $("#cta-contact").setAttribute("data-tip", t("hero.copyTip", { email: c.email }));
+  $("#hero-socials").innerHTML = socialLinks();
+  $("#footer-socials").innerHTML = socialLinks();
 }
 
 /* ---------- Render: projects ---------- */
 /** "Live" when a demo exists, otherwise "Open source" when the repo is known. */
 function statusBadge(p) {
   if (hasValue(p.demo)) {
-    return `<a class="status-badge is-live" href="${esc(p.demo)}"${extAttrs} aria-label="Live demo of ${esc(p.title)} (opens in a new tab)">` +
-      `<span class="live-dot" aria-hidden="true"></span>Live demo${icon("arrowUpRight")}</a>`;
+    return `<a class="status-badge is-live" href="${esc(p.demo)}"${extAttrs} aria-label="${esc(t("card.liveAria", { title: p.title }))}">` +
+      `<span class="live-dot" aria-hidden="true"></span>${esc(t("card.live"))}${icon("arrowUpRight")}</a>`;
   }
-  if (hasValue(p.repo)) return `<span class="status-badge">${icon("github")}Open source</span>`;
+  if (hasValue(p.repo)) return `<span class="status-badge">${icon("github")}${esc(t("card.oss"))}</span>`;
   return "";
 }
 /** Logos for tools Simple Icons covers, short text chips for the rest (LSTM, NLP, FAISS…). */
@@ -2493,14 +3024,14 @@ function stackIcons(p) {
       ? `<li class="si" data-tip="${esc(t)}">${logo}<span class="sr-only">${esc(t)}</span></li>`
       : `<li class="si si-text">${esc(t)}</li>`;
   }).join("");
-  return `<div class="card-stack" data-open-project="${esc(p.slug)}"><span class="card-label" aria-hidden="true">Stack</span><ul class="stack-icons" aria-label="Stack">${items}</ul></div>`;
+  return `<div class="card-stack" data-open-project="${esc(p.slug)}"><span class="card-label" aria-hidden="true">${esc(t("card.stack"))}</span><ul class="stack-icons" aria-label="${esc(t("card.stack"))}">${items}</ul></div>`;
 }
 const state = { filter: "all" };
 function renderProjects() {
   const count = (id) => (id === "all" ? D.projects.length : D.projects.filter((p) => p.categories.includes(id)).length);
-  $("#work-count").textContent = `${D.projects.length} projects`;
+  $("#work-count").textContent = t("work.count", { n: D.projects.length });
   $("#filters").innerHTML = D.projectFilters.map((f) =>
-    `<button class="filter" type="button" data-filter="${esc(f.id)}" aria-pressed="${f.id === state.filter}">${esc(f.label)}<span class="count">${count(f.id)}</span></button>`
+    `<button class="filter" type="button" data-filter="${esc(f.id)}" aria-pressed="${f.id === state.filter}">${esc(L(f, "label"))}<span class="count">${fmtNum(count(f.id))}</span></button>`
   ).join("") + `<span class="filter-indicator" aria-hidden="true"></span>`;
 
   $("#projects").innerHTML = D.projects.map((p) => `
@@ -2511,12 +3042,12 @@ function renderProjects() {
           <h3 class="card-title"><button class="card-link" type="button" data-open-project="${esc(p.slug)}" aria-haspopup="dialog">${keepHyphenated(p.title)}</button></h3>
           <span class="card-year">${isTodo(p.year) ? todoMark("year") : esc(p.year)}</span>
         </div>
-        <p class="card-summary">${esc(p.summary)}</p>
-        <span class="metric">${esc(p.metric)}</span>
+        <p class="card-summary">${esc(L(p, "summary"))}</p>
+        <span class="metric">${esc(L(p, "metric"))}</span>
         ${stackIcons(p)}
         <div class="card-foot">
           ${statusBadge(p)}
-          <span class="card-more" aria-hidden="true">View details${icon("arrowRight")}</span>
+          <span class="card-more" aria-hidden="true">${esc(t("card.details"))}${icon("arrowRight")}</span>
         </div>
       </div>
     </article>`).join("");
@@ -2526,8 +3057,10 @@ function renderProjects() {
     more.href = D.contact.github;
     more.target = "_blank";
     more.rel = "noopener noreferrer";
-    more.innerHTML = `${icon("github")}More on GitHub${icon("arrowRight")}`;
-  } else more.parentElement.remove();
+    more.innerHTML = `${icon("github")}${esc(t("work.more"))}${icon("arrowRight")}`;
+  } else more.parentElement?.remove();
+  // Re-rendering (language switch) keeps the active filter, without replaying the card entrance.
+  if (state.filter !== "all") $$("#projects .card").forEach((card) => (card.hidden = !card.dataset.categories.split(" ").includes(state.filter)));
 
   setDiagramPlaying($("#projects"), false);
   $$("#projects .card").forEach((card) => {
@@ -2545,21 +3078,24 @@ function renderProjects() {
 /* Hero visual (≥1024px): the featured project's architecture diagram, animated only while on screen
    and never under reduced motion (setDiagramPlaying checks it; the CSS dash animation is disabled globally). */
 const HERO_PROJECT = "conversational-rag-assistant";
-let heroObserver = null;
+let heroObserver = null, heroVisListener = false;
 function renderHeroVisual() {
   const fig = $("#hero-visual"), p = D.projects.find((x) => x.slug === HERO_PROJECT) || D.projects[0];
   if (!fig || !p || !DIAGRAMS[p.diagram]) return fig?.remove();
   const logos = p.stack.map((t) => techLogo(t) && `<li class="si" data-tip="${esc(t)}">${techLogo(t)}<span class="sr-only">${esc(t)}</span></li>`).filter(Boolean).slice(0, 5).join("");
   fig.innerHTML =
-    `<div class="hv-bar"><span class="hv-name">${icon("layers")}${esc(p.title)}</span><span class="hv-tag"><span class="live-dot" aria-hidden="true"></span>Architecture</span></div>` +
+    `<div class="hv-bar"><span class="hv-name">${icon("layers")}${esc(p.title)}</span><span class="hv-tag"><span class="live-dot" aria-hidden="true"></span>${esc(t("hv.tag"))}</span></div>` +
     `<div class="hv-canvas">${diagram(p.diagram, { live: true })}</div>` +
-    `<figcaption class="hv-foot"><ul class="stack-icons" aria-label="Stack">${logos}</ul>` +
-    `<button class="btn btn-ghost hv-open" type="button" data-open-project="${esc(p.slug)}" aria-haspopup="dialog">Read the case study${icon("arrowRight")}</button></figcaption>`;
+    `<figcaption class="hv-foot"><ul class="stack-icons" aria-label="${esc(t("stack.aria"))}">${logos}</ul>` +
+    `<button class="btn btn-ghost hv-open" type="button" data-open-project="${esc(p.slug)}" aria-haspopup="dialog">${esc(t("hv.read"))}${icon("arrowRight")}</button></figcaption>`;
   fig.hidden = false;
   setDiagramPlaying(fig, false);
   if (!("IntersectionObserver" in window)) return;
+  heroObserver?.disconnect();
   heroObserver = new IntersectionObserver(([en]) => setDiagramPlaying(fig, en.isIntersecting && document.visibilityState === "visible"));
   heroObserver.observe(fig);
+  if (heroVisListener) return;
+  heroVisListener = true;
   document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") setDiagramPlaying(fig, false); });
 }
 function moveIndicator(animate = true) {
@@ -2588,8 +3124,8 @@ function setFilter(id) {
       card.classList.add("is-entering");
     }
   });
-  const label = D.projectFilters.find((f) => f.id === id).label;
-  $("#filter-status").textContent = `Showing ${shown} project${shown === 1 ? "" : "s"}${id === "all" ? "" : ` in ${label}`}.`;
+  const label = L(D.projectFilters.find((f) => f.id === id), "label");
+  $("#filter-status").textContent = id === "all" ? t("work.showing", { n: shown }) : t("work.showingIn", { n: shown, label });
 }
 
 /* ---------- GitHub activity (client-side, optional) ---------- */
@@ -2630,7 +3166,9 @@ async function loadContributions(user) {
   try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch (e) {} // only valid data is cached
   return d;
 }
+let lastContrib = null, ghFade = null; // kept so a language switch can re-render the calendar without refetching
 function renderContributions(d, user) {
+  lastContrib = { d, user };
   const today = new Date().toISOString().slice(0, 10);
   const days = d.contributions.filter((c) => c.date <= today);
   if (!days.length) throw new Error("no contribution days up to today");
@@ -2640,19 +3178,18 @@ function renderContributions(d, user) {
   const marks = []; // candidate month labels: the first column plus every month start
   days.forEach((c, i) => {
     const level = Math.max(0, Math.min(4, c.level | 0));
-    cells.push(`<i class="l${level}" title="${c.count} contribution${c.count === 1 ? "" : "s"} on ${fmtDate(c.date)}"></i>`);
+    cells.push(`<i class="l${level}" title="${esc(t("gh.cell", { n: c.count, date: fmtDate(c.date) }))}"></i>`);
     const [, m, dd] = c.date.split("-");
-    if (dd === "01" || i === 0) marks.push({ col: Math.floor((i + pad) / 7), label: MONTHS[+m - 1] });
+    if (dd === "01" || i === 0) marks.push({ col: Math.floor((i + pad) / 7), label: monthShort(+m - 1) });
   });
   // A label needs ~3 columns of room: drop any that sits within 3 columns of the next one
   // (e.g. a partial first month right before the next month starts).
   const cols = Math.ceil((days.length + pad) / 7);
   const months = marks.filter((mk, i) => (i === marks.length - 1 ? cols - mk.col >= 2 : marks[i + 1].col - mk.col >= 3));
-  const nf = new Intl.NumberFormat("en-GB");
-  const total = `${nf.format(lastYear)} contribution${lastYear === 1 ? "" : "s"}`;
-  $("#gh-title").innerHTML = `${icon("github")}<a href="${esc(D.contact.github)}"${extAttrs}>@${esc(user)}</a> on GitHub`;
-  $("#gh-total").innerHTML = `<b>${nf.format(lastYear)}</b> contribution${lastYear === 1 ? "" : "s"} in the last year`;
-  const label = `GitHub contribution calendar: ${total} in the last year.`;
+  const total = t("gh.count", { n: lastYear });
+  $("#gh-title").innerHTML = `${icon("github")}<a href="${esc(D.contact.github)}"${extAttrs}>@${esc(user)}</a> ${esc(t("gh.on"))}`;
+  $("#gh-total").innerHTML = `<b>${fmtNum(lastYear)}</b> ${esc(t("gh.total", { n: lastYear }))}`;
+  const label = t("gh.aria", { total });
   $("#gh-scroll").innerHTML = `<div class="gh-cal" style="--cols:${cols}"><div class="gh-months" aria-hidden="true">${months.map((m) => `<span style="--c:${m.col}">${m.label}</span>`).join("")}</div>` +
     `<div class="gh-grid" role="img" aria-label="${esc(label)}">${cells.join("")}</div></div>`;
   $("#gh").hidden = false;
@@ -2665,7 +3202,8 @@ function renderContributions(d, user) {
   };
   fade();
   sc.onscroll = fade;
-  window.addEventListener("resize", fade, { passive: true });
+  if (!ghFade) window.addEventListener("resize", () => ghFade(), { passive: true }); // one listener, latest calendar
+  ghFade = fade;
 }
 /* Loads when #work nears the viewport, or shortly after page load at the latest.
    The observer is kept in a module-level variable: an IntersectionObserver that nothing references
@@ -2696,12 +3234,10 @@ function setupContributions() {
 /* ---------- Render: contact CTA ---------- */
 function renderContact() {
   const c = D.contact, a = D.profile.availability;
-  $("#cta-line").textContent = a?.open
-    ? "Hiring a working student or AI/ML intern in Germany? I'd like to hear about it."
-    : "Questions about a project, or an idea to discuss? I'd like to hear about it.";
+  $("#cta-line").textContent = a?.open ? t("contact.lineOpen") : t("contact.line");
   $("#cta-actions").innerHTML = c.email
-    ? `<a class="btn btn-primary" href="mailto:${esc(c.email)}">${icon("mail")}Email me</a>` +
-      `<button class="btn btn-ghost" type="button" data-action="copy-email" aria-label="Copy ${esc(c.email)}">${icon("copy")}<span class="mono">${esc(c.email)}</span></button>`
+    ? `<a class="btn btn-primary" href="mailto:${esc(c.email)}">${icon("mail")}${esc(t("contact.email"))}</a>` +
+      `<button class="btn btn-ghost" type="button" data-action="copy-email" aria-label="${esc(t("contact.copyAria", { email: c.email }))}">${icon("copy")}<span class="mono">${esc(c.email)}</span></button>`
     : "";
 }
 
@@ -2721,42 +3257,43 @@ const tlHead = (title, org, location) =>
   `<h3 class="tl-title">${esc(title)}</h3><p class="tl-org">${esc(org)}${location ? `<span class="sep" aria-hidden="true">·</span><span class="loc">${esc(location)}</span>` : ""}</p>`;
 
 function renderTimelines() {
-  $("#experience-aside").textContent = `${D.experience.length} roles`;
+  $("#experience-aside").textContent = t("exp.count", { n: D.experience.length });
   $("#experience-list").innerHTML = D.experience.map((e) => tlItem({
     date: fmtRange(e.start, e.end),
     current: !e.end,
-    body: `<div class="tl-headrow">${orgLogo(e.org, e.logo)}<div>${tlHead(e.role, e.org, e.location)}</div></div>` +
-      `<ul class="tl-list">${e.bullets.map((b) => `<li>${inline(b)}</li>`).join("")}</ul>` +
-      (e.skills?.length ? tagList(e.skills) : ""),
+    body: `<div class="tl-headrow">${orgLogo(e.org, e.logo)}<div>${tlHead(L(e, "role"), e.org, L(e, "location"))}</div></div>` +
+      `<ul class="tl-list">${L(e, "bullets").map((b) => `<li>${inline(b)}</li>`).join("")}</ul>` +
+      (e.skills?.length ? tagList(e.skills.map(term)) : ""),
   })).join("");
 
   const current = D.education.find((e) => !e.end);
-  $("#background-aside").textContent = current ? `${current.degree.split(" ")[0]} in progress` : `${D.education.length} degrees`;
+  $("#background-aside").textContent = current ? t("bg.inProgress", { degree: current.degree.split(" ")[0] }) : t("bg.degrees", { n: D.education.length });
   $("#education-list").innerHTML = D.education.map((e) => tlItem({
     date: fmtRange(e.start, e.end),
     current: !e.end,
-    body: tlHead(e.degree, e.school, e.location) +
-      (e.coursework?.length ? `<span class="tl-label">Relevant coursework</span>${tagList(e.coursework)}` : ""),
+    body: tlHead(L(e, "degree"), L(e, "school"), L(e, "location")) +
+      (e.coursework?.length ? `<span class="tl-label">${esc(t("edu.coursework"))}</span>${tagList(e.coursework, "tag", enAttr())}` : ""),
   })).join("");
 
-  $("#volunteering").innerHTML = `${icon("users")}Volunteering`;
+  $("#volunteering").innerHTML = `${icon("users")}${esc(t("vol.title"))}`;
   $("#volunteer-list").innerHTML = D.volunteering.map((v) => tlItem({
     date: v.date,
-    body: tlHead(`${v.role}, ${v.org}`, v.location) + `<p class="tl-text">${inline(v.description)}</p>`,
+    body: tlHead(`${L(v, "role")}, ${v.org}`, L(v, "location")) + `<p class="tl-text">${inline(L(v, "description"))}</p>`,
   })).join("");
 }
 
 function renderPublications() {
   $("#publication-list").innerHTML = D.publications.map((p) => {
     const note = p.relatedNote && POSTS.find((x) => x.slug === p.relatedNote);
+    const role = L(p, "role");
     return `<article class="pub">
-      <div class="pub-meta">${icon("book")}<span>Journal article · ${esc(p.year)}</span>${p.role ? `<span class="badge">${esc(p.role)}</span>` : ""}</div>
-      <h3 class="pub-title">${esc(p.title)}</h3>
-      <p class="pub-venue">${esc(p.venue)}</p>
-      <p class="pub-desc">${inline(p.description)}</p>
+      <div class="pub-meta">${icon("book")}<span>${esc(t("pub.type"))} · ${esc(p.year)}</span>${role ? `<span class="badge">${esc(role)}</span>` : ""}</div>
+      <h3 class="pub-title"${enAttr()}>${esc(p.title)}</h3>
+      <p class="pub-venue"${enAttr()}>${esc(p.venue)}</p>
+      <p class="pub-desc">${inline(L(p, "description"))}</p>
       ${p.url || note ? `<div class="pub-links">
-        ${p.url ? `<a class="link-arrow" href="${esc(p.url)}"${extAttrs}>Read the paper ${icon("arrowUpRight", "ext")}</a>` : ""}
-        ${note ? `<button class="link-arrow" type="button" data-open-post="${esc(note.slug)}" aria-haspopup="dialog">Read the engineering notes ${icon("arrowRight")}</button>` : ""}
+        ${p.url ? `<a class="link-arrow" href="${esc(p.url)}"${extAttrs}>${esc(t("pub.read"))} ${icon("arrowUpRight", "ext")}</a>` : ""}
+        ${note ? `<button class="link-arrow" type="button" data-open-post="${esc(note.slug)}" aria-haspopup="dialog">${esc(t("pub.notes"))} ${icon("arrowRight")}</button>` : ""}
       </div>` : ""}
     </article>`;
   }).join("");
@@ -2764,7 +3301,7 @@ function renderPublications() {
   $("#certification-list").innerHTML = D.certifications.map((c) => `
     <li class="row">
       <span class="row-date">${esc(fmtMonth(c.date))}</span>
-      <span><span class="row-title">${esc(c.title)}</span><span class="row-sub">${esc(c.issuer)}</span></span>
+      <span><span class="row-title"${enAttr()}>${esc(c.title)}</span><span class="row-sub">${esc(c.issuer)}</span></span>
       <span class="row-id">${c.credentialId ? `ID ${esc(c.credentialId)}` : ""}</span>
     </li>`).join("");
 }
@@ -2772,12 +3309,13 @@ function renderPublications() {
 function renderStack() {
   const total = D.skills.reduce((n, g) => n + g.items.length, 0);
   const core = (D.toolkit || []).reduce((n, g) => n + g.items.length, 0);
-  $("#stack-aside").textContent = `${core} core · ${total} total`;
+  const wasOpen = $(".tk-all")?.open;
+  $("#stack-aside").textContent = t("stack.aside", { core: fmtNum(core), total: fmtNum(total) });
   const tile = (name) => `<li class="tool">${techLogo(name) || `<span class="tool-mono" aria-hidden="true">${esc(monogram(name))}</span>`}<span>${esc(name)}</span></li>`;
   $("#stack-list").innerHTML =
-    `<div class="tk-grid">${(D.toolkit || []).map((g) => `<div class="tk-row"><h3 class="tk-label">${esc(g.group)}</h3><ul class="tools">${g.items.map(tile).join("")}</ul></div>`).join("")}</div>` +
-    `<details class="tk-all"><summary>${icon("chevron")}<span>Show all ${total} tools</span></summary>
-      <div class="stack">${D.skills.map((g) => `<div class="stack-row"><div class="stack-label">${esc(g.group)}</div>${tagList(g.items, "tag tag-lg")}</div>`).join("")}</div>
+    `<div class="tk-grid">${(D.toolkit || []).map((g) => `<div class="tk-row"><h3 class="tk-label">${esc(L(g, "group"))}</h3><ul class="tools">${g.items.map(tile).join("")}</ul></div>`).join("")}</div>` +
+    `<details class="tk-all"${wasOpen ? " open" : ""}><summary>${icon("chevron")}<span>${esc(t("stack.showAll", { n: total }))}</span></summary>
+      <div class="stack">${D.skills.map((g) => `<div class="stack-row"><div class="stack-label">${esc(L(g, "group"))}</div>${tagList(g.items.map(term), "tag tag-lg")}</div>`).join("")}</div>
     </details>`;
 }
 
@@ -2819,21 +3357,21 @@ function renderLanguages() {
     const lvl = native ? 6 : CEFR.indexOf(l.level) + 1;
     const target = l.learning ? CEFR.indexOf(l.learning) + 1 : 0;
     const bars = CEFR.map((_, i) => `<i class="${i < lvl ? "on" : i < target ? "next" : ""}"></i>`).join("");
-    const text = native ? "Native" : `${l.level}${l.learning ? ` · learning ${l.learning}` : ""}`;
-    const label = native ? "Native speaker" : `CEFR level ${l.level}${l.learning ? `, working towards ${l.learning}` : ""}`;
-    return `<div class="lang"><div><div class="lang-name">${esc(l.name)}</div><span class="lang-level">${esc(text)}</span></div>
+    const text = native ? t("lang.native") : l.learning ? t("lang.learning", { level: l.level, target: l.learning }) : l.level;
+    const label = native ? t("lang.ariaNative") : l.learning ? t("lang.ariaTarget", { level: l.level, target: l.learning }) : t("lang.aria", { level: l.level });
+    return `<div class="lang"><div><div class="lang-name">${esc(L(l, "name"))}</div><span class="lang-level">${esc(text)}</span></div>
       <div class="meter" role="img" aria-label="${esc(label)}">${bars}</div></div>`;
   }).join("");
 }
 
 function renderWriting() {
-  $("#writing-aside").textContent = `${POSTS.length} notes`;
+  $("#writing-aside").textContent = t("writing.count", { n: POSTS.length });
   $("#post-list").innerHTML = POSTS.map((p) => `
     <li><button class="post-row" type="button" data-open-post="${esc(p.slug)}" aria-haspopup="dialog">
       <time class="post-date" datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>
-      <span class="post-title">${esc(p.title)}</span>
-      <span class="post-meta">${readTime(p)} min read${icon("arrowRight")}</span>
-      <span class="post-summary">${esc(p.summary)}</span>
+      <span class="post-title"${enAttr()}>${esc(p.title)}</span>
+      <span class="post-meta">${esc(t("writing.min", { n: readTime(p) }))}${icon("arrowRight")}</span>
+      <span class="post-summary"${enAttr()}>${esc(p.summary)}</span>
     </button></li>`).join("");
 }
 
@@ -2850,31 +3388,32 @@ const dlgBar = (title, iconName, extra, closeLabel, { progress = false } = {}) =
 function caseStudyHTML(p) {
   const n = D.projects.length, i = D.projects.indexOf(p);
   const prev = D.projects[(i - 1 + n) % n], next = D.projects[(i + 1) % n];
-  const cats = p.categories.map((c) => D.projectFilters.find((f) => f.id === c)?.label).filter(Boolean).join(" / ");
+  const cats = p.categories.map((c) => L(D.projectFilters.find((f) => f.id === c), "label")).filter(Boolean).join(" / ");
   const cs = p.caseStudy || {};
   const navBtns = n > 1 ? `
-    <button class="icon-btn" type="button" data-nav-project="${esc(prev.slug)}" aria-label="Previous project: ${esc(prev.title)}" data-tip="Previous  ←" data-tip-pos="bottom">${icon("arrowLeft")}</button>
-    <button class="icon-btn" type="button" data-nav-project="${esc(next.slug)}" aria-label="Next project: ${esc(next.title)}" data-tip="Next  →" data-tip-pos="bottom">${icon("arrowRight")}</button>` : "";
+    <button class="icon-btn" type="button" data-nav-project="${esc(prev.slug)}" aria-label="${esc(t("cs.prevAria", { title: prev.title }))}" data-tip="${esc(t("cs.prevTip"))}" data-tip-pos="bottom">${icon("arrowLeft")}</button>
+    <button class="icon-btn" type="button" data-nav-project="${esc(next.slug)}" aria-label="${esc(t("cs.nextAria", { title: next.title }))}" data-tip="${esc(t("cs.nextTip"))}" data-tip-pos="bottom">${icon("arrowRight")}</button>` : "";
   return `<div class="panel panel-scroll" tabindex="-1">
-    ${dlgBar(`<span>Case study</span><span class="mono" style="color:var(--text-3)">${String(i + 1).padStart(2, "0")}/${String(n).padStart(2, "0")}</span>`, "layers", navBtns, "Close case study")}
+    ${dlgBar(`<span>${esc(t("cs.label"))}</span><span class="mono" style="color:var(--text-3)">${String(i + 1).padStart(2, "0")}/${String(n).padStart(2, "0")}</span>`, "layers", navBtns, t("cs.close"))}
     <article class="cs">
+      ${langNote()}
       <div class="eyebrow"><span>${esc(cats)}</span><span class="dot-sep" aria-hidden="true"></span><span>${esc(p.year)}</span></div>
       <h2 class="cs-title" id="cs-title">${esc(p.title)}</h2>
-      <p class="cs-summary">${esc(p.summary)}</p>
+      <p class="cs-summary">${esc(L(p, "summary"))}</p>
       <div class="cs-actions">
-        <span class="metric">${esc(p.metric)}</span>
-        ${hasValue(p.repo) ? `<a class="btn btn-secondary" href="${esc(p.repo)}"${extAttrs}>${icon("github")}GitHub repository${icon("arrowUpRight")}</a>` : ""}
-        ${hasValue(p.demo) ? `<a class="btn btn-primary" href="${esc(p.demo)}"${extAttrs}>${icon("globe")}Live demo${icon("arrowUpRight")}</a>` : ""}
+        <span class="metric">${esc(L(p, "metric"))}</span>
+        ${hasValue(p.repo) ? `<a class="btn btn-secondary" href="${esc(p.repo)}"${extAttrs}>${icon("github")}${esc(t("cs.repo"))}${icon("arrowUpRight")}</a>` : ""}
+        ${hasValue(p.demo) ? `<a class="btn btn-primary" href="${esc(p.demo)}"${extAttrs}>${icon("globe")}${esc(t("cs.demo"))}${icon("arrowUpRight")}</a>` : ""}
       </div>
-      <figure class="fig">${diagram(p.diagram, { live: true })}<figcaption>System architecture</figcaption></figure>
-      ${cs.problem ? `<section class="cs-section"><h3 class="cs-h">Problem statement</h3><p class="cs-p">${inline(cs.problem)}</p></section>` : ""}
-      ${cs.architecture?.length ? `<section class="cs-section"><h3 class="cs-h">System architecture</h3><ol class="steps">${cs.architecture.map(([t, d]) => `<li><div><b>${esc(t)}</b><span>${isTodo(d) ? todoMark(d) : inline(d)}</span></div></li>`).join("")}</ol></section>` : ""}
-      ${cs.decisions?.length ? `<section class="cs-section"><h3 class="cs-h">Key technical decisions</h3><div class="decisions">${cs.decisions.map(([t, d]) => `<div class="decision"><b>${esc(t)}</b><span>${inline(d)}</span></div>`).join("")}</div></section>` : ""}
-      ${cs.outcomes?.length ? `<section class="cs-section"><h3 class="cs-h">Engineering outcomes</h3><ul class="outcomes">${cs.outcomes.map((o) => `<li>${icon("check")}<span>${inline(o)}</span></li>`).join("")}</ul></section>` : ""}
-      <section class="cs-section"><h3 class="cs-h">Stack</h3>${tagList(p.stack, "tag tag-lg")}</section>
-      ${n > 1 ? `<nav class="pager-row" aria-label="More projects">
-        <button class="pager prev" type="button" data-nav-project="${esc(prev.slug)}"><small>${icon("arrowLeft")}Previous</small><span>${esc(prev.title)}</span></button>
-        <button class="pager next" type="button" data-nav-project="${esc(next.slug)}"><small>Next${icon("arrowRight")}</small><span>${esc(next.title)}</span></button>
+      <figure class="fig">${diagram(p.diagram, { live: true })}<figcaption>${esc(t("cs.fig"))}</figcaption></figure>
+      ${cs.problem ? `<section class="cs-section"><h3 class="cs-h">${esc(t("cs.problem"))}</h3><p class="cs-p"${enAttr()}>${inline(cs.problem)}</p></section>` : ""}
+      ${cs.architecture?.length ? `<section class="cs-section"><h3 class="cs-h">${esc(t("cs.arch"))}</h3><ol class="steps"${enAttr()}>${cs.architecture.map(([t, d]) => `<li><div><b>${esc(t)}</b><span>${isTodo(d) ? todoMark(d) : inline(d)}</span></div></li>`).join("")}</ol></section>` : ""}
+      ${cs.decisions?.length ? `<section class="cs-section"><h3 class="cs-h">${esc(t("cs.decisions"))}</h3><div class="decisions"${enAttr()}>${cs.decisions.map(([t, d]) => `<div class="decision"><b>${esc(t)}</b><span>${inline(d)}</span></div>`).join("")}</div></section>` : ""}
+      ${cs.outcomes?.length ? `<section class="cs-section"><h3 class="cs-h">${esc(t("cs.outcomes"))}</h3><ul class="outcomes"${enAttr()}>${cs.outcomes.map((o) => `<li>${icon("check")}<span>${inline(o)}</span></li>`).join("")}</ul></section>` : ""}
+      <section class="cs-section"><h3 class="cs-h">${esc(t("cs.stack"))}</h3>${tagList(p.stack, "tag tag-lg")}</section>
+      ${n > 1 ? `<nav class="pager-row" aria-label="${esc(t("cs.more"))}">
+        <button class="pager prev" type="button" data-nav-project="${esc(prev.slug)}"><small>${icon("arrowLeft")}${esc(t("cs.prev"))}</small><span>${esc(prev.title)}</span></button>
+        <button class="pager next" type="button" data-nav-project="${esc(next.slug)}"><small>${esc(t("cs.next"))}${icon("arrowRight")}</small><span>${esc(next.title)}</span></button>
       </nav>` : ""}
     </article>
   </div>`;
@@ -2887,7 +3426,7 @@ function postBodyHTML(post) {
     if (b.note) return `<p class="note">${inline(b.note)}</p>`;
     if (b.list) return `<ul>${b.list.map((li) => `<li>${inline(li)}</li>`).join("")}</ul>`;
     if (b.code) return `<figure class="code"><div class="code-head"><span>${esc(b.file || b.lang || "code")}</span>` +
-      `<button class="code-copy" type="button" data-copy-code aria-label="Copy code">${icon("copy")}<span>Copy</span></button></div>` +
+      `<button class="code-copy" type="button" data-copy-code aria-label="${esc(t("code.copyAria"))}">${icon("copy")}<span>${esc(t("code.copy"))}</span></button></div>` +
       `<pre tabindex="0" aria-label="Code: ${esc(b.file || b.lang || "snippet")}"><code>${highlight(b.code, b.lang)}</code></pre></figure>`;
     if (b.figure) return `<figure class="fig">${diagram(b.figure, { live: true })}${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
     return "";
@@ -2896,20 +3435,21 @@ function postBodyHTML(post) {
 
 function readerHTML(post) {
   const i = POSTS.indexOf(post), prev = POSTS[i + 1], next = POSTS[i - 1];
-  const extra = `<button class="icon-btn" type="button" data-copy-link aria-label="Copy link to this note" data-tip="Copy link" data-tip-pos="bottom">${icon("link")}</button>`;
+  const extra = `<button class="icon-btn" type="button" data-copy-link aria-label="${esc(t("rd.copyLink"))}" data-tip="${esc(t("rd.copyTip"))}" data-tip-pos="bottom">${icon("link")}</button>`;
   return `<div class="panel panel-scroll" tabindex="-1">
-    ${dlgBar("<span>Engineering notes</span>", "pen", extra, "Close note", { progress: true })}
+    ${dlgBar(`<span>${esc(t("rd.label"))}</span>`, "pen", extra, t("rd.close"), { progress: true })}
     <article class="rd">
+      ${langNote()}
       <header class="rd-head">
-        <div class="eyebrow"><time datetime="${esc(post.date)}">${esc(fmtDate(post.date))}</time><span class="dot-sep" aria-hidden="true"></span><span>${readTime(post)} min read</span></div>
-        <h2 class="rd-title" id="rd-title">${esc(post.title)}</h2>
-        <p class="rd-summary">${esc(post.summary)}</p>
+        <div class="eyebrow"><time datetime="${esc(post.date)}">${esc(fmtDate(post.date))}</time><span class="dot-sep" aria-hidden="true"></span><span>${esc(t("writing.min", { n: readTime(post) }))}</span></div>
+        <h2 class="rd-title" id="rd-title"${enAttr()}>${esc(post.title)}</h2>
+        <p class="rd-summary"${enAttr()}>${esc(post.summary)}</p>
         ${tagList(post.tags)}
       </header>
-      <div class="prose">${postBodyHTML(post)}</div>
-      ${prev || next ? `<nav class="pager-row" aria-label="More notes">
-        ${prev ? `<button class="pager prev" type="button" data-nav-post="${esc(prev.slug)}"><small>${icon("arrowLeft")}Older</small><span>${esc(prev.title)}</span></button>` : ""}
-        ${next ? `<button class="pager next" type="button" data-nav-post="${esc(next.slug)}"><small>Newer${icon("arrowRight")}</small><span>${esc(next.title)}</span></button>` : ""}
+      <div class="prose"${enAttr()}>${postBodyHTML(post)}</div>
+      ${prev || next ? `<nav class="pager-row" aria-label="${esc(t("rd.more"))}">
+        ${prev ? `<button class="pager prev" type="button" data-nav-post="${esc(prev.slug)}"><small>${icon("arrowLeft")}${esc(t("rd.older"))}</small><span${enAttr()}>${esc(prev.title)}</span></button>` : ""}
+        ${next ? `<button class="pager next" type="button" data-nav-post="${esc(next.slug)}"><small>${esc(t("rd.newer"))}${icon("arrowRight")}</small><span${enAttr()}>${esc(next.title)}</span></button>` : ""}
       </nav>` : ""}
     </article>
   </div>`;
@@ -2923,21 +3463,21 @@ const canShowPdfInline = () =>
 
 function resumeDialogHTML() {
   const pdf = D.resume?.pdfUrl;
-  const title = `${D.profile.name} — CV (PDF)`;
-  const openBtn = (cls, label) => `<a class="btn ${cls}" href="${esc(pdf)}" target="_blank" rel="noopener" aria-label="Open CV (PDF) in a new tab">${icon("external")}<span${cls === "btn-ghost" ? ' class="hide-sm"' : ""}>${label}</span></a>`;
-  const dlBtn = (cls, label) => `<a class="btn ${cls}" href="${esc(pdf)}" download aria-label="Download CV (PDF)">${icon("download")}<span${cls === "btn-ghost" ? ' class="hide-sm"' : ""}>${label}</span></a>`;
-  const extra = hasValue(pdf) ? openBtn("btn-ghost", "Open") + dlBtn("btn-ghost", "Download CV (PDF)") : "";
-  const updated = D.resume?.updated ? `<span class="mono hide-sm" style="color:var(--text-3)">Updated ${esc(fmtMonth(D.resume.updated))}</span>` : "";
+  const title = t("cv.frame", { name: D.profile.name });
+  const openBtn = (cls, label) => `<a class="btn ${cls}" href="${esc(pdf)}" target="_blank" rel="noopener" aria-label="${esc(t("cv.openAria"))}">${icon("external")}<span${cls === "btn-ghost" ? ' class="hide-sm"' : ""}>${label}</span></a>`;
+  const dlBtn = (cls, label) => `<a class="btn ${cls}" href="${esc(pdf)}" download aria-label="${esc(t("cv.download"))}">${icon("download")}<span${cls === "btn-ghost" ? ' class="hide-sm"' : ""}>${label}</span></a>`;
+  const extra = hasValue(pdf) ? openBtn("btn-ghost", esc(t("cv.open"))) + dlBtn("btn-ghost", esc(t("cv.download"))) : "";
+  const updated = D.resume?.updated ? `<span class="mono hide-sm" style="color:var(--text-3)">${esc(t("cv.updated", { date: fmtMonth(D.resume.updated) }))}</span>` : "";
   let body;
   if (!hasValue(pdf)) body = `<div class="cv-fallback"><p>${todoMark("TODO: add your CV PDF to assets/ and set resume.pdfUrl")}</p></div>`;
   else if (canShowPdfInline()) body = `<iframe class="cv-frame" src="${esc(pdf)}" title="${esc(title)}"></iframe>`;
   else body = `<div class="cv-fallback">
       <span class="cv-fallback-icon">${icon("file")}</span>
       <h3>${esc(title)}</h3>
-      <p>Your browser can't show the PDF here. Open it in your PDF viewer or download it.</p>
-      <div class="cv-fallback-actions">${openBtn("btn-primary", "Open PDF")}${dlBtn("btn-secondary", "Download")}</div>
+      <p>${esc(t("cv.fallback"))}</p>
+      <div class="cv-fallback-actions">${openBtn("btn-primary", esc(t("cv.openPdf")))}${dlBtn("btn-secondary", esc(t("cv.downloadShort")))}</div>
     </div>`;
-  return `<div class="panel" tabindex="-1">${dlgBar(`<span>Resume</span>${updated}`, "file", extra, "Close resume")}${body}</div>`;
+  return `<div class="panel" tabindex="-1">${dlgBar(`<span>${esc(t("cv.label"))}</span>${updated}`, "file", extra, t("cv.close"))}${body}</div>`;
 }
 
 /* ==========================================================================
@@ -3080,7 +3620,7 @@ async function copyText(text) {
 async function copyEmail() {
   const email = D.contact.email;
   if (await copyText(email)) {
-    toast("Email copied to clipboard", { action: { href: `mailto:${email}`, label: "Open mail app" } });
+    toast(t("toast.emailCopied"), { action: { href: `mailto:${email}`, label: t("toast.openMail") } });
     const btn = $("#cta-contact");
     btn.classList.add("is-copied");
     clearTimeout(btn._t);
@@ -3097,8 +3637,8 @@ const currentTheme = () => (document.documentElement.getAttribute("data-theme") 
 function syncThemeUI() {
   const next = currentTheme() === "dark" ? "light" : "dark";
   const btn = $("#theme-toggle");
-  btn.setAttribute("aria-label", `Switch to ${next} theme`);
-  btn.dataset.tip = `${next[0].toUpperCase()}${next.slice(1)} theme`;
+  btn.setAttribute("aria-label", t(next === "light" ? "theme.toLight" : "theme.toDark"));
+  btn.dataset.tip = t(next === "light" ? "theme.tipLight" : "theme.tipDark");
   $('meta[name="theme-color"]').setAttribute("content", currentTheme() === "dark" ? "#09090b" : "#fafafa");
 }
 function setTheme(theme) {
@@ -3108,6 +3648,42 @@ function setTheme(theme) {
   try { localStorage.setItem("theme", theme); } catch (e) {}
 }
 const toggleTheme = () => setTheme(currentTheme() === "dark" ? "light" : "dark");
+
+/* ==========================================================================
+   Language (EN / DE): everything with words in it re-renders in place, no reload
+   ========================================================================== */
+function syncLangUI() {
+  document.documentElement.lang = LANG;
+  $$(".lang-opt").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === LANG)));
+}
+function renderLocalized() {
+  syncLangUI();
+  applyStatic();
+  renderShellText();
+  renderProjects();
+  renderHeroVisual();
+  renderTimelines();
+  renderPublications();
+  renderStack();
+  renderWriting();
+  renderLanguages();
+  renderContact();
+}
+function setLang(lang) {
+  if (!i18n[lang] || lang === LANG) return;
+  LANG = lang;
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  renderLocalized();
+  if (lastContrib) renderContributions(lastContrib.d, lastContrib.user);
+  syncThemeUI();
+  tickClock();
+  Palette.build();
+  if (Palette.dlg.open) Palette.render();
+  const cv = $("#dlg-cv");
+  if (!cv.open) cv.innerHTML = ""; // rebuilt in the new language on next open
+  moveIndicator(false);
+}
+const toggleLang = () => setLang(LANG === "en" ? "de" : "en");
 
 /* ==========================================================================
    Live local time
@@ -3120,7 +3696,7 @@ function tzOffsetMinutes(date, timeZone) {
   return Math.round((asUTC - Math.floor(date.getTime() / 60000) * 60000) / 60000);
 }
 function tzLabel(date) {
-  const { timezone, timezoneAbbr } = D.profile;
+  const { timezone } = D.profile, timezoneAbbr = L(D.profile, "timezoneAbbr");
   const off = tzOffsetMinutes(date, timezone);
   const y = date.getUTCFullYear();
   const standard = Math.min(tzOffsetMinutes(new Date(Date.UTC(y, 0, 1)), timezone), tzOffsetMinutes(new Date(Date.UTC(y, 6, 1)), timezone));
@@ -3136,8 +3712,9 @@ function tickClock() {
     el.textContent = `${time} ${abbr}`;
     el.setAttribute("datetime", now.toISOString());
     const diff = off + now.getTimezoneOffset();
-    const rel = diff === 0 ? "same time as you" : `${Math.abs(diff) / 60}h ${diff > 0 ? "ahead of" : "behind"} you`;
-    el.parentElement.title = `Local time in ${D.profile.location} · ${rel}`;
+    const h = fmtNum(Math.abs(diff) / 60);
+    const rel = diff === 0 ? t("clock.same") : t(diff > 0 ? "clock.ahead" : "clock.behind", { h });
+    el.parentElement.title = t("clock.title", { place: L(D.profile, "location"), rel });
   } catch (e) {
     el.textContent = "";
   }
@@ -3208,26 +3785,27 @@ const Palette = {
   list: $("#pal-list"),
   results: [],
   active: 0,
-  GROUPS: ["Navigation", "Projects", "Actions", "Writing"],
+  GROUPS: ["nav", "projects", "actions", "writing"],
+  /* Rebuilt on every language switch; English keywords always match too. */
   build() {
     const c = D.contact;
     const nav = [
-      ["Work", "work", "layers"], ["Experience", "experience", "briefcase"], ["Education", "education", "cap"],
-      ["Publications", "publications", "book"], ["Certifications", "certifications", "award"],
-      ["Languages & volunteering", "community", "languages"], ["Toolkit", "stack", "cpu"],
-      ["Writing", "writing", "pen"], ["Contact", "contact", "mail"],
+      ["work", "layers"], ["experience", "briefcase"], ["education", "cap"], ["publications", "book"],
+      ["certifications", "award"], ["community", "languages"], ["stack", "cpu"], ["writing", "pen"], ["contact", "mail"],
     ];
+    const kw = (en, de = "") => `${en} ${LANG === "de" ? de : ""}`;
     this.items = [
-      ...nav.map(([label, id, ic]) => ({ group: "Navigation", label: `Go to ${label}`, icon: ic, keywords: `${id} section jump`, run: () => scrollToSection(id) })),
-      ...D.projects.map((p) => ({ group: "Projects", label: p.title, icon: "layers", hint: p.year, keywords: `${p.metric} ${p.stack.join(" ")} case study`, opens: true, run: () => openProject(p.slug) })),
-      { group: "Actions", label: "Copy email address", icon: "copy", keywords: "contact mail get in touch", run: copyEmail },
-      { group: "Actions", label: () => `Switch to ${currentTheme() === "dark" ? "light" : "dark"} theme`, icon: () => (currentTheme() === "dark" ? "sun" : "moon"), keywords: "theme dark light mode appearance toggle", run: toggleTheme },
-      { group: "Actions", label: "Open resume preview", icon: "file", keywords: "cv resume print pdf", opens: true, run: openCV },
-      hasValue(D.resume?.pdfUrl) && { group: "Actions", label: "Download CV (PDF)", icon: "download", keywords: "cv resume pdf download file", run: downloadCV },
-      c.github && { group: "Actions", label: "Open GitHub", icon: "github", hint: "↗", keywords: "code repositories profile", run: () => window.open(c.github, "_blank", "noopener") },
-      c.linkedin && { group: "Actions", label: "Open LinkedIn", icon: "linkedin", hint: "↗", keywords: "profile network", run: () => window.open(c.linkedin, "_blank", "noopener") },
-      { group: "Actions", label: "Send an email", icon: "mail", keywords: "contact mailto", run: () => (window.location.href = `mailto:${c.email}`) },
-      ...POSTS.map((p) => ({ group: "Writing", label: p.title, icon: "pen", hint: `${readTime(p)} min`, keywords: `${p.tags.join(" ")} note article blog`, opens: true, run: () => openPost(p.slug) })),
+      ...nav.map(([id, ic]) => ({ group: "nav", label: t("pal.goto", { label: t(`pal.s.${id}`) }), icon: ic, keywords: kw(`${id} section jump`, "abschnitt springen"), run: () => scrollToSection(id) })),
+      ...D.projects.map((p) => ({ group: "projects", label: p.title, icon: "layers", hint: p.year, keywords: `${L(p, "metric")} ${p.stack.join(" ")} case study ${kw("", "fallstudie projekt")}`, opens: true, run: () => openProject(p.slug) })),
+      { group: "actions", label: t("pal.copyEmail"), icon: "copy", keywords: kw("contact mail get in touch", "kontakt e-mail"), run: copyEmail },
+      { group: "actions", label: () => t(currentTheme() === "dark" ? "theme.toLight" : "theme.toDark"), icon: () => (currentTheme() === "dark" ? "sun" : "moon"), keywords: kw("theme dark light mode appearance toggle", "design hell dunkel darstellung"), run: toggleTheme },
+      { group: "actions", label: t("pal.lang"), icon: "languages", keywords: "language english deutsch german sprache englisch", run: toggleLang },
+      { group: "actions", label: t("pal.cv"), icon: "file", keywords: kw("cv resume print pdf", "lebenslauf"), opens: true, run: openCV },
+      hasValue(D.resume?.pdfUrl) && { group: "actions", label: t("pal.download"), icon: "download", keywords: kw("cv resume pdf download file", "lebenslauf herunterladen"), run: downloadCV },
+      c.github && { group: "actions", label: t("pal.github"), icon: "github", hint: "↗", keywords: kw("code repositories profile", "profil"), run: () => window.open(c.github, "_blank", "noopener") },
+      c.linkedin && { group: "actions", label: t("pal.linkedin"), icon: "linkedin", hint: "↗", keywords: kw("profile network", "profil netzwerk"), run: () => window.open(c.linkedin, "_blank", "noopener") },
+      { group: "actions", label: t("pal.mail"), icon: "mail", keywords: kw("contact mailto", "kontakt"), run: () => (window.location.href = `mailto:${c.email}`) },
+      ...POSTS.map((p) => ({ group: "writing", label: p.title, lang: "en", icon: "pen", hint: t("writing.minShort", { n: readTime(p) }), keywords: kw(`${p.tags.join(" ")} note article blog`, "notiz beitrag"), opens: true, run: () => openPost(p.slug) })),
     ].filter(Boolean);
   },
   render() {
@@ -3254,14 +3832,14 @@ const Palette = {
     let n = 0;
     this.list.innerHTML = groups.length
       ? groups.map(({ g, rs }) => `<div class="pal-group" role="group" aria-labelledby="pal-g-${g}">
-          <div class="pal-group-label" id="pal-g-${g}" aria-hidden="true">${g}</div>
+          <div class="pal-group-label" id="pal-g-${g}" aria-hidden="true">${esc(t(`pal.g.${g}`))}</div>
           ${rs.map((r) => {
             const i = n++;
-            return `<div class="pal-item" role="option" id="pal-opt-${i}" data-index="${i}" aria-selected="false">${icon(val(r.item.icon))}` +
+            return `<div class="pal-item" role="option" id="pal-opt-${i}" data-index="${i}" aria-selected="false"${r.item.lang && r.item.lang !== LANG ? ` lang="${r.item.lang}"` : ""}>${icon(val(r.item.icon))}` +
               `<span class="pal-item-label">${markMatches(r.label, r.idx)}</span>${r.item.hint ? `<span class="pal-hint">${esc(r.item.hint)}</span>` : ""}</div>`;
           }).join("")}
         </div>`).join("")
-      : `<div class="pal-empty">No commands match “${esc(q)}”.<br />Try a project name, a section or “theme”.</div>`;
+      : `<div class="pal-empty">${esc(t("pal.empty", { q }))}<br />${esc(t("pal.emptyHint"))}</div>`;
     this.setActive(0, true);
   },
   setActive(i, reset = false) {
@@ -3277,7 +3855,7 @@ const Palette = {
     const r = this.results[i];
     if (!r) return;
     if (r.item.opens) return r.item.run();
-    const isNav = r.item.group === "Navigation";
+    const isNav = r.item.group === "nav";
     await Dialogs.close(this.dlg, { restoreFocus: !isNav });
     r.item.run();
   },
@@ -3363,17 +3941,18 @@ function setupEvents() {
     if ("copyCode" in ds) {
       const ok = await copyText($("code", t.closest(".code")).textContent);
       const label = $("span", t);
-      label.textContent = ok ? "Copied" : "Failed";
-      setTimeout(() => (label.textContent = "Copy"), 1500);
+      label.textContent = ok ? t("code.copied") : t("code.failed");
+      setTimeout(() => (label.textContent = t("code.copy")), 1500);
       return;
     }
     if ("copyLink" in ds) {
-      if (await copyText(location.href)) toast("Link copied to clipboard", { iconName: "link" });
+      if (await copyText(location.href)) toast(t("toast.linkCopied"), { iconName: "link" });
     }
   });
 
   $("#cmdk-trigger").addEventListener("click", () => Palette.open());
   $("#theme-toggle").addEventListener("click", toggleTheme);
+  $$(".lang-opt").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
   const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   document.addEventListener("keydown", (e) => {
@@ -3714,14 +4293,7 @@ void main() {
    ========================================================================== */
 BgShader.init();
 renderShell();
-renderProjects();
-renderHeroVisual();
-renderTimelines();
-renderPublications();
-renderStack();
-renderWriting();
-renderLanguages();
-renderContact();
+renderLocalized();
 document.documentElement.classList.remove("booting"); // content exists now: show it (see <head>)
 syncThemeUI();
 startClock();
