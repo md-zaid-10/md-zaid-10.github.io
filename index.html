@@ -60,8 +60,6 @@ const PORTFOLIO_DATA = {
       open: true,
       label: "Open to Working Student & AI/ML Internship Roles",
       region: "Germany",
-      hoursPerWeek: "TODO", // e.g. "20"
-      from: "TODO", // e.g. "April 2027"
     },
   },
 
@@ -1115,8 +1113,6 @@ html[data-theme="light"] body::before { filter: invert(1); }
   font-size: 12.5px; line-height: 1.5; color: var(--text-2);
 }
 .status-region { color: var(--text-3); }
-.avail { padding-left: 2px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
-.avail b { font-weight: 500; color: var(--text-2); }
 .pulse { position: relative; width: 7px; height: 7px; flex: none; }
 .pulse::before, .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); }
 .pulse::after { animation: pulse 2.2s var(--ease) infinite; }
@@ -1853,7 +1849,6 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
           <div class="avatar" id="avatar"></div>
           <div class="hero-status">
             <span class="status" id="status"></span>
-            <span class="avail" id="avail"></span>
           </div>
         </div>
         <h1 class="hero-title" id="hero-title" style="--d:1"></h1>
@@ -2371,10 +2366,6 @@ function renderShell() {
   const a = p.availability;
   if (a && a.open) {
     $("#status").innerHTML = `<span class="pulse" aria-hidden="true"></span><span>${esc(a.label)}${a.region ? `<span class="status-region"> · ${esc(a.region)}</span>` : ""}</span>`;
-    const val = (v) => (isTodo(v) ? todoMark(v) : `<b>${esc(v)}</b>`);
-    if (a.hoursPerWeek || a.from) {
-      $("#avail").innerHTML = `Available: ${a.hoursPerWeek ? `${val(a.hoursPerWeek)} h/week` : ""}${a.from ? ` from ${val(a.from)}` : ""}`;
-    } else $("#avail").remove();
   } else {
     $(".hero-status").remove();
   }
