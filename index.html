@@ -222,27 +222,102 @@ const PORTFOLIO_DATA = {
       stack: ["Python", "TensorFlow", "LSTM", "GRU", "NLP", "Streamlit"],
       repo: "https://github.com/md-zaid-10/HamletGPT-Next-Word-Prediction",
       demo: "https://lstm-next-word-mv9986nvpm9dfyuhobqwo4.streamlit.app/", // from the repo's README
+      // Case study written from the repo README. The README documents only the LSTM model.
       caseStudy: {
         problem:
-          "Next-word prediction is the smallest honest version of language modelling: the model has to learn vocabulary, syntax and some long-range structure from raw text alone. Hamlet makes it harder, with archaic vocabulary, verse and a small corpus, which makes it a good testbed for comparing recurrent architectures.",
+          "Predict the next word of a phrase having learned only from Shakespeare's Hamlet: a single text of roughly 30,000 words from the NLTK Gutenberg corpus, full of archaic vocabulary and verse. With so little data, generalising is the hard part.",
         architecture: [
-          ["Preprocessing", "Text is cleaned and tokenised, and a tokenizer builds the vocabulary."],
-          ["N-gram sequences", "Each line is expanded into growing n-gram prefixes of itself."],
-          ["Padding", "Sequences are padded to a fixed length; the final token of each becomes the label."],
-          ["Models", "Embedding → LSTM and Embedding → GRU variants, each with a softmax over the vocabulary."],
-          ["Persistence", "Trained models are saved as .h5 together with the tokenizer for fast inference."],
-          ["App", "A Streamlit interface returns the predicted next word in real time."],
+          ["Tokenisation", "The text is lowercased and tokenised with the Keras `Tokenizer`, giving a vocabulary of 4,818 words."],
+          ["N-gram sequences", "Each line becomes growing n-gram prefixes, pre-padded to length 14: the first 13 tokens are the input and the last one is the one-hot target. Data is split 80/20."],
+          ["Model", "Embedding (100-d) → LSTM (150, return sequences) → Dropout 0.2 → LSTM (100) → softmax over the vocabulary: 1,219,418 parameters, trained with Adam and categorical cross-entropy for 50 epochs."],
+          ["GRU variant", "TODO: the repo README documents only the LSTM model. Add the GRU details here, or remove GRU from the summary, metric and stack."],
+          ["Inference", "The app keeps the last 13 tokens of the input, pads them and reads the softmax output as next-word probabilities."],
+          ["App", "A Streamlit app with next-word prediction and confidence, top-k candidates, temperature-controlled text generation and example prompts."],
         ],
         decisions: [
-          ["Two architectures, one pipeline", "LSTM and GRU train on identical preprocessing, so the comparison measures the architecture and nothing else."],
-          ["Capacity sized to the corpus", "Layer sizes and regularisation are tuned so the model learns patterns instead of memorising a small text."],
-          ["Ship the tokenizer with the model", "Inference must use the exact vocabulary mapping from training, so both are saved together."],
-          ["Streamlit for fast feedback", "A live interface makes qualitative testing immediate, which a loss curve can't do."],
+          ["Ship the tokenizer with the model", "Inference must use the training vocabulary, so `tokenizer.pickle` is saved next to `next_word_lstm.h5`."],
+          ["Temperature for generation", "At 0 the app always picks the most likely word; higher values give more varied continuations."],
+          ["CPU-only TensorFlow in production", "`tensorflow-cpu` keeps the install small enough for the free tier of Streamlit Community Cloud."],
+          ["Pinned Python 3.11", "TensorFlow 2.15 doesn't support Python 3.12 or later, so the app pins 3.11."],
         ],
         outcomes: [
-          "Working next-word prediction on Shakespearean text with both LSTM and GRU models.",
-          "Saved models and tokenizer load for inference without retraining.",
-          "A live Streamlit app for real-time testing.",
+          "A live Streamlit app for next-word prediction, top-k candidates and text generation.",
+          "About **46% training accuracy** but about **5% validation accuracy** after 50 epochs: the model memorises Hamlet rather than generalising, which is expected for a single ~30k-word text.",
+          "Documented next steps: actually apply early stopping, train on more of Shakespeare's plays, and add regularisation.",
+        ],
+      },
+    },
+    {
+      slug: "ann-churn-classifier",
+      title: "ANN Churn Classifier",
+      year: "2026", // TODO: confirm the year (taken from the GitHub repo's creation date)
+      categories: ["ml"],
+      diagram: "ann",
+      summary:
+        "A TensorFlow/Keras neural network that predicts whether a bank customer will churn, trained on 10,000 customer records and served as an interactive Streamlit app.",
+      metric: "~86% validation accuracy",
+      stack: ["TensorFlow", "Keras", "Scikit-learn", "Pandas", "NumPy", "Streamlit"],
+      repo: "https://github.com/md-zaid-10/ANN-Churn-Classifier",
+      demo: "https://ann-churn-classifier-fbm4rkdtphwwchu47e57xf.streamlit.app/", // from the repo's README
+      // Case study written from the repo README.
+      caseStudy: {
+        problem:
+          "Predict whether a bank customer will leave (`Exited`) from their demographics and account details, using the Bank Customer Churn dataset of 10,000 customers, and make that prediction usable without opening a notebook.",
+        architecture: [
+          ["Preprocessing", "Identifier columns (`RowNumber`, `CustomerId`, `Surname`) are dropped, `Gender` is label-encoded, `Geography` is one-hot encoded, and features are standardised with `StandardScaler` after an 80/20 train-test split."],
+          ["Model", "`Dense(64, relu)` → `Dense(32, relu)` → `Dense(1, sigmoid)`, trained with binary cross-entropy and Adam (learning rate 0.01)."],
+          ["Training", "Up to 100 epochs with early stopping (patience 10, best weights restored) and TensorBoard logging."],
+          ["Persistence", "The model is saved as `model.h5`, with the fitted encoders and scaler pickled next to it."],
+          ["App", "A Streamlit app takes a customer's details and shows the churn probability, flagging likely churn above 0.5."],
+          ["Salary regression", "The same hidden layers with a linear output and MAE loss predict `EstimatedSalary`, served as a second app."],
+        ],
+        decisions: [
+          ["Ship the preprocessors with the model", "The pickled encoders and scaler let the app transform user input exactly as the training data was transformed."],
+          ["Early stopping with best weights", "Training stops after 10 epochs without improvement and restores the best weights."],
+          ["One architecture, two heads", "Classification and regression share the same hidden layers; only the output layer and the loss change."],
+          ["Pinned Python 3.11", "TensorFlow 2.15 doesn't support newer Python versions, so the environment pins 3.11."],
+        ],
+        outcomes: [
+          "About **86% validation accuracy** on churn classification.",
+          "Two live Streamlit apps: [churn prediction](https://ann-churn-classifier-fbm4rkdtphwwchu47e57xf.streamlit.app/) and [salary prediction](https://ann-churn-classifier-1.streamlit.app/).",
+          "The salary regressor's test MAE is about 50,458, high relative to the salary range, because `EstimatedSalary` is only weakly related to the other features.",
+        ],
+      },
+    },
+    {
+      slug: "movie-recommender",
+      title: "Movie Recommender (NLP)",
+      year: "2026", // TODO: confirm the year (taken from the GitHub repo's creation date)
+      categories: ["ml"],
+      diagram: "similarity",
+      summary:
+        "A content-based recommender on the TMDB 5000 dataset: pick a movie and get the five most similar, matched on plot, genres, keywords, top cast and director.",
+      metric: "4,806 movies · cosine similarity",
+      stack: ["Python", "Scikit-learn", "NLTK", "Pandas", "NumPy", "Streamlit"],
+      repo: "https://github.com/md-zaid-10/Movie-Recommender-ML-Project",
+      demo: null, // not deployed yet (the repo has Heroku-style config but no live URL)
+      // Case study written from the repo README.
+      caseStudy: {
+        problem:
+          "Recommend movies from content alone. Given one title from the TMDB 5000 dataset, return the five most similar movies based on what the movie is about and who made it, without any user ratings.",
+        architecture: [
+          ["Merge", "`tmdb_5000_movies.csv` and `tmdb_5000_credits.csv` are merged on title, and rows with missing values are dropped, leaving 4,806 movies."],
+          ["Parse", "JSON-like columns are parsed with `ast.literal_eval`: genre and keyword names, the top 3 billed actors and the director."],
+          ["Tags", "Overview words, genres, keywords, cast and director are combined into one lowercase tag string per movie."],
+          ["Vectorise", "`CountVectorizer(max_features=5000, stop_words='english')` turns each tag string into a 5,000-dimension bag-of-words vector."],
+          ["Similarity", "`cosine_similarity` produces a 4,806 × 4,806 matrix; the 5 nearest movies, excluding the movie itself, are the recommendations."],
+          ["App", "The movie list and similarity matrix are pickled and loaded by a Streamlit app with a searchable dropdown."],
+        ],
+        decisions: [
+          ["Content-based filtering", "Recommendations come from what movies have in common, not from what similar users liked, so no rating data is needed."],
+          ["Names as single tokens", "Spaces inside names are removed (`Sam Worthington` → `SamWorthington`), so different people who share a first name don't count as a match."],
+          ["Precompute, then look up", "The similarity matrix is computed once in the notebook, so the app only sorts one row per request."],
+          ["Large artefacts stay out of git", "`similarity.pkl` is over 100 MB, GitHub's file size limit, so it is generated locally instead of committed."],
+        ],
+        outcomes: [
+          "Top-5 recommendations for any of 4,806 movies; for example, Batman Begins returns other Batman and superhero titles.",
+          "Known limitations are documented: stemming runs after vectorising so it doesn't affect the model yet, posters aren't fetched, and the full matrix needs about 180 MB of memory.",
+          "Deployment config (`Procfile`, `setup.sh`) is included for Heroku-style hosting.",
         ],
       },
     },
@@ -1103,12 +1178,14 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
   transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 .card[hidden] { display: none; }
-.card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-card); }
+.card:hover { border-color: var(--border-strong); transform: translateY(-3px); box-shadow: var(--shadow-card); }
+@media (prefers-reduced-motion: reduce) { .card:hover { transform: none; } }
 .card::before, .card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 300ms var(--ease); }
 .card::before { background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); }
+/* Border glow that follows the cursor (mask keeps it to the 1px border ring). */
 .card::after {
   z-index: 2; border-radius: inherit; padding: 1px;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--spot-border), transparent 45%);
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--glow-card), var(--spot-border) 30%, transparent 55%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
 }
@@ -1119,7 +1196,7 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .card.is-entering { animation: cardIn 500ms var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
 @keyframes cardIn { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
 .card-visual {
-  height: 176px; display: grid; place-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border);
+  height: 164px; display: grid; place-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border);
   background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 14px 14px; background-position: center;
 }
 .card-visual svg { width: 100%; height: 100%; max-width: 380px; }
@@ -1131,14 +1208,37 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
   margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.6;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
-.card .tags { margin-top: auto; padding-top: 2px; }
-.card-arrow {
-  position: absolute; top: 12px; right: 12px; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center;
-  border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  opacity: 0; transform: translate(-4px, 4px); transition: opacity 200ms var(--ease), transform 300ms var(--ease);
+.card-stack { position: relative; z-index: 4; display: flex; align-items: flex-start; gap: 10px; margin-top: 2px; cursor: pointer; }
+.card-label { flex: none; font-family: var(--font-mono); font-size: 10.5px; line-height: 26px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.stack-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.si {
+  display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--hover-soft);
 }
-.card-arrow .icon { width: 14px; height: 14px; }
-.card:hover .card-arrow, .card:focus-within .card-arrow { opacity: 1; transform: none; }
+.si .logo { width: 14px; height: 14px; }
+.si-text { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-2); }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
+.status-badge {
+  display: inline-flex; align-items: center; gap: 7px; height: 24px; padding: 0 9px 0 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--hover-soft);
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-2);
+}
+.status-badge .icon { width: 12px; height: 12px; }
+.status-badge.is-live {
+  position: relative; z-index: 4; color: var(--text); border-color: var(--border-strong);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.status-badge.is-live:hover { background: var(--hover); border-color: var(--text-3); }
+.status-badge.is-live .icon { width: 11px; height: 11px; margin-left: -2px; color: var(--text-2); }
+.live-dot { position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--text); }
+.live-dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1px solid var(--text); opacity: 0; animation: live 2.4s var(--ease) infinite; }
+@keyframes live { 0% { transform: scale(0.6); opacity: 0.6; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
+.card-more { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2); transition: color var(--dur) var(--ease); }
+.card-more .icon { width: 14px; height: 14px; transition: transform 200ms var(--ease); }
+.card:hover .card-more, .card:focus-within .card-more { color: var(--text); }
+.card:hover .card-more .icon, .card:focus-within .card-more .icon { transform: translateX(3px); }
+.more-row { display: flex; justify-content: flex-end; margin-top: 18px; }
+.link-arrow .icon:first-child:not(:last-child) { transform: none !important; }
 
 /* Architecture diagrams (the signature element) */
 .dg { font-family: var(--font-mono); overflow: visible; }
@@ -1155,6 +1255,9 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .dg .bar { fill: var(--text-3); opacity: 0.45; }
 .dg .bar-em { fill: var(--text); opacity: 0.9; }
 .dg .pkt { fill: var(--text); opacity: 0; transition: opacity 300ms var(--ease); }
+.dg .e-net { fill: none; stroke: var(--border-strong); stroke-width: 0.6; opacity: 0.7; }
+.dg .nd-on { fill: var(--text); stroke: var(--text); }
+.steps mark.todo { display: inline; white-space: normal; line-height: 1.9; }
 .card:hover .dg .flow, .dg.is-live .flow { opacity: 0.9; animation: dash 1.1s linear infinite; }
 .card:hover .dg .pkt, .dg.is-live .pkt { opacity: 1; }
 @keyframes dash { to { stroke-dashoffset: -20; } }
@@ -1585,6 +1688,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
         <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
         <div class="projects" id="projects"></div>
         <p class="sr-only" id="filter-status" aria-live="polite"></p>
+        <div class="more-row"><a class="link-arrow" id="more-github"></a></div>
       </section>
 
       <section class="section" id="experience" aria-labelledby="experience-title">
@@ -1836,6 +1940,8 @@ const DIAGRAM_LABELS = {
   agent: "Architecture: a LangGraph reasoning node routes each query to Wikipedia, ArXiv or web search and loops on tool results until it can answer.",
   pipeline: "Architecture: ingest, validate, train, evaluate and serve stages, with DVC data versioning, MLflow tracking and GitHub Actions CI.",
   sequence: "Architecture: tokens are embedded, passed through recurrent LSTM or GRU cells, and a softmax predicts the next word.",
+  ann: "Architecture: customer features are encoded and scaled, passed through dense layers of 64 and 32 units, and a sigmoid output gives the churn probability.",
+  similarity: "Architecture: overview, genres, keywords, top cast and director become one tag string per movie, which is vectorised and compared with cosine similarity to return the five closest movies.",
 };
 const dgNode = (x, y, w, h, label, o = {}) => {
   const cx = x + w / 2, cy = y + h / 2;
@@ -1933,6 +2039,50 @@ const DIAGRAMS = {
       dgText(134, 124, "EMBEDDING → LSTM / GRU CELLS"), dgText(315, 124, "SOFTMAX"),
       dgText(134, 150, "tokenize · n-grams · pad"),
     );
+    return out.join("");
+  },
+  ann(id) {
+    const l1 = [34, 50, 66, 82, 98, 114], l2 = [50, 66, 82, 98];
+    const out = [];
+    const net = [];
+    l1.forEach((y) => net.push(`M142 74 L170 ${y}`));
+    l1.forEach((y1) => l2.forEach((y2) => net.push(`M170 ${y1} L214 ${y2}`)));
+    l2.forEach((y) => net.push(`M214 ${y} L256 74`));
+    out.push(`<path class="e-net" d="${net.join(" ")}"/>`);
+    out.push(dgEdge(id, "M72 74 H88"), dgEdge(id, "M262 74 H276"));
+    out.push(dgFlow(`${id}-f1`, "M40 74 H318"), dgPkt(`${id}-f1`, 2.6), dgPkt(`${id}-f1`, 2.6, 1.3));
+    out.push(`<rect class="n" x="8" y="26" width="64" height="96" rx="6"/>`);
+    ["geography", "gender", "age", "balance", "tenure"].forEach((t, i) => out.push(dgText(16, 47 + i * 16, t, "t", "start")));
+    out.push(dgText(40, 18, "10K CUSTOMERS"));
+    out.push(dgNode(90, 60, 52, 28, "encode", { dash: true, sub: "+ scale" }));
+    l1.forEach((y, i) => out.push(`<circle class="${i === 1 || i === 4 ? "nd-on" : "n"}" cx="170" cy="${y}" r="4.5"/>`));
+    l2.forEach((y, i) => out.push(`<circle class="${i === 2 ? "nd-on" : "n"}" cx="214" cy="${y}" r="4.5"/>`));
+    out.push(`<circle class="n n-em" cx="256" cy="74" r="6"/>`);
+    out.push(dgNode(278, 60, 74, 28, "churn?", { em: true, sub: "p > 0.5" }));
+    out.push(dgText(213, 136, "DENSE 64 → DENSE 32 → SIGMOID"), dgText(180, 158, "EARLY STOPPING · TENSORBOARD · STREAMLIT"));
+    return out.join("");
+  },
+  similarity(id) {
+    const ys = [21, 45, 69, 93, 117], src = ["overview", "genres", "keywords", "top cast", "director"];
+    const out = [];
+    ys.forEach((y) => out.push(dgEdge(id, `M78 ${y} C86 ${y} 86 69 94 69`, { mute: y !== 69 })));
+    out.push(dgEdge(id, "M146 69 H162"), dgEdge(id, "M226 69 H240"));
+    out.push(dgFlow(`${id}-f1`, "M78 69 H242"), dgFlow(`${id}-f2`, "M78 21 C86 21 86 69 94 69"));
+    out.push(dgPkt(`${id}-f1`, 2.4), dgPkt(`${id}-f1`, 2.4, 1.2), dgPkt(`${id}-f2`, 1.6, 0.4));
+    ys.forEach((y, i) => out.push(dgNode(8, y - 9, 70, 18, src[i], { small: true })));
+    out.push(dgNode(96, 55, 50, 28, "tags"));
+    out.push(dgNode(164, 55, 62, 28, "vectors", { sub: "5,000-d" }));
+    // Similarity matrix: the diagonal is 1.0; row 1 is the selected movie.
+    const sim = [9, 3, 1, 4, 2, 6, 3, 9, 7, 2, 5, 1, 1, 7, 9, 3, 2, 4, 4, 2, 3, 9, 6, 2, 2, 5, 2, 6, 9, 3, 6, 1, 4, 2, 3, 9];
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+      const v = sim[r * 6 + c];
+      out.push(`<rect class="${r === c ? "bar-em" : "bar"}" x="${244 + c * 11}" y="${37 + r * 11}" width="9" height="9" rx="1.5"${r === c ? "" : ` style="opacity:${(0.12 + v * 0.07).toFixed(2)}"`}/>`);
+    }
+    out.push(`<rect class="n n-dash" x="241.5" y="45.5" width="69" height="14" rx="3" style="fill:none"/>`);
+    out.push(dgEdge(id, "M312 52 H320"));
+    out.push(dgText(337, 36, "TOP 5"));
+    [30, 25, 21, 17, 13].forEach((w, i) => out.push(`<rect class="${i === 0 ? "bar-em" : "bar"}" x="323" y="${44 + i * 10}" width="${w}" height="5" rx="1.5"/>`));
+    out.push(dgText(276, 116, "COSINE SIMILARITY"), dgText(180, 150, "4,806 MOVIES · TMDB 5000"));
     return out.join("");
   },
 };
@@ -2072,6 +2222,26 @@ function renderShell() {
 }
 
 /* ---------- Render: projects ---------- */
+/** "Live" when a demo exists, otherwise "Open source" when the repo is known. */
+function statusBadge(p) {
+  if (hasValue(p.demo)) {
+    return `<a class="status-badge is-live" href="${esc(p.demo)}"${extAttrs} aria-label="Live demo of ${esc(p.title)} (opens in a new tab)">` +
+      `<span class="live-dot" aria-hidden="true"></span>Live demo${icon("arrowUpRight")}</a>`;
+  }
+  if (hasValue(p.repo)) return `<span class="status-badge">${icon("github")}Open source</span>`;
+  if (isTodo(p.repo)) return todoMark("repo link");
+  return "<span></span>";
+}
+/** Logos for tools Simple Icons covers, short text chips for the rest (LSTM, NLP, FAISS…). */
+function stackIcons(p) {
+  const items = p.stack.map((t) => {
+    const logo = techLogo(t);
+    return logo
+      ? `<li class="si" data-tip="${esc(t)}">${logo}<span class="sr-only">${esc(t)}</span></li>`
+      : `<li class="si si-text">${esc(t)}</li>`;
+  }).join("");
+  return `<div class="card-stack" data-open-project="${esc(p.slug)}"><span class="card-label" aria-hidden="true">Stack</span><ul class="stack-icons" aria-label="Stack">${items}</ul></div>`;
+}
 const state = { filter: "all" };
 function renderProjects() {
   const count = (id) => (id === "all" ? D.projects.length : D.projects.filter((p) => p.categories.includes(id)).length);
@@ -2083,17 +2253,28 @@ function renderProjects() {
   $("#projects").innerHTML = D.projects.map((p) => `
     <article class="card" data-categories="${esc(p.categories.join(" "))}">
       <div class="card-visual">${diagram(p.diagram, { decorative: true })}</div>
-      <span class="card-arrow" aria-hidden="true">${icon("arrowUpRight")}</span>
       <div class="card-body">
         <div class="card-top">
           <h3 class="card-title"><button class="card-link" type="button" data-open-project="${esc(p.slug)}" aria-haspopup="dialog">${esc(p.title)}</button></h3>
-          <span class="card-year">${esc(p.year)}</span>
+          <span class="card-year">${isTodo(p.year) ? todoMark("year") : esc(p.year)}</span>
         </div>
         <p class="card-summary">${esc(p.summary)}</p>
         <span class="metric">${esc(p.metric)}</span>
-        ${tagList(p.stack)}
+        ${stackIcons(p)}
+        <div class="card-foot">
+          ${statusBadge(p)}
+          <span class="card-more" aria-hidden="true">View details${icon("arrowRight")}</span>
+        </div>
       </div>
     </article>`).join("");
+
+  const more = $("#more-github");
+  if (D.contact.github) {
+    more.href = D.contact.github;
+    more.target = "_blank";
+    more.rel = "noopener noreferrer";
+    more.innerHTML = `${icon("github")}More on GitHub${icon("arrowRight")}`;
+  } else more.parentElement.remove();
 
   setDiagramPlaying($("#projects"), false);
   $$("#projects .card").forEach((card) => {
@@ -2257,7 +2438,7 @@ function caseStudyHTML(p) {
       </div>
       <figure class="fig">${diagram(p.diagram, { live: true })}<figcaption>System architecture</figcaption></figure>
       ${cs.problem ? `<section class="cs-section"><h3 class="cs-h">Problem statement</h3><p class="cs-p">${inline(cs.problem)}</p></section>` : ""}
-      ${cs.architecture?.length ? `<section class="cs-section"><h3 class="cs-h">System architecture</h3><ol class="steps">${cs.architecture.map(([t, d]) => `<li><div><b>${esc(t)}</b><span>${inline(d)}</span></div></li>`).join("")}</ol></section>` : ""}
+      ${cs.architecture?.length ? `<section class="cs-section"><h3 class="cs-h">System architecture</h3><ol class="steps">${cs.architecture.map(([t, d]) => `<li><div><b>${esc(t)}</b><span>${isTodo(d) ? todoMark(d) : inline(d)}</span></div></li>`).join("")}</ol></section>` : ""}
       ${cs.decisions?.length ? `<section class="cs-section"><h3 class="cs-h">Key technical decisions</h3><div class="decisions">${cs.decisions.map(([t, d]) => `<div class="decision"><b>${esc(t)}</b><span>${inline(d)}</span></div>`).join("")}</div></section>` : ""}
       ${cs.outcomes?.length ? `<section class="cs-section"><h3 class="cs-h">Engineering outcomes</h3><ul class="outcomes">${cs.outcomes.map((o) => `<li>${icon("check")}<span>${inline(o)}</span></li>`).join("")}</ul></section>` : ""}
       <section class="cs-section"><h3 class="cs-h">Stack</h3>${tagList(p.stack, "tag tag-lg")}</section>
