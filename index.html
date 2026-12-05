@@ -785,11 +785,70 @@ print(classification_report(y_test, y_pred, digits=3))`,
 <meta name="description" content="M.Sc. Artificial Intelligence student at BTU Cottbus building LLM applications, RAG systems, agentic search workflows, data pipelines and FastAPI services." />
 <meta name="theme-color" content="#09090b" />
 <meta name="color-scheme" content="dark light" />
-<meta property="og:type" content="website" />
-<meta property="og:title" content="Mohammedzaid Bhatti — AI/ML Engineer" />
-<meta property="og:description" content="LLM applications, RAG, agents and MLOps. M.Sc. Artificial Intelligence at BTU Cottbus." />
-<meta name="twitter:card" content="summary" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='.5' y='.5' width='63' height='63' rx='13.5' fill='none' stroke='%23ffffff' stroke-opacity='.16'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='ui-monospace,Menlo,monospace' font-size='24' font-weight='600' fill='%23fafafa'%3EMB%3C/text%3E%3C/svg%3E" />
+<meta name="author" content="Mohammedzaid Bhatti" />
+
+<!-- Social cards. Static on purpose: link-preview crawlers don't run JavaScript.
+     TODO: once the site has a domain, make og:image / twitter:image absolute
+     (e.g. https://your-domain/assets/og-image.png) and add og:url + <link rel="canonical">. -->
+<meta property="og:type" content="profile" />
+<meta property="og:site_name" content="Mohammedzaid Bhatti" />
+<meta property="og:title" content="Mohammedzaid Bhatti · AI/ML Engineer" />
+<meta property="og:description" content="I build LLM applications end to end: RAG, agents and MLOps. M.Sc. Artificial Intelligence student at BTU Cottbus." />
+<meta property="og:image" content="assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Mohammedzaid Bhatti. I build LLM applications end to end: RAG, agents and MLOps." />
+<meta property="og:locale" content="en_GB" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Mohammedzaid Bhatti · AI/ML Engineer" />
+<meta name="twitter:description" content="I build LLM applications end to end: RAG, agents and MLOps." />
+<meta name="twitter:image" content="assets/og-image.png" />
+
+<link rel="icon" href="assets/favicon.ico" sizes="48x48" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<link rel="manifest" href="assets/site.webmanifest" />
+
+<!-- Structured data (static, for search engines). Keep in step with PORTFOLIO_DATA.profile. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Mohammedzaid Bhatti",
+  "jobTitle": "M.Sc. Artificial Intelligence Student",
+  "description": "M.Sc. Artificial Intelligence student at BTU Cottbus building LLM applications end to end: RAG, agents and MLOps.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Cottbus",
+    "addressCountry": "DE"
+  },
+  "affiliation": {
+    "@type": "CollegeOrUniversity",
+    "name": "Brandenburg University of Technology Cottbus-Senftenberg"
+  },
+  "alumniOf": {
+    "@type": "CollegeOrUniversity",
+    "name": "Parul University"
+  },
+  "knowsAbout": [
+    "LLM applications",
+    "Retrieval-augmented generation",
+    "AI agents",
+    "MLOps",
+    "LangChain",
+    "LangGraph",
+    "Python",
+    "FastAPI",
+    "Docker",
+    "PostgreSQL",
+    "TensorFlow"
+  ],
+  "sameAs": [
+    "https://github.com/md-zaid-10",
+    "https://linkedin.com/in/mohammedzaid-bhatti"
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -1888,7 +1947,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
     <div class="container footer-grid">
       <div>
         <div class="footer-name" id="footer-name"></div>
-        <p class="footer-note">Hand-built with HTML, CSS and vanilla JavaScript. No framework and no build step. Set in Inter and JetBrains Mono.</p>
+        <p class="footer-note">Hand-built with HTML, CSS and vanilla JavaScript. No framework and no build step. Set in Hanken Grotesk, Inter and JetBrains Mono.</p>
         <div class="footer-hint">Press <kbd class="mod-key">⌘K</kbd> anywhere</div>
       </div>
       <div class="footer-right">
@@ -2340,21 +2399,6 @@ function renderShell() {
   $$("[data-icon-before]").forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.iconBefore)));
   $$(".mod-key").forEach((k) => (k.textContent = isMac ? "⌘K" : "Ctrl K"));
 
-  const ld = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: p.name,
-    jobTitle: p.role,
-    description: plain(p.bio.join(" ")),
-    address: { "@type": "PostalAddress", addressLocality: p.location.split(",")[0], addressCountry: p.location.split(",").pop().trim() },
-    sameAs: [c.github, c.linkedin].filter(Boolean),
-    alumniOf: D.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school })),
-    knowsAbout: D.skills.flatMap((g) => g.items).slice(0, 20),
-  };
-  const s = document.createElement("script");
-  s.type = "application/ld+json";
-  s.textContent = JSON.stringify(ld);
-  document.head.appendChild(s);
 }
 
 /* ---------- Render: projects ---------- */
