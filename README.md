@@ -29,7 +29,7 @@ Link-preview crawlers and search engines don't run JavaScript, so the social met
 | File | What it is |
 | --- | --- |
 | `assets/Mohammedzaid_Bhatti_CV.pdf` | Your CV. Target of every "Download CV (PDF)" link. Replace the file to update it. |
-| Avatar (optional) | The hero shows your initials. To use a photo, add a square image (at least 192×192) to `assets/` and set `profile.avatar` to its path. |
+| `assets/avatar.jpg` | Hero profile photo, 400×400, under 60 KB, metadata stripped. To change it, replace the file with another square image. To show only your initials, set `profile.avatar` to `""`. |
 | `assets/og-image.png` | 1200×630 social card, generated from the hero. |
 | `assets/favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` | Favicon set. |
 
