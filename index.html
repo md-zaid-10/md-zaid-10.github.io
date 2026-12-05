@@ -70,6 +70,7 @@ const PORTFOLIO_DATA = {
     phone: "+49 176 63414894", // shown on the resume only
     github: "https://github.com/md-zaid-10",
     linkedin: "https://linkedin.com/in/mohammedzaid-bhatti",
+    cal: "TODO: Cal.com booking link", // e.g. "https://cal.com/your-name/20min"; "" hides the button
   },
 
   resume: {
@@ -1109,6 +1110,8 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .btn-swap > .is-done { opacity: 0; transform: translateY(6px); }
 .btn.is-copied .btn-swap > .is-idle { opacity: 0; transform: translateY(-6px); }
 .btn.is-copied .btn-swap > .is-done { opacity: 1; transform: none; }
+.btn.is-todo { cursor: default; border-style: dashed; color: var(--text-2); }
+.btn.is-todo:hover { transform: none; background: var(--surface); }
 
 /* ==========================================================================
    Sections
@@ -1261,6 +1264,32 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .card:hover .dg .pkt, .dg.is-live .pkt { opacity: 1; }
 @keyframes dash { to { stroke-dashoffset: -20; } }
 
+/* GitHub contribution heatmap */
+.gh { margin-top: 40px; padding: 20px 20px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.gh[hidden] { display: none; }
+.gh-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 14px; }
+.gh-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; font-weight: 500; letter-spacing: -0.005em; }
+.gh-title .icon { color: var(--text-3); width: 15px; height: 15px; }
+.gh-title a { border-radius: 4px; }
+.gh-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.gh-total { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
+.gh-total b { color: var(--text); font-weight: 500; }
+.gh-scroll { overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+.gh-cal { position: relative; width: max-content; margin-inline: auto; padding-top: 16px; }
+.gh-months { position: absolute; top: 0; left: 0; right: 0; height: 14px; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
+.gh-months span { position: absolute; top: 0; }
+.gh-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 3px; }
+.gh-grid i, .gh-legend i { width: 10px; height: 10px; border-radius: 2.5px; }
+.l0 { background: var(--hover-soft); box-shadow: inset 0 0 0 1px var(--border); }
+.l1 { background: color-mix(in srgb, var(--text) 22%, transparent); }
+.l2 { background: color-mix(in srgb, var(--text) 42%, transparent); }
+.l3 { background: color-mix(in srgb, var(--text) 66%, transparent); }
+.l4 { background: var(--text); }
+.gh-grid i.pad { background: none; box-shadow: none; }
+.gh-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); }
+.gh-legend i:first-of-type { margin-left: 4px; }
+.gh-legend i:last-of-type { margin-right: 4px; }
+
 /* ==========================================================================
    Timeline (experience, education, volunteering)
    ========================================================================== */
@@ -1363,6 +1392,25 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
   .post-date { grid-column: auto; padding-top: 2px; }
   .post-summary { grid-column: 2 / 3; }
 }
+
+/* Let's talk */
+.cta { border-top: 0; padding-top: 24px; }
+.cta-panel {
+  position: relative; isolation: isolate; overflow: hidden; padding: 44px 32px; border-radius: 16px;
+  border: 1px solid var(--border-strong); background: var(--surface); text-align: center;
+}
+.cta-glow {
+  position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 80% at 35% 0%, var(--mesh-1), transparent 70%),
+    radial-gradient(ellipse 40% 70% at 70% 0%, var(--mesh-3), transparent 70%);
+}
+.cta-glow::after { content: ""; position: absolute; inset: 0; background-image: var(--noise); background-size: 180px; opacity: calc(var(--grain-opacity) * 2); }
+html[data-theme="light"] .cta-glow::after { filter: invert(1); }
+.cta-title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 6vw, 48px); line-height: 1; letter-spacing: -0.045em; }
+.cta-line { margin: 14px auto 0; max-width: 460px; color: var(--text-2); font-size: 15.5px; }
+.cta-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 26px; }
+@media (max-width: 479px) { .cta-panel { padding: 36px 20px; } }
 
 /* ==========================================================================
    Footer
@@ -1688,6 +1736,15 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
         <div class="projects" id="projects"></div>
         <p class="sr-only" id="filter-status" aria-live="polite"></p>
         <div class="more-row"><a class="link-arrow" id="more-github"></a></div>
+        <!-- Filled client-side from a public contributions API; stays hidden if the request fails. -->
+        <div class="gh" id="gh" hidden>
+          <div class="gh-head">
+            <h3 class="gh-title" id="gh-title"></h3>
+            <span class="gh-total" id="gh-total"></span>
+          </div>
+          <div class="gh-scroll" id="gh-scroll"></div>
+          <div class="gh-legend" aria-hidden="true">Less<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>More</div>
+        </div>
       </section>
 
       <section class="section" id="experience" aria-labelledby="experience-title">
@@ -1744,6 +1801,15 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
         <div class="langs" id="language-list"></div>
         <h3 class="subhead" id="volunteering"></h3>
         <ol class="tl" id="volunteer-list"></ol>
+      </section>
+
+      <section class="section cta" id="contact" aria-labelledby="contact-title">
+        <div class="cta-panel">
+          <div class="cta-glow" aria-hidden="true"></div>
+          <h2 class="cta-title" id="contact-title">Let's talk.</h2>
+          <p class="cta-line" id="cta-line"></p>
+          <div class="cta-actions" id="cta-actions"></div>
+        </div>
       </section>
     </div>
   </main>
@@ -2313,6 +2379,78 @@ function setFilter(id) {
   });
   const label = D.projectFilters.find((f) => f.id === id).label;
   $("#filter-status").textContent = `Showing ${shown} project${shown === 1 ? "" : "s"}${id === "all" ? "" : ` in ${label}`}.`;
+}
+
+/* ---------- GitHub activity (client-side, optional) ---------- */
+const GH_API = "https://github-contributions-api.jogruber.de/v4/";
+async function loadContributions(user) {
+  const key = `gh:${user}`;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (cached && Date.now() - cached.t < 6 * 3600e3) return cached.d;
+  } catch (e) {}
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(`${GH_API}${encodeURIComponent(user)}?y=last`, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(res.status);
+    const d = await res.json();
+    if (!Array.isArray(d.contributions) || !d.contributions.length) throw new Error("empty");
+    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
+    return d;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function renderContributions(d, user) {
+  const today = new Date().toISOString().slice(0, 10);
+  const days = d.contributions.filter((c) => c.date <= today);
+  const year = today.slice(0, 4);
+  const thisYear = days.filter((c) => c.date.startsWith(year)).reduce((n, c) => n + c.count, 0);
+  const lastYear = days.reduce((n, c) => n + c.count, 0);
+  const pad = new Date(`${days[0].date}T00:00:00Z`).getUTCDay(); // weeks start on Sunday
+  const cells = Array.from({ length: pad }, () => '<i class="pad"></i>');
+  const months = [];
+  days.forEach((c, i) => {
+    const level = Math.max(0, Math.min(4, c.level | 0));
+    cells.push(`<i class="l${level}" title="${c.count} contribution${c.count === 1 ? "" : "s"} on ${fmtDate(c.date)}"></i>`);
+    const [y, m, dd] = c.date.split("-");
+    if (dd === "01" || i === 0) {
+      const col = Math.floor((i + pad) / 7);
+      if (!months.length || col - months[months.length - 1].col >= 3) months.push({ col, label: MONTHS[+m - 1] });
+    }
+  });
+  const nf = new Intl.NumberFormat("en-GB");
+  $("#gh-title").innerHTML = `${icon("github")}<a href="${esc(D.contact.github)}"${extAttrs}>@${esc(user)}</a> on GitHub`;
+  $("#gh-total").innerHTML = `<b>${nf.format(thisYear)}</b> contributions in ${year}`;
+  const label = `GitHub contribution calendar for the last year: ${nf.format(lastYear)} contributions, ${nf.format(thisYear)} of them in ${year}.`;
+  $("#gh-scroll").innerHTML = `<div class="gh-cal"><div class="gh-months" aria-hidden="true">${months.map((m) => `<span style="left:${m.col * 13}px">${m.label}</span>`).join("")}</div>` +
+    `<div class="gh-grid" role="img" aria-label="${esc(label)}">${cells.join("")}</div></div>`;
+  $("#gh").hidden = false;
+  const sc = $("#gh-scroll");
+  sc.scrollLeft = sc.scrollWidth; // most recent weeks first on narrow screens
+}
+function setupContributions() {
+  const user = (D.contact.github || "").replace(/\/+$/, "").split("/").pop();
+  if (!user) return;
+  const run = () => loadContributions(user).then((d) => renderContributions(d, user)).catch(() => { /* stays hidden */ });
+  if (!("IntersectionObserver" in window)) return run();
+  const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { io.disconnect(); run(); } }, { rootMargin: "600px 0px" });
+  io.observe($("#more-github") || $("#work"));
+}
+
+/* ---------- Render: contact CTA ---------- */
+function renderContact() {
+  const c = D.contact, a = D.profile.availability;
+  $("#cta-line").textContent = a?.open
+    ? "Hiring a working student or AI/ML intern in Germany? I'd like to hear about it."
+    : "Questions about a project, or an idea to discuss? I'd like to hear about it.";
+  const cal = isTodo(c.cal)
+    ? `<span class="btn btn-secondary is-todo">${icon("calendar")}Book a call ${todoMark(c.cal)}</span>`
+    : hasValue(c.cal) ? `<a class="btn btn-secondary" href="${esc(c.cal)}"${extAttrs}>${icon("calendar")}Book a call${icon("arrowUpRight")}</a>` : "";
+  $("#cta-actions").innerHTML =
+    (c.email ? `<a class="btn btn-primary" href="mailto:${esc(c.email)}">${icon("mail")}Email me</a>` +
+      `<button class="btn btn-ghost" type="button" data-action="copy-email" aria-label="Copy email address">${icon("copy")}<span class="mono">${esc(c.email)}</span></button>` : "") + cal;
 }
 
 /* ---------- Render: timeline sections ---------- */
@@ -2995,12 +3133,14 @@ renderPublications();
 renderStack();
 renderWriting();
 renderLanguages();
+renderContact();
 syncThemeUI();
 startClock();
 Dialogs.init();
 Palette.init();
 setupEvents();
 setupScrollEffects();
+setupContributions();
 moveIndicator(false);
 document.fonts?.ready.then(() => moveIndicator(false));
 route();
