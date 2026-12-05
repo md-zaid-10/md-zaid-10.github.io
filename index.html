@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+<script>
+/* ==========================================================================
+   PORTFOLIO_DATA — the single source of truth for this site.
+   --------------------------------------------------------------------------
+   Everything you see on the page is rendered from this object. To update the
+   portfolio, edit the values below; you never need to touch the UI code.
+
+   Conventions
+   - Dates: "YYYY-MM" (or "YYYY-MM-DD" for writing). `end: null` = "Present".
+   - Inline text supports a tiny markdown subset: **bold**, `code`, [text](url).
+   - projects[].diagram picks one of the built-in architecture illustrations:
+     "rag" | "pipeline" | "agent" | "sequence".
+   - projects[].categories must use ids from `projectFilters`.
+   - writing[].body is a list of blocks:
+       { h: "Heading" }            { p: "Paragraph" }
+       { list: ["…", "…"] }        { note: "Callout" }
+       { code: `…`, lang: "python" | "yaml" | "bash", file?: "name.py" }
+       { figure: "rag" | "pipeline" | "agent" | "sequence", caption: "…" }
+     Read time is calculated automatically.
+   ========================================================================== */
+const PORTFOLIO_DATA = {
+  meta: {
+    title: "Mohammedzaid Bhatti — AI/ML Engineer · LLM Applications, RAG, Agents & MLOps",
+    description:
+      "M.Sc. Artificial Intelligence student at BTU Cottbus building LLM applications, RAG systems, agentic search workflows, data pipelines and FastAPI services.",
+    siteUrl: "", // e.g. "https://mohammedzaid.dev" — used for canonical + social tags
+  },
+
+  profile: {
+    name: "Mohammedzaid Bhatti",
+    initials: "MB",
+    role: "M.Sc. Artificial Intelligence Student",
+    focus: "LLM Applications, RAG, Agents & MLOps",
+    location: "Cottbus, Germany",
+    timezone: "Europe/Berlin",
+    timezoneAbbr: ["CET", "CEST"], // [standard time, daylight saving time]
+    bio: [
+      "I build LLM applications end to end: retrieval pipelines, agents that choose their own tools, and the data pipelines and FastAPI services underneath them.",
+      "I'm an M.Sc. Artificial Intelligence student at BTU Cottbus, working hands-on with Python, FastAPI, PostgreSQL, RAG, LLM integration and MLOps.",
+    ],
+    availability: {
+      open: true,
+      label: "Open to Working Student & AI/ML Internship Roles",
+      region: "Germany",
+    },
+  },
+
+  contact: {
+    email: "mdzaid.de.123@gmail.com",
+    phone: "+49 176 63414894", // shown on the resume only
+    github: "https://github.com/md-zaid-10",
+    linkedin: "https://linkedin.com/in/mohammedzaid-bhatti",
+  },
+
+  resume: {
+    pdfUrl: null, // e.g. "./Mohammedzaid-Bhatti-CV.pdf" — adds a "Download PDF" button
+    updated: "2026-12",
+  },
+
+  skills: [
+    { group: "Programming", items: ["Python", "SQL", "Java", "C/C++"] },
+    {
+      group: "Generative AI & LLMs",
+      items: ["LLM Applications", "RAG", "AI Agents", "Prompt Engineering", "Tool Calling", "LangChain", "LangGraph", "Hugging Face Transformers", "LangSmith"],
+    },
+    {
+      group: "Machine Learning",
+      items: ["TensorFlow", "Keras", "Scikit-learn", "Pandas", "NumPy", "Transfer Learning", "Fine-tuning", "Model Evaluation"],
+    },
+    {
+      group: "Backend, Data & MLOps",
+      items: ["FastAPI", "REST APIs", "AsyncIO", "Multi-threading", "PostgreSQL", "Docker", "MLflow", "DVC", "GitHub Actions", "CI/CD", "Apache Airflow"],
+    },
+    { group: "Databases & Retrieval", items: ["MySQL", "MongoDB", "SQLite", "ChromaDB", "FAISS", "Vector Search"] },
+    { group: "Developer Tools", items: ["Git", "GitHub", "Linux", "VS Code"] },
+  ],
+
+  projectFilters: [
+    { id: "all", label: "All" },
+    { id: "llm", label: "LLM & Agents" },
+    { id: "ml", label: "ML & NLP" },
+    { id: "mlops", label: "MLOps & Backend" },
+  ],
+
+  projects: [
+    {
+      slug: "conversational-rag-assistant",
+      title: "Conversational RAG Assistant",
+      year: "2025",
+      categories: ["llm"],
+      diagram: "rag",
+      summary:
+        "A multi-turn document assistant that remembers the conversation, rewrites follow-ups before retrieval, and grounds every answer in retrieved sources.",
+      metric: "Multi-Turn RAG + LangSmith",
+      stack: ["LangChain", "Groq / LLaMA 3", "ChromaDB", "Hugging Face", "LangSmith"],
+      repo: "https://github.com/md-zaid-10", // replace with the exact repository URL
+      caseStudy: {
+        problem:
+          "Single-shot RAG handles the first question and breaks on the second. Follow-ups like “how does that compare?” carry almost no searchable content, so a naive retriever fetches unrelated chunks and the model answers fluently from the wrong context. The goal was an assistant that tracks the conversation, retrieves against what the user actually means, and makes retrieval quality observable instead of guessed.",
+        architecture: [
+          ["Ingestion", "Documents are chunked, embedded with a Hugging Face embedding model and persisted in ChromaDB."],
+          ["Query rewriting", "The latest message and the chat history are condensed into a standalone question before anything is retrieved."],
+          ["Semantic retrieval", "Top-k chunks are fetched from ChromaDB by vector similarity to the rewritten query."],
+          ["Generation", "LLaMA 3, served through Groq, answers from the retrieved context with the conversation in the prompt."],
+          ["Memory", "Every turn is written back to a session-scoped message history, so context carries across the conversation."],
+          ["Tracing", "Each run is traced in LangSmith: rewritten query, retrieved chunks, final prompt and answer."],
+        ],
+        decisions: [
+          ["Rewrite before you retrieve", "Turning follow-ups into standalone questions targets the most common multi-turn failure: retrieving on pronouns and ellipses."],
+          ["Local embeddings, hosted inference", "Hugging Face embeddings keep indexing free and reproducible; Groq handles the latency-sensitive generation step."],
+          ["ChromaDB for persistence", "An embedded, persistent vector store with no extra infrastructure, right-sized for a single-service assistant."],
+          ["Trace first, tune second", "LangSmith traces separate retrieval misses from generation errors before any prompt or chunk size gets changed."],
+        ],
+        outcomes: [
+          "Coherent multi-turn conversations with memory-aware context tracking across a session.",
+          "Retrieval quality debuggable end to end: every answer traces back to the rewritten query and the exact chunks it used.",
+          "Embedding model, vector store and LLM sit behind LangChain interfaces and can be swapped independently.",
+        ],
+      },
+    },
+    {
+      slug: "search-agent-langgraph",
+      title: "Search Engine with Tools and Agent",
+      year: "2025",
+      categories: ["llm"],
+      diagram: "agent",
+      summary:
+        "A LangGraph agent that decides per query whether to search Wikipedia, ArXiv or the web, then reasons over the results across multiple steps.",
+      metric: "Multi-Tool Agent",
+      stack: ["LangGraph", "LangChain", "FAISS", "Hugging Face", "LangSmith"],
+      repo: "https://github.com/md-zaid-10", // replace with the exact repository URL
+      caseStudy: {
+        problem:
+          "No single source answers every question. Encyclopedic questions want Wikipedia, research questions want ArXiv, and anything current needs the web. Hard-coding the route fails on mixed questions, and calling every tool every time is slow and floods the context with noise. The agent had to choose tools deliberately, combine evidence across steps, and be measurable.",
+        architecture: [
+          ["Agent state", "A LangGraph state graph holds the message history and intermediate tool results."],
+          ["Reasoning node", "The LLM reads the question and either emits a tool call or a final answer."],
+          ["Tool nodes", "Wikipedia, ArXiv and web search wrappers run and append their results to state."],
+          ["Conditional edges", "The graph loops back to the reasoning node until the model stops calling tools."],
+          ["Retrieval", "Fetched documents are embedded with Hugging Face models and indexed in FAISS, so only relevant passages reach the prompt."],
+          ["Evaluation", "LangSmith traces every step and is used to evaluate tool choice and answer quality."],
+        ],
+        decisions: [
+          ["An explicit graph over an opaque loop", "LangGraph makes the control flow inspectable, and every transition can be tested on its own."],
+          ["Tool descriptions are the router", "The model picks tools by reading their descriptions, so each one states what its source is for and what it is not for."],
+          ["FAISS for in-session retrieval", "Fast in-memory similarity search over fetched documents, with no external service to run."],
+          ["Evaluate trajectories, not just answers", "A correct answer can hide a wasteful or wrong path, so tool choice and groundedness are reviewed separately."],
+        ],
+        outcomes: [
+          "Multi-step reasoning across Wikipedia, ArXiv and web search, with the tool chosen per query.",
+          "Full trace visibility into every reasoning step and tool call.",
+          "Agent reliability and reasoning quality evaluated with LangSmith.",
+        ],
+      },
+    },
+    {
+      slug: "end-to-end-ml-pipeline",
+      title: "End-to-End ML Pipeline",
+      year: "2025",
+      categories: ["mlops", "ml"],
+      diagram: "pipeline",
+      summary:
+        "A reproducible path from raw data to a served model: versioned data, tracked experiments, a FastAPI inference endpoint and CI/CD on every push.",
+      metric: "Automated CI/CD + DVC",
+      stack: ["MLflow", "DVC", "Docker", "FastAPI", "GitHub Actions"],
+      repo: "https://github.com/md-zaid-10", // replace with the exact repository URL
+      caseStudy: {
+        problem:
+          "Notebook-driven ML decays quietly: data changes without anyone noticing, the best run can't be reproduced, and deployment is a manual copy of a model file. The aim was a pipeline where every deployed model traces back to the exact data, code and parameters that produced it, and where shipping a new model is a commit rather than a ritual.",
+        architecture: [
+          ["Data ingestion", "Raw data is pulled and split into versioned train and test artefacts."],
+          ["Data validation", "Schema and column checks run before anything trains, and failures stop the pipeline."],
+          ["Training", "The model trains on parameters from config, and every run is logged to MLflow."],
+          ["Evaluation", "Metrics are computed and logged next to the model artefact for side-by-side comparison."],
+          ["Serving", "The trained model is exposed through a FastAPI prediction endpoint and packaged with Docker."],
+          ["CI/CD", "GitHub Actions runs tests and builds on every push; DVC versions the data and pipeline stages."],
+        ],
+        decisions: [
+          ["Stages, not scripts", "Each stage declares its inputs and outputs in DVC, so only stages with changed dependencies re-run."],
+          ["MLflow as the ledger", "Parameters, metrics and artefacts are logged for every run, which makes comparisons and rollbacks explicit."],
+          ["Validation as a gate", "Training depends on validation, so a broken upstream file fails loudly instead of producing a worse model."],
+          ["The container is the deployment unit", "The same Docker image runs locally, in CI and in deployment."],
+        ],
+        outcomes: [
+          "Reproducible runs: data version, parameters and metrics tied together for every experiment.",
+          "Automated testing and versioned deployments through GitHub Actions and DVC.",
+          "A validated FastAPI endpoint serving predictions from the trained model.",
+        ],
+      },
+    },
+    {
+      slug: "hamlet-gpt",
+      title: "Hamlet GPT: Next-Word Prediction",
+      year: "2024",
+      categories: ["ml"],
+      diagram: "sequence",
+      summary:
+        "LSTM and GRU language models trained on Shakespeare's Hamlet, deployed as a Streamlit app for real-time next-word prediction.",
+      metric: "LSTM & GRU Sequence Model",
+      stack: ["Python", "TensorFlow", "LSTM", "GRU", "NLP", "Streamlit"],
+      repo: "https://github.com/md-zaid-10", // replace with the exact repository URL
+      caseStudy: {
+        problem:
+          "Next-word prediction is the smallest honest version of language modelling: the model has to learn vocabulary, syntax and some long-range structure from raw text alone. Hamlet makes it harder, with archaic vocabulary, verse and a small corpus, which makes it a good testbed for comparing recurrent architectures.",
+        architecture: [
+          ["Preprocessing", "Text is cleaned and tokenised, and a tokenizer builds the vocabulary."],
+          ["N-gram sequences", "Each line is expanded into growing n-gram prefixes of itself."],
+          ["Padding", "Sequences are padded to a fixed length; the final token of each becomes the label."],
+          ["Models", "Embedding → LSTM and Embedding → GRU variants, each with a softmax over the vocabulary."],
+          ["Persistence", "Trained models are saved as .h5 together with the tokenizer for fast inference."],
+          ["App", "A Streamlit interface returns the predicted next word in real time."],
+        ],
+        decisions: [
+          ["Two architectures, one pipeline", "LSTM and GRU train on identical preprocessing, so the comparison measures the architecture and nothing else."],
+          ["Capacity sized to the corpus", "Layer sizes and regularisation are tuned so the model learns patterns instead of memorising a small text."],
+          ["Ship the tokenizer with the model", "Inference must use the exact vocabulary mapping from training, so both are saved together."],
+          ["Streamlit for fast feedback", "A live interface makes qualitative testing immediate, which a loss curve can't do."],
+        ],
+        outcomes: [
+          "Working next-word prediction on Shakespearean text with both LSTM and GRU models.",
+          "Saved models and tokenizer load for inference without retraining.",
+          "A live Streamlit app for real-time testing.",
+        ],
+      },
+    },
+  ],
+
+  experience: [
+    {
+      role: "Data Science and AI/ML Intern",
+      org: "YBI Foundation",
+      location: "New Delhi, India",
+      start: "2024-12",
+      end: "2025-03",
+      bullets: [
+        "Built a binary financial-news sentiment classifier with a stacked LSTM (128 → 64 units), reaching **75% test accuracy** on 4,100+ headlines.",
+        "Built the NLP preprocessing pipeline: tokenisation, a 5,000-word vocabulary, 250-token padding and trainable 128-dimensional embeddings.",
+        "Evaluated precision, recall and F1, ran error analysis, presented results and published the work as **first author in IJIRT (2025)**.",
+      ],
+      skills: ["TensorFlow", "Keras", "LSTM", "NLP", "Model Evaluation"],
+    },
+    {
+      role: "Python Developer Intern",
+      org: "TM Software Information",
+      location: "Godhra, India",
+      start: "2023-04",
+      end: "2023-06",
+      bullets: [
+        "Wrote SQL queries to extract and aggregate data, and analysed the results with pandas and Matplotlib.",
+        "Automated recurring data-processing and cleaning tasks with Python scripts.",
+        "Built Flask and Django REST APIs connecting applications to SQL and NoSQL data, and tested and debugged Python code for in-house software.",
+      ],
+      skills: ["Python", "SQL", "Pandas", "Flask", "Django", "REST APIs"],
+    },
+  ],
+
+  education: [
+    {
+      degree: "M.Sc. Artificial Intelligence",
+      school: "Brandenburg University of Technology (BTU Cottbus-Senftenberg)",
+      location: "Cottbus, Germany",
+      start: "2025-10",
+      end: null,
+      coursework: ["Languages of AI", "Optimization", "Mathematical Methods", "Biological Neuronal Networks", "Modeling of Perception and Action"],
+    },
+    {
+      degree: "B.Tech Computer Science and Engineering (Artificial Intelligence)",
+      school: "Parul University",
+      location: "Vadodara, India",
+      start: "2021-07",
+      end: "2025-04",
+      coursework: ["Machine Learning", "Deep Learning", "Data Science", "Operating Systems", "Linear Algebra", "Calculus", "Probability and Statistics", "Python"],
+    },
+  ],
+
+  publications: [
+    {
+      title: "Deep Learning for Financial Sentiment: An LSTM Approach to News Analysis",
+      venue: "International Journal of Innovative Research in Technology (IJIRT)",
+      year: "2025",
+      role: "First author",
+      description:
+        "A stacked-LSTM approach to binary sentiment classification of financial news headlines, covering preprocessing, model design and evaluation with precision, recall and F1.",
+      url: null, // add the paper link when available
+      relatedNote: "financial-sentiment-lstm", // slug of a writing note, or null
+    },
+  ],
+
+  certifications: [
+    { title: "Complete Data Science, Machine Learning, DL, NLP Bootcamp", issuer: "Udemy", date: "2026-11" },
+    { title: "Data Science and AI/ML", issuer: "YBI Foundation", date: "2025-03", credentialId: "BOPZDZJD6PZX0" },
+    { title: "Kubernetes for the Absolute Beginners: Hands-on Tutorial", issuer: "KodeKloud", date: "2025-01" },
+    { title: "Docker Training Course for the Absolute Beginner", issuer: "KodeKloud", date: "2024-12" },
+    { title: "Learning Linux Basics Course & Labs", issuer: "KodeKloud", date: "2024-09" },
+  ],
+
+  languages: [
+    { name: "English", level: "C1" },
+    { name: "German", level: "A2", learning: "B1" },
+    { name: "Hindi", level: "Native" },
+    { name: "Gujarati", level: "Native" },
+  ],
+
+  volunteering: [
+    {
+      role: "Volunteer",
+      org: "WeAreDevelopers Summit",
+      location: "Berlin, Germany",
+      date: "2026",
+      description: "Managed a volunteer team covering speakers and operations.",
+    },
+  ],
+
+  writing: [
+    {
+      slug: "tracing-multi-turn-rag",
+      title: "Tracing a multi-turn RAG assistant with LangSmith",
+      date: "2026-10-12",
+      tags: ["RAG", "LangChain", "LangSmith"],
+      summary:
+        "Why follow-up questions break naive retrieval, and how query rewriting plus end-to-end tracing turns “the answer is wrong” into a problem you can debug.",
+      body: [
+        { p: "The first question to a RAG system is the easy one. The second, “and how does it compare to the previous version?”, is where many assistants quietly fall apart. The follow-up has almost no searchable content of its own, so the retriever returns whatever sits near the word “version”, and the model answers fluently from the wrong context." },
+        { p: "These are notes from building a conversational RAG assistant with LangChain, ChromaDB, Hugging Face embeddings and LLaMA 3 on Groq. They cover the two things that mattered most: rewriting queries before retrieval, and tracing every step so each failure can be pinned on a component." },
+        { figure: "rag", caption: "Query → retriever → LLM, with session memory feeding both and every span traced." },
+        { h: "The failure mode: retrieving on pronouns" },
+        { p: "Naive RAG embeds the latest user message and runs a similarity search. In a conversation that message is often an ellipsis: “what about the second one?”, “why?”, “show me an example”. Embeddings of those strings point at nothing in particular. The fix is to let the model read the history first and produce a standalone question." },
+        {
+          lang: "python",
+          file: "rewrite.py",
+          code: `from langchain.chains import create_history_aware_retriever
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+
+contextualize_prompt = ChatPromptTemplate.from_messages([
+    ("system",
+     "Given the chat history and the latest user question, "
+     "rewrite the question so it can be understood on its own. "
+     "Do not answer it."),
+    MessagesPlaceholder("chat_history"),
+    ("human", "{input}"),
+])
+
+history_aware_retriever = create_history_aware_retriever(
+    llm, retriever, contextualize_prompt
+)`,
+        },
+        { p: "Only the rewritten question hits ChromaDB. The original message and the full history still go to the answering prompt, so the reply stays conversational while retrieval works on explicit terms." },
+        { h: "Wiring the chain" },
+        {
+          lang: "python",
+          file: "chain.py",
+          code: `from langchain_chroma import Chroma
+from langchain_groq import ChatGroq
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain.chains import create_retrieval_chain
+from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_core.runnables.history import RunnableWithMessageHistory
+
+embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+vectorstore = Chroma(persist_directory="./chroma", embedding_function=embeddings)
+retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
+
+llm = ChatGroq(model="llama3-8b-8192", temperature=0)
+
+qa_chain = create_stuff_documents_chain(llm, qa_prompt)
+rag_chain = create_retrieval_chain(history_aware_retriever, qa_chain)
+
+conversational_rag = RunnableWithMessageHistory(
+    rag_chain,
+    get_session_history,  # returns a per-session ChatMessageHistory
+    input_messages_key="input",
+    history_messages_key="chat_history",
+    output_messages_key="answer",
+)`,
+        },
+        { h: "Separating retrieval bugs from generation bugs" },
+        { p: "A wrong answer has at least three possible culprits: the rewrite lost the user's intent, retrieval returned the wrong chunks, or the model ignored good context. From the outside they look identical. LangSmith makes them distinguishable, because every run becomes a tree of spans with inputs and outputs at each step." },
+        {
+          lang: "bash",
+          code: `export LANGCHAIN_TRACING_V2=true
+export LANGCHAIN_API_KEY="<your-key>"
+export LANGCHAIN_PROJECT="conversational-rag"`,
+        },
+        { p: "With tracing on, I review a failure by walking the tree from the top:" },
+        {
+          list: [
+            "**Rewrite span:** does the standalone question still mean what the user meant?",
+            "**Retriever span:** are the returned chunks relevant, or only lexically similar?",
+            "**LLM span:** given good chunks, did the answer stay grounded in them?",
+          ],
+        },
+        { note: "Order matters here. It is tempting to start by tweaking the answer prompt, but if the retriever span shows irrelevant chunks, no prompt will fix it." },
+        { h: "What I'd keep" },
+        {
+          list: [
+            "Rewrite follow-ups before retrieval. It costs one extra LLM call and addresses the most common multi-turn failure.",
+            "Trace from day one. A trace is the difference between “the bot is sometimes wrong” and a specific span you can point at.",
+            "Keep components swappable. Embeddings, vector store and LLM sit behind LangChain interfaces, so each can be replaced and compared on its own.",
+          ],
+        },
+      ],
+    },
+    {
+      slug: "langgraph-tool-routing",
+      title: "Routing between Wikipedia, ArXiv and the web with LangGraph",
+      date: "2026-08-24",
+      tags: ["Agents", "LangGraph", "Tool Calling"],
+      summary:
+        "Building a search agent as an explicit state graph: tool selection, loops, and checking whether the agent picked the right source.",
+      body: [
+        { p: "A search agent has one hard job before it does anything useful: deciding where to look. “Who proposed the transformer architecture?” is a Wikipedia question. “Recent work on evaluating retrieval-augmented generation” is an ArXiv question. “What did this company announce this week?” needs the open web. This note covers how I built that routing as a LangGraph state graph instead of a black-box agent loop." },
+        { figure: "agent", caption: "The reasoning node routes to one tool per step and loops until it can answer." },
+        { h: "Why a graph" },
+        { p: "Prebuilt agent executors hide the control flow: the model thinks, calls a tool, thinks again, and you see the result. That works until it doesn't. LangGraph makes the loop explicit. Nodes are functions, edges are transitions, and the state flowing between them is a typed object you can inspect at every step." },
+        {
+          lang: "python",
+          file: "graph.py",
+          code: `from typing import Annotated, TypedDict
+from langgraph.graph import StateGraph, START
+from langgraph.graph.message import add_messages
+from langgraph.prebuilt import ToolNode, tools_condition
+
+class AgentState(TypedDict):
+    messages: Annotated[list, add_messages]
+
+tools = [wikipedia_tool, arxiv_tool, web_search_tool]
+llm_with_tools = llm.bind_tools(tools)
+
+def reason(state: AgentState):
+    return {"messages": [llm_with_tools.invoke(state["messages"])]}
+
+graph = StateGraph(AgentState)
+graph.add_node("reason", reason)
+graph.add_node("tools", ToolNode(tools))
+graph.add_edge(START, "reason")
+graph.add_conditional_edges("reason", tools_condition)  # tool call -> "tools", else end
+graph.add_edge("tools", "reason")
+
+agent = graph.compile()`,
+        },
+        { p: "The conditional edge is the whole agent: if the model emits a tool call, run the tool and loop back; otherwise, finish. Multi-step reasoning follows naturally. The model can search Wikipedia for background, then ArXiv for specifics, before it answers." },
+        { h: "Tool descriptions are the router" },
+        { p: "The model chooses tools by reading their names and descriptions, so vague, overlapping descriptions produce vague routing. Each wrapper gets a description that says what its source is good for, and what it isn't." },
+        {
+          lang: "python",
+          file: "tools.py",
+          code: `from langchain_community.tools import ArxivQueryRun, WikipediaQueryRun
+from langchain_community.utilities import ArxivAPIWrapper, WikipediaAPIWrapper
+
+arxiv_tool = ArxivQueryRun(
+    api_wrapper=ArxivAPIWrapper(top_k_results=2, doc_content_chars_max=800),
+    description=(
+        "Search academic papers on arXiv. Use for research questions, "
+        "methods and recent ML/AI literature. Not for news or general facts."
+    ),
+)
+
+wikipedia_tool = WikipediaQueryRun(
+    api_wrapper=WikipediaAPIWrapper(top_k_results=1, doc_content_chars_max=800),
+    description="Look up encyclopedic background: people, concepts, history.",
+)`,
+        },
+        { p: "Capping results and characters per document matters as much as the description. Every tool output lands in the context window, and three verbose tools can crowd out the actual question." },
+        { h: "Retrieval inside the loop" },
+        { p: "For longer documents, fetched text is chunked, embedded with a Hugging Face model and indexed in an in-memory FAISS store. The agent then pulls only the passages that matter instead of whole pages." },
+        {
+          lang: "python",
+          code: `from langchain_community.vectorstores import FAISS
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=100)
+chunks = splitter.split_documents(fetched_docs)
+index = FAISS.from_documents(chunks, HuggingFaceEmbeddings())
+context = index.similarity_search(query, k=4)`,
+        },
+        { h: "Evaluating an agent, not just an answer" },
+        { p: "A correct final answer can hide a bad trajectory: three redundant searches, or the right answer from the wrong source. With LangSmith tracing on, each run records every reasoning step and tool call, so I evaluate two things separately:" },
+        {
+          list: [
+            "**Tool choice:** for test questions with an obvious best source, did the agent call it?",
+            "**Groundedness:** is the final answer supported by what the tools actually returned?",
+          ],
+        },
+        { p: "Looking at trajectories as well as outputs is what turns an agent from a demo into something you can reason about." },
+      ],
+    },
+    {
+      slug: "reproducible-ml-pipeline",
+      title: "Reproducible ML: DVC for data, MLflow for runs, FastAPI for serving",
+      date: "2026-06-09",
+      tags: ["MLOps", "MLflow", "DVC", "FastAPI"],
+      summary:
+        "Structuring an ML project so every deployed model traces back to the exact data, code and parameters that produced it.",
+      body: [
+        { p: "Every ML project eventually hits the same question: which data, code and parameters produced the model that is running right now? If the answer involves a notebook called `final_v3_really_final.ipynb`, the pipeline has a reproducibility problem. This is the structure I used for an end-to-end pipeline, from ingestion to a served FastAPI endpoint, where that question always has an answer." },
+        { figure: "pipeline", caption: "Five stages; DVC versions the data side, MLflow the experiments, Docker the serving side." },
+        { h: "Stages with explicit inputs and outputs" },
+        { p: "The pipeline is split into stages (ingestion, validation, training, evaluation), each a plain Python module with declared dependencies and outputs. DVC tracks them in `dvc.yaml`, so `dvc repro` re-runs only the stages whose inputs changed." },
+        {
+          lang: "yaml",
+          file: "dvc.yaml",
+          code: `stages:
+  ingest:
+    cmd: python -m src.pipeline.ingest
+    deps: [src/pipeline/ingest.py, data/raw]
+    outs: [artifacts/train.csv, artifacts/test.csv]
+  validate:
+    cmd: python -m src.pipeline.validate
+    deps: [src/pipeline/validate.py, artifacts/train.csv, schema.yaml]
+    outs: [artifacts/validation_report.json]
+  train:
+    cmd: python -m src.pipeline.train
+    deps: [src/pipeline/train.py, artifacts/train.csv, artifacts/validation_report.json]
+    params: [train]
+    outs: [artifacts/model.pkl]
+  evaluate:
+    cmd: python -m src.pipeline.evaluate
+    deps: [src/pipeline/evaluate.py, artifacts/model.pkl, artifacts/test.csv]
+    metrics: [artifacts/metrics.json]`,
+        },
+        { p: "Data lives outside Git but is versioned with it: DVC stores content hashes in the repository and the files in remote storage. Checking out an old commit and running `dvc pull` restores the data that commit was built on." },
+        { h: "Validation is a gate, not a report" },
+        { p: "The validation stage checks the schema (expected columns, types and value ranges) and exits non-zero on failure. Because training depends on its output, a broken upstream file stops the pipeline instead of quietly producing a worse model." },
+        { h: "Every run in MLflow" },
+        {
+          lang: "python",
+          file: "train.py",
+          code: `import mlflow
+
+with mlflow.start_run():
+    mlflow.log_params(params)
+    model.fit(X_train, y_train)
+
+    metrics = evaluate(model, X_test, y_test)
+    mlflow.log_metrics(metrics)
+    mlflow.sklearn.log_model(model, artifact_path="model")`,
+        },
+        { p: "MLflow becomes the ledger: parameters, metrics and the model artefact for every run, comparable side by side. Promoting a model is a decision made against that ledger, not a file copy." },
+        { h: "Serving with FastAPI" },
+        {
+          lang: "python",
+          file: "app.py",
+          code: `import joblib
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(title="model-service")
+model = joblib.load("artifacts/model.pkl")
+
+class PredictRequest(BaseModel):
+    features: list[float]
+
+@app.post("/predict")
+def predict(req: PredictRequest):
+    y = model.predict([req.features])
+    return {"prediction": y.tolist()[0]}
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}`,
+        },
+        { p: "Pydantic validates request payloads at the boundary, and the service ships as a Docker image: the same image runs locally, in CI and in deployment." },
+        { h: "CI/CD on every push" },
+        {
+          lang: "yaml",
+          file: ".github/workflows/ci.yml",
+          code: `name: ci
+on: [push, pull_request]
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: docker build -t model-service .`,
+        },
+        { h: "Takeaways" },
+        {
+          list: [
+            "Version data like code: DVC hashes in Git, files in remote storage.",
+            "Make validation fail loudly, and make training depend on it.",
+            "Log every run, and promote models from the ledger rather than from memory.",
+            "Ship one container from laptop to deployment.",
+          ],
+        },
+      ],
+    },
+    {
+      slug: "financial-sentiment-lstm",
+      title: "Financial news sentiment with stacked LSTMs: notes from 4,100 headlines",
+      date: "2025-05-20",
+      tags: ["NLP", "LSTM", "TensorFlow", "Research"],
+      summary:
+        "Preprocessing choices, a stacked LSTM and why accuracy alone isn't enough: the engineering side of my IJIRT paper.",
+      body: [
+        { p: "During my internship at YBI Foundation I built a binary sentiment classifier for financial news headlines, which became my first-author paper in IJIRT (2025). The headline figure, 75% test accuracy on 4,100+ headlines, is less interesting than the decisions behind it, so this note is about those." },
+        { h: "Why headlines are hard" },
+        { p: "Financial headlines are short, dense and full of domain idiom. “Shares slip despite record revenue” pairs a positive phrase with a negative outcome; “cuts losses” is good news built from two negative words. A bag-of-words model only sees vocabulary. A sequence model at least has a chance to see order." },
+        { h: "Preprocessing" },
+        { p: "The pipeline is deliberately simple and fully reproducible:" },
+        {
+          list: [
+            "Tokenisation with a **5,000-word vocabulary**: large enough for domain terms, small enough to avoid memorising rare tokens.",
+            "Sequences padded to **250 tokens** for a fixed input shape.",
+            "A **trainable 128-dimensional embedding** layer learned from the task instead of imported.",
+          ],
+        },
+        {
+          lang: "python",
+          file: "preprocess.py",
+          code: `from tensorflow.keras.preprocessing.text import Tokenizer
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+
+tokenizer = Tokenizer(num_words=5000, oov_token="<OOV>")
+tokenizer.fit_on_texts(train_texts)
+
+X_train = pad_sequences(tokenizer.texts_to_sequences(train_texts), maxlen=250)
+X_test = pad_sequences(tokenizer.texts_to_sequences(test_texts), maxlen=250)`,
+        },
+        { h: "The model" },
+        { p: "Two stacked LSTM layers: the first (128 units) returns its full sequence so the second (64 units) can build a higher-level summary of it." },
+        {
+          lang: "python",
+          file: "model.py",
+          code: `from tensorflow.keras import Sequential
+from tensorflow.keras.layers import Embedding, LSTM, Dense
+
+model = Sequential([
+    Embedding(input_dim=5000, output_dim=128),
+    LSTM(128, return_sequences=True),
+    LSTM(64),
+    Dense(1, activation="sigmoid"),
+])
+
+model.compile(optimizer="adam", loss="binary_crossentropy", metrics=["accuracy"])`,
+        },
+        { h: "Beyond accuracy" },
+        { p: "Accuracy alone hides which class the model gets wrong. I reported precision, recall and F1 next to it, then read misclassified headlines by hand." },
+        {
+          lang: "python",
+          code: `from sklearn.metrics import classification_report
+
+y_pred = (model.predict(X_test) > 0.5).astype(int)
+print(classification_report(y_test, y_pred, digits=3))`,
+        },
+        { note: "Error analysis tells you whether mistakes are random noise or a systematic blind spot, and that tells you whether the next step is more data, a different architecture or better preprocessing." },
+        { h: "What I'd do next" },
+        {
+          list: [
+            "Compare against a pretrained transformer baseline, such as a finance-domain BERT, to measure what the LSTM leaves on the table.",
+            "Move from binary to three-class sentiment with an explicit neutral class.",
+            "Track experiments in MLflow from the start, so every reported number links back to a run.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+</script>
+
+<script>
+  /* Apply the saved theme before first paint to avoid a flash. Dark is the default. */
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+
+<title>Mohammedzaid Bhatti — AI/ML Engineer · LLM Applications, RAG, Agents &amp; MLOps</title>
+<meta name="description" content="M.Sc. Artificial Intelligence student at BTU Cottbus building LLM applications, RAG systems, agentic search workflows, data pipelines and FastAPI services." />
+<meta name="theme-color" content="#09090b" />
+<meta name="color-scheme" content="dark light" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Mohammedzaid Bhatti — AI/ML Engineer" />
+<meta property="og:description" content="LLM applications, RAG, agents and MLOps. M.Sc. Artificial Intelligence at BTU Cottbus." />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='.5' y='.5' width='63' height='63' rx='13.5' fill='none' stroke='%23ffffff' stroke-opacity='.16'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='ui-monospace,Menlo,monospace' font-size='24' font-weight='600' fill='%23fafafa'%3EMB%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* ==========================================================================
+   Design tokens
+   ========================================================================== */
+:root {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 150ms;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 12px;
+  --header-h: 60px;
+  --col: 768px;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #121215;
+  --surface-2: #18181b;
+  --hover: #27272a;
+  --hover-soft: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #fafafa;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
+  --accent: #10b981;
+  --glow: rgba(255, 255, 255, 0.03);
+  --glow-tint: rgba(129, 140, 248, 0.07);
+  --dot: rgba(255, 255, 255, 0.06);
+  --spot: rgba(255, 255, 255, 0.055);
+  --spot-border: rgba(255, 255, 255, 0.3);
+  --header-bg: rgba(9, 9, 11, 0.72);
+  --inverse-bg: #fafafa;
+  --inverse-text: #09090b;
+  --shadow-lg: 0 24px 64px -16px rgba(0, 0, 0, 0.75);
+  --shadow-card: 0 16px 32px -20px rgba(0, 0, 0, 0.8);
+  --tok-kw: #a5b4fc; --tok-str: #dcc49a; --tok-num: #e8a87c; --tok-com: #71717a;
+  --tok-fn: #f4f4f5; --tok-cls: #93c5fd; --tok-key: #a5b4fc; --tok-flag: #a1a1aa;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --hover: #f0f0f2;
+  --hover-soft: rgba(0, 0, 0, 0.03);
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --text: #09090b;
+  --text-2: #52525b;
+  --text-3: #71717a;
+  --accent: #10b981;
+  --glow: rgba(0, 0, 0, 0.025);
+  --glow-tint: rgba(99, 102, 241, 0.07);
+  --dot: rgba(0, 0, 0, 0.07);
+  --spot: rgba(0, 0, 0, 0.03);
+  --spot-border: rgba(0, 0, 0, 0.22);
+  --header-bg: rgba(250, 250, 250, 0.75);
+  --inverse-bg: #09090b;
+  --inverse-text: #fafafa;
+  --shadow-lg: 0 24px 64px -24px rgba(0, 0, 0, 0.22);
+  --shadow-card: 0 16px 32px -24px rgba(0, 0, 0, 0.25);
+  --tok-kw: #4338ca; --tok-str: #92400e; --tok-num: #b45309; --tok-com: #8b8b94;
+  --tok-fn: #18181b; --tok-cls: #0369a1; --tok-key: #4338ca; --tok-flag: #52525b;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  background: var(--bg);
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--text); color: var(--bg); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+svg { display: block; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 6px; }
+[tabindex="-1"]:focus { outline: none; }
+.mono { font-family: var(--font-mono); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: fixed; top: 10px; left: 10px; z-index: 200; padding: 8px 12px; border-radius: 8px;
+  background: var(--inverse-bg); color: var(--inverse-text); font-size: 13px; font-weight: 500;
+  transform: translateY(-150%); transition: transform var(--dur) var(--ease);
+}
+.skip-link:focus { transform: none; }
+.icon {
+  width: 16px; height: 16px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+kbd, .kbd {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 20px;
+  font-family: var(--font-mono); font-size: 10.5px; line-height: 1; font-weight: 500;
+  padding: 3px 5px; border-radius: 5px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.page { overflow-x: clip; }
+.container { width: 100%; max-width: calc(var(--col) + 48px); margin-inline: auto; padding-inline: 24px; }
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+.site-header {
+  position: sticky; top: 0; z-index: 40; height: var(--header-h);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 300ms var(--ease);
+}
+.site-header.is-scrolled { border-bottom-color: var(--border); }
+.header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; border-radius: 9px; }
+.monogram {
+  width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 8px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.02em;
+  background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
+  box-shadow: inset 0 1px 0 var(--hover-soft);
+  transition: transform 300ms var(--ease);
+}
+.brand:hover .monogram { transform: rotate(-6deg); }
+.brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.brand-name { font-size: 13.5px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-meta { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.brand-meta .clock { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.nav { display: flex; align-items: center; gap: 2px; }
+.nav-links { display: flex; align-items: center; gap: 2px; }
+.nav-link {
+  font-size: 13.5px; color: var(--text-2); padding: 6px 10px; border-radius: 7px;
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.nav-link:hover { color: var(--text); background: var(--hover-soft); }
+.nav-link[aria-current="true"] { color: var(--text); }
+.nav-sep { width: 1px; height: 18px; background: var(--border); margin-inline: 8px; }
+.cmdk-trigger {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 5px 0 10px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+  color: var(--text-3); font-size: 13px;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.cmdk-trigger:hover { border-color: var(--border-strong); color: var(--text-2); background: var(--surface-2); }
+.cmdk-trigger .icon { width: 14px; height: 14px; }
+.icon-btn {
+  position: relative; width: 32px; height: 32px; flex: none; display: inline-grid; place-items: center;
+  border-radius: 8px; color: var(--text-2); border: 1px solid transparent;
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.icon-btn:hover { color: var(--text); background: var(--hover-soft); border-color: var(--border); }
+.theme-toggle { margin-left: 4px; }
+.theme-toggle .icon { grid-area: 1 / 1; transition: transform 400ms var(--ease), opacity 200ms var(--ease); }
+html[data-theme="dark"] .theme-toggle .i-moon,
+html[data-theme="light"] .theme-toggle .i-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+@media (max-width: 639px) {
+  .nav-links, .nav-sep, .cmdk-label { display: none; }
+  .cmdk-trigger { padding: 0 5px 0 8px; }
+}
+
+/* Tooltips */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 20;
+  transform: translate(-50%, 3px); padding: 4px 8px; border-radius: 6px;
+  background: var(--inverse-bg); color: var(--inverse-text);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: 0;
+  white-space: nowrap; pointer-events: none; opacity: 0;
+  transition: opacity 120ms ease, transform 200ms var(--ease);
+}
+[data-tip-pos="bottom"]::after { bottom: auto; top: calc(100% + 8px); transform: translate(-50%, -3px); }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 250ms; }
+@media (hover: none) { [data-tip]::after { display: none; } }
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+.hero { position: relative; isolation: isolate; padding: 96px 0 80px; }
+.hero-bg {
+  position: absolute; z-index: -1; top: calc(var(--header-h) * -1); bottom: 0; left: 50%;
+  width: 100vw; transform: translateX(-50%); pointer-events: none;
+}
+.hero-bg::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 50% 60% at 50% 0%, var(--glow-tint), transparent 70%),
+    radial-gradient(ellipse 35% 45% at 50% 5%, var(--glow), transparent 70%);
+}
+.hero-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px; background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 50% 60% at 50% 10%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 50% 60% at 50% 10%, #000 10%, transparent 75%);
+}
+.hero > *:not(.hero-bg) { animation: rise 800ms var(--ease) both; animation-delay: calc(var(--d, 0) * 70ms + 60ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+.status {
+  display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
+  padding: 5px 12px 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font-size: 12.5px; line-height: 1.5; color: var(--text-2);
+}
+.status-region { color: var(--text-3); }
+.pulse { position: relative; width: 7px; height: 7px; flex: none; }
+.pulse::before, .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); }
+.pulse::after { animation: pulse 2.2s var(--ease) infinite; }
+@keyframes pulse { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
+.hero-title { margin: 28px 0 0; font-size: clamp(32px, 6.2vw, 46px); line-height: 1.06; font-weight: 600; letter-spacing: -0.04em; }
+.hero-role { margin: 12px 0 0; font-size: clamp(15.5px, 2.4vw, 18px); line-height: 1.5; color: var(--text-2); letter-spacing: -0.015em; }
+.hero-bio { margin-top: 28px; max-width: 590px; color: var(--text-2); font-size: 16px; line-height: 1.7; }
+.hero-bio p { margin: 0; }
+.hero-bio p + p { margin-top: 12px; }
+.hero-actions { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.socials { display: flex; align-items: center; gap: 2px; }
+.hero-actions .socials { margin-left: 6px; padding-left: 12px; border-left: 1px solid var(--border); }
+@media (max-width: 479px) {
+  .status { border-radius: 12px; align-items: flex-start; }
+  .status .pulse { margin-top: 6px; }
+  .hero-actions .socials { width: 100%; margin: 4px 0 0 -7px; padding-left: 0; border-left: 0; }
+}
+
+/* Buttons */
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 38px; padding: 0 14px; border-radius: 9px; border: 1px solid transparent;
+  font-size: 14px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap;
+  transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.btn .icon { width: 15px; height: 15px; }
+.btn-primary { background: var(--inverse-bg); color: var(--inverse-text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45); }
+.btn-secondary { background: var(--surface); border-color: var(--border); color: var(--text); }
+.btn-secondary:hover { transform: translateY(-1px); background: var(--surface-2); border-color: var(--border-strong); }
+.btn-ghost { color: var(--text-2); height: 32px; padding: 0 10px; font-size: 13px; }
+.btn-ghost:hover { color: var(--text); background: var(--hover-soft); }
+.btn:active { transform: scale(0.98); }
+.btn-swap { display: inline-grid; }
+.btn-swap > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; transition: opacity 200ms var(--ease), transform 300ms var(--ease); }
+.btn-swap > .is-done { opacity: 0; transform: translateY(6px); }
+.btn.is-copied .btn-swap > .is-idle { opacity: 0; transform: translateY(-6px); }
+.btn.is-copied .btn-swap > .is-done { opacity: 1; transform: none; }
+
+/* ==========================================================================
+   Sections
+   ========================================================================== */
+.section { padding-block: 72px; border-top: 1px solid var(--border); scroll-margin-top: 20px; }
+@media (min-width: 768px) { .section { padding-block: 88px; } }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.section-title { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 600; letter-spacing: -0.025em; }
+.section-aside { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.section-lede { margin: 8px 0 32px; max-width: 560px; color: var(--text-2); font-size: 15px; }
+.subhead {
+  display: flex; align-items: center; gap: 10px; margin: 56px 0 20px;
+  font-size: 13px; font-weight: 500; color: var(--text); letter-spacing: -0.005em; scroll-margin-top: 80px;
+}
+.subhead .icon { color: var(--text-3); width: 15px; height: 15px; }
+.subhead::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.js-reveal .reveal { opacity: 0; transform: translateY(10px); transition: opacity 800ms var(--ease), transform 800ms var(--ease); }
+.js-reveal .reveal.is-in { opacity: 1; transform: none; }
+
+/* Tags & pills */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--text-2);
+  padding: 2px 7px; border-radius: 5px; background: var(--hover-soft); border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.tag-lg { font-size: 12px; padding: 3px 9px; border-radius: 6px; transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.tag-lg:hover { color: var(--text); border-color: var(--border-strong); }
+.metric {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: var(--text);
+  padding: 3px 9px 3px 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface-2);
+}
+.metric::before { content: ""; width: 5px; height: 5px; border-radius: 1.5px; background: var(--text-2); transform: rotate(45deg); }
+.badge {
+  font-family: var(--font-mono); font-size: 11px; line-height: 1.5; padding: 1px 7px;
+  border: 1px solid var(--border-strong); border-radius: 5px; color: var(--text);
+}
+
+/* ==========================================================================
+   Projects
+   ========================================================================== */
+.filters {
+  position: relative; display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 20px; max-width: 100%;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  overflow-x: auto; scrollbar-width: none;
+}
+.filters::-webkit-scrollbar { display: none; }
+.filter {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px;
+  border-radius: 7px; font-size: 13px; color: var(--text-2); white-space: nowrap;
+  transition: color var(--dur) var(--ease);
+}
+.filter:hover, .filter[aria-pressed="true"] { color: var(--text); }
+.filter .count { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); }
+.filter-indicator {
+  position: absolute; z-index: 0; top: 3px; left: 0; height: 30px; width: 0; border-radius: 7px;
+  background: var(--hover); box-shadow: inset 0 0 0 1px var(--border);
+  transition: transform 350ms var(--ease), width 350ms var(--ease);
+}
+.projects { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .projects { grid-template-columns: 1fr 1fr; } }
+.card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.card[hidden] { display: none; }
+.card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-card); }
+.card::before, .card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 300ms var(--ease); }
+.card::before { background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); }
+.card::after {
+  z-index: 2; border-radius: inherit; padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--spot-border), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.card:hover::before, .card:hover::after { opacity: 1; }
+.card:has(.card-link:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+.card-link:focus-visible { outline: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; z-index: 3; }
+.card.is-entering { animation: cardIn 500ms var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+.card-visual {
+  height: 176px; display: grid; place-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 14px 14px; background-position: center;
+}
+.card-visual svg { width: 100%; height: 100%; max-width: 380px; }
+.card-body { display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 18px 20px 20px; }
+.card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.card-title { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; }
+.card-year { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
+.card-summary {
+  margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.6;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card .tags { margin-top: auto; padding-top: 2px; }
+.card-arrow {
+  position: absolute; top: 12px; right: 12px; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center;
+  border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  opacity: 0; transform: translate(-4px, 4px); transition: opacity 200ms var(--ease), transform 300ms var(--ease);
+}
+.card-arrow .icon { width: 14px; height: 14px; }
+.card:hover .card-arrow, .card:focus-within .card-arrow { opacity: 1; transform: none; }
+
+/* Architecture diagrams (the signature element) */
+.dg { font-family: var(--font-mono); overflow: visible; }
+.dg .n { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1; }
+.dg .n-em { fill: var(--surface-2); stroke: var(--text-3); }
+.dg .n-dash { stroke-dasharray: 3 3; }
+.dg .t { font-size: 9px; fill: var(--text-2); letter-spacing: 0.01em; }
+.dg .t-em { fill: var(--text); }
+.dg .t-mute { font-size: 7.5px; fill: var(--text-3); letter-spacing: 0.04em; }
+.dg .e { fill: none; stroke: var(--border-strong); stroke-width: 1; }
+.dg .e-mute { stroke-dasharray: 2 3; }
+.dg .flow { fill: none; stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 3 7; opacity: 0.3; transition: opacity 300ms var(--ease); }
+.dg marker path { fill: var(--text-3); }
+.dg .bar { fill: var(--text-3); opacity: 0.45; }
+.dg .bar-em { fill: var(--text); opacity: 0.9; }
+.dg .pkt { fill: var(--text); opacity: 0; transition: opacity 300ms var(--ease); }
+.card:hover .dg .flow, .dg.is-live .flow { opacity: 0.9; animation: dash 1.1s linear infinite; }
+.card:hover .dg .pkt, .dg.is-live .pkt { opacity: 1; }
+@keyframes dash { to { stroke-dashoffset: -20; } }
+
+/* ==========================================================================
+   Timeline (experience, education, volunteering)
+   ========================================================================== */
+.tl { list-style: none; margin: 0; padding: 0; }
+.tl-item { display: grid; grid-template-columns: 1fr; }
+.tl-date { font-family: var(--font-mono); font-size: 12px; color: var(--text-3); white-space: nowrap; padding: 0 0 6px 24px; border-left: 1px solid var(--border); }
+.tl-body { position: relative; padding: 0 0 44px 24px; border-left: 1px solid var(--border); min-width: 0; }
+.tl-item:last-child .tl-body { padding-bottom: 4px; border-image: linear-gradient(to bottom, var(--border), transparent) 1; }
+.tl-body::before {
+  content: ""; position: absolute; left: -4.5px; top: 8px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--border-strong);
+}
+.tl-item.is-current .tl-body::before { background: var(--text); border-color: var(--text); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--border-strong); }
+@media (max-width: 639px) {
+  .tl-date { position: relative; }
+  .tl-body::before { top: -18px; }
+  .tl-date { padding-left: 24px; }
+}
+@media (min-width: 640px) {
+  .tl-item { grid-template-columns: 148px 1fr; column-gap: 28px; }
+  .tl-date { padding: 3px 0 0; border-left: 0; }
+}
+.tl-title { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.45; letter-spacing: -0.015em; }
+.tl-org { margin: 2px 0 0; font-size: 14px; color: var(--text-2); }
+.tl-org .sep { color: var(--text-3); margin-inline: 6px; }
+.tl-org .loc { color: var(--text-3); }
+.tl-list { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.tl-list li { position: relative; padding-left: 16px; color: var(--text-2); font-size: 14.5px; line-height: 1.65; }
+.tl-list li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 7px; height: 1px; background: var(--text-3); }
+.tl-list strong, .tl-text strong { color: var(--text); font-weight: 500; }
+.tl-text { margin: 10px 0 0; color: var(--text-2); font-size: 14.5px; }
+.tl-body .tags { margin-top: 14px; }
+.tl-label { display: block; margin: 14px 0 8px; font-size: 12px; color: var(--text-3); }
+.tl-label + .tags { margin-top: 0; }
+
+/* Publication */
+.pub {
+  position: relative; display: grid; gap: 10px; padding: 22px; overflow: hidden;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+}
+.pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
+.pub-title { margin: 0; font-size: 16.5px; font-weight: 600; line-height: 1.45; letter-spacing: -0.02em; }
+.pub-venue, .pub-desc { margin: 0; color: var(--text-2); font-size: 14px; }
+.pub-venue { color: var(--text); font-weight: 500; font-size: 13.5px; }
+.pub-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 4px; }
+.link-arrow { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); border-radius: 6px; }
+.link-arrow .icon { width: 14px; height: 14px; color: var(--text-2); transition: transform var(--dur) var(--ease); }
+.link-arrow:hover .icon { transform: translateX(3px); color: var(--text); }
+.link-arrow:hover .icon.ext { transform: translate(2px, -2px); }
+
+/* Generic rows (certifications) */
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.row { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+@media (min-width: 640px) { .row { grid-template-columns: 148px 1fr auto; column-gap: 28px; align-items: baseline; } }
+.row-date { font-family: var(--font-mono); font-size: 12px; color: var(--text-3); }
+.row-title { font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.5; }
+.row-sub { display: block; font-size: 13.5px; color: var(--text-2); }
+.row-id { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+
+/* Stack */
+.stack { border-top: 1px solid var(--border); }
+.stack-row { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+@media (min-width: 640px) { .stack-row { grid-template-columns: 180px 1fr; column-gap: 24px; } }
+.stack-label { font-size: 13.5px; font-weight: 500; color: var(--text); padding-top: 3px; }
+.stack-label span { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--text-3); }
+
+/* Languages */
+.langs { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .langs { grid-template-columns: 1fr 1fr; } }
+.lang {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+}
+.lang-name { font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; }
+.lang-level { display: block; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-2); }
+.meter { display: flex; gap: 3px; }
+.meter i { width: 13px; height: 4px; border-radius: 2px; background: var(--border-strong); opacity: 0.6; }
+.meter i.on { background: var(--text); opacity: 1; }
+.meter i.next { background: transparent; opacity: 1; box-shadow: inset 0 0 0 1px var(--text-3); }
+
+/* ==========================================================================
+   Writing
+   ========================================================================== */
+.posts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.posts li { border-bottom: 1px solid var(--border); }
+.post-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: baseline;
+  width: calc(100% + 24px); margin: 5px -12px; padding: 14px 12px; border-radius: 10px;
+  transition: background-color var(--dur) var(--ease);
+}
+.post-row:hover { background: var(--hover-soft); }
+.post-date { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
+.post-title { font-size: 15px; font-weight: 500; letter-spacing: -0.012em; line-height: 1.45; color: var(--text); }
+.post-summary { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.55; color: var(--text-2); }
+.post-meta { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.post-meta .icon { width: 14px; height: 14px; transition: transform 200ms var(--ease), color 200ms var(--ease); }
+.post-row:hover .post-meta .icon { transform: translateX(4px); color: var(--text); }
+@media (min-width: 640px) {
+  .post-row { grid-template-columns: 104px 1fr auto; }
+  .post-date { grid-column: auto; padding-top: 2px; }
+  .post-summary { grid-column: 2 / 3; }
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.site-footer { border-top: 1px solid var(--border); padding: 40px 0 64px; font-size: 13px; color: var(--text-3); }
+.footer-grid { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px 32px; }
+.footer-name { color: var(--text); font-weight: 500; font-size: 13.5px; }
+.footer-note { margin: 6px 0 0; max-width: 420px; line-height: 1.6; }
+.footer-hint { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; }
+.footer-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.footer-right .socials { margin-right: -6px; }
+.to-top { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; transition: color var(--dur) var(--ease); }
+.to-top:hover { color: var(--text); }
+.to-top .icon { width: 13px; height: 13px; }
+@media (max-width: 639px) { .footer-right { align-items: flex-start; } .footer-right .socials { margin-left: -6px; } }
+
+/* ==========================================================================
+   Dialogs (native <dialog>: focus containment, Escape and top layer for free)
+   ========================================================================== */
+dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: inherit;
+}
+html[data-theme="dark"] dialog::backdrop { background: rgba(9, 9, 11, 0.62); }
+html[data-theme="light"] dialog::backdrop { background: rgba(244, 244, 245, 0.62); }
+dialog::backdrop { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+dialog[open]::backdrop { animation: fadeIn 250ms var(--ease); }
+dialog.is-closing::backdrop { animation: fadeOut 180ms ease forwards; }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+.panel {
+  position: relative; background: var(--bg); border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg); overscroll-behavior: contain; outline: none;
+}
+.panel-scroll { overflow-y: auto; }
+dialog[open].dlg-drawer { display: flex; justify-content: flex-end; }
+.dlg-drawer .panel { width: min(720px, 100%); height: 100%; border-width: 0 0 0 1px; }
+dialog[open].dlg-drawer .panel { animation: drawerIn 450ms var(--ease); }
+dialog.dlg-drawer.is-closing .panel { animation: drawerOut 200ms ease forwards; }
+@keyframes drawerIn { from { transform: translateX(32px); opacity: 0; } }
+@keyframes drawerOut { to { transform: translateX(24px); opacity: 0; } }
+dialog[open].dlg-center { display: flex; justify-content: center; align-items: flex-start; padding: 24px; }
+.dlg-center .panel { width: min(720px, 100%); height: calc(100dvh - 48px); border-radius: 16px; }
+.dlg-cv .panel { width: min(880px, 100%); background: var(--surface-2); }
+dialog[open].dlg-center .panel { animation: popIn 400ms var(--ease); }
+dialog.dlg-center.is-closing .panel { animation: popOut 180ms ease forwards; }
+@keyframes popIn { from { transform: translateY(12px) scale(0.985); opacity: 0; } }
+@keyframes popOut { to { transform: translateY(8px) scale(0.99); opacity: 0; } }
+@media (max-width: 639px) {
+  dialog[open].dlg-drawer, dialog[open].dlg-center { align-items: flex-end; padding: 0; }
+  .dlg-drawer .panel, .dlg-center .panel { width: 100%; height: calc(100dvh - 16px); border-width: 1px 0 0; border-radius: 16px 16px 0 0; }
+  dialog[open].dlg-drawer .panel, dialog[open].dlg-center .panel { animation: sheetIn 450ms var(--ease); }
+  dialog.dlg-drawer.is-closing .panel, dialog.dlg-center.is-closing .panel { animation: sheetOut 200ms ease forwards; }
+}
+@keyframes sheetIn { from { transform: translateY(40px); opacity: 0; } }
+@keyframes sheetOut { to { transform: translateY(40px); opacity: 0; } }
+.dlg-bar {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  height: 52px; padding: 0 12px 0 20px; border-bottom: 1px solid var(--border);
+  background: var(--header-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.dlg-cv .dlg-bar { background: color-mix(in srgb, var(--surface-2) 80%, transparent); }
+.dlg-bar-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--text-2); }
+.dlg-bar-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlg-bar-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.dlg-bar .kbd { margin-right: 4px; }
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--text); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+@media (max-width: 639px) { .hide-sm { display: none !important; } }
+
+/* Case study */
+.cs { padding: 32px 24px 48px; }
+@media (min-width: 640px) { .cs { padding: 40px 48px 56px; } }
+.eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
+.eyebrow .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--text-3); }
+.cs-title, .rd-title { margin: 12px 0 0; font-size: clamp(25px, 4.4vw, 32px); line-height: 1.12; font-weight: 600; letter-spacing: -0.035em; }
+.cs-summary, .rd-summary { margin: 14px 0 0; color: var(--text-2); font-size: 16px; line-height: 1.65; }
+.cs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
+.fig {
+  margin: 28px 0 0; padding: 22px 18px; border: 1px solid var(--border); border-radius: var(--radius);
+  background-color: var(--surface); background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 14px 14px;
+}
+.fig svg { width: 100%; height: auto; max-width: 560px; margin-inline: auto; }
+.fig figcaption { margin-top: 14px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: var(--text-3); text-align: center; }
+.cs-section { margin-top: 44px; }
+.cs-h { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 13px; font-weight: 500; color: var(--text); letter-spacing: -0.005em; }
+.cs-h::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.cs-p { margin: 0; color: var(--text-2); font-size: 15.5px; line-height: 1.75; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 13px 0; border-top: 1px solid var(--border); }
+.steps li:last-child { border-bottom: 1px solid var(--border); }
+.steps li::before { content: counter(step, decimal-leading-zero); font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); padding-top: 2px; }
+.steps b, .decision b { display: block; font-size: 14.5px; font-weight: 500; color: var(--text); letter-spacing: -0.01em; }
+.steps span, .decision span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.6; color: var(--text-2); }
+.decisions { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .decisions { grid-template-columns: 1fr 1fr; } }
+.decision { padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.outcomes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.outcomes li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+.outcomes .icon { margin-top: 4px; color: var(--text); width: 15px; height: 15px; }
+.pager-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 52px; }
+.pager {
+  display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; min-width: 0;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.pager:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.pager small { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+.pager small .icon { width: 12px; height: 12px; }
+.pager span { font-size: 14px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pager.next { text-align: right; align-items: flex-end; grid-column: 2; }
+
+/* Reader */
+.rd { padding: 36px 24px 56px; max-width: 680px; margin: 0 auto; }
+@media (min-width: 640px) { .rd { padding: 48px 40px 64px; } }
+.rd-head { padding-bottom: 28px; margin-bottom: 32px; border-bottom: 1px solid var(--border); }
+.rd-head .tags { margin-top: 18px; }
+.prose { font-size: 16px; line-height: 1.78; color: var(--text-2); }
+.prose > * + * { margin-top: 20px; }
+.prose p { margin: 0; }
+.prose h2 { margin: 44px 0 0; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+.prose h2 + * { margin-top: 12px; }
+.prose strong { color: var(--text); font-weight: 600; }
+.prose a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.prose :not(pre) > code, .tl-list code {
+  font-family: var(--font-mono); font-size: 0.84em; padding: 1px 5px; border-radius: 5px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+}
+.prose ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.prose ul li { position: relative; padding-left: 20px; }
+.prose ul li::before { content: ""; position: absolute; left: 2px; top: 0.85em; width: 7px; height: 1px; background: var(--text-3); }
+.prose .note { margin-top: 24px; padding: 14px 18px; border: 1px solid var(--border); border-left: 2px solid var(--text); border-radius: 4px 10px 10px 4px; background: var(--surface); color: var(--text); font-size: 15px; line-height: 1.7; }
+.prose .fig { margin-top: 28px; }
+.code { margin: 24px 0 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.code-head { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 5px 0 14px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
+.code-copy { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+.code-copy:hover { color: var(--text); background: var(--hover-soft); }
+.code-copy .icon { width: 13px; height: 13px; }
+.code pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); tab-size: 4; }
+.tok-kw { color: var(--tok-kw); } .tok-str { color: var(--tok-str); } .tok-num { color: var(--tok-num); }
+.tok-com { color: var(--tok-com); font-style: italic; } .tok-fn { color: var(--tok-fn); } .tok-cls { color: var(--tok-cls); }
+.tok-key { color: var(--tok-key); } .tok-flag { color: var(--tok-flag); } .tok-dec { color: var(--tok-cls); }
+
+/* Command palette */
+dialog[open].dlg-palette { display: flex; justify-content: center; align-items: flex-start; padding: min(14vh, 120px) 12px 12px; }
+.pal { display: flex; flex-direction: column; width: min(620px, 100%); max-height: min(500px, calc(100dvh - 140px)); border-radius: 14px; overflow: hidden; background: var(--surface); }
+dialog[open].dlg-palette .panel { animation: palIn 300ms var(--ease); }
+dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
+@keyframes palIn { from { transform: scale(0.97) translateY(-6px); opacity: 0; } }
+@keyframes palOut { to { transform: scale(0.98); opacity: 0; } }
+.pal-input-row { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 14px 0 16px; border-bottom: 1px solid var(--border); flex: none; }
+.pal-input-row > .icon { color: var(--text-3); }
+.pal-input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 15px; letter-spacing: -0.01em; }
+.pal-input::placeholder { color: var(--text-3); }
+.pal-input::-webkit-search-cancel-button { display: none; }
+.pal-list { flex: 1; overflow-y: auto; padding: 6px; scroll-padding: 34px 0 6px; }
+.pal-group + .pal-group { margin-top: 4px; }
+.pal-group-label { padding: 10px 10px 6px; font-size: 11.5px; font-weight: 500; color: var(--text-3); }
+.pal-item {
+  display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 10px; border-radius: 8px;
+  color: var(--text-2); font-size: 14px; cursor: pointer; user-select: none;
+}
+.pal-item .icon { color: var(--text-3); }
+.pal-item[aria-selected="true"] { background: var(--hover); color: var(--text); }
+.pal-item[aria-selected="true"] .icon { color: var(--text); }
+.pal-item-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal-item mark { background: none; color: var(--text); font-weight: 600; }
+.pal-hint { flex: none; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+.pal-item[aria-selected="true"] .pal-hint { color: var(--text-2); }
+.pal-empty { padding: 36px 16px; text-align: center; color: var(--text-3); font-size: 14px; }
+.pal-foot { display: flex; align-items: center; gap: 16px; flex: none; height: 40px; padding: 0 14px; border-top: 1px solid var(--border); background: var(--surface-2); font-size: 11.5px; color: var(--text-3); }
+.pal-foot span { display: inline-flex; align-items: center; gap: 6px; }
+.pal-foot .kbd { min-width: 18px; padding: 2px 4px; }
+@media (max-width: 639px) { .pal-foot { display: none; } dialog[open].dlg-palette { padding-top: 12px; } }
+
+/* Resume / CV */
+.cv-wrap { padding: 20px 12px 32px; }
+@media (min-width: 640px) { .cv-wrap { padding: 32px 40px 48px; } }
+.paper {
+  max-width: 794px; margin: 0 auto; padding: 52px 56px; border-radius: 6px;
+  background: #ffffff; color: #27272a; font-family: var(--font-sans); font-size: 12.5px; line-height: 1.55;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 30px 80px -24px rgba(0, 0, 0, 0.55);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.paper h1 { margin: 0; font-size: 25px; font-weight: 600; letter-spacing: -0.03em; color: #09090b; line-height: 1.2; }
+.paper .cv-role { margin-top: 3px; font-size: 13px; color: #52525b; }
+.paper .cv-contact { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 12px; font-family: var(--font-mono); font-size: 10.5px; color: #3f3f46; }
+.paper .cv-contact a { color: inherit; }
+.paper h2 { margin: 22px 0 8px; padding-bottom: 5px; border-bottom: 1px solid #e4e4e7; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a; }
+.paper p { margin: 0; }
+.cv-entry + .cv-entry { margin-top: 11px; }
+.cv-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cv-entry-title { font-weight: 600; font-size: 13px; color: #09090b; letter-spacing: -0.01em; }
+.cv-entry-date { flex: none; font-family: var(--font-mono); font-size: 10.5px; color: #71717a; white-space: nowrap; }
+.cv-entry-sub { color: #52525b; }
+.paper ul { margin: 4px 0 0; padding-left: 15px; }
+.paper li { margin-top: 2px; }
+.paper li::marker { color: #a1a1aa; }
+.paper strong { font-weight: 600; color: #09090b; }
+.paper code { font-family: var(--font-mono); font-size: 0.9em; }
+.cv-skills { display: grid; grid-template-columns: 150px 1fr; gap: 3px 14px; }
+.cv-skills dt { font-weight: 500; color: #09090b; }
+.cv-skills dd { margin: 0; color: #3f3f46; }
+@media (max-width: 639px) { .paper { padding: 28px 20px; } .cv-skills { grid-template-columns: 1fr; } .cv-skills dd { margin-bottom: 6px; } .cv-entry-head { flex-direction: column; gap: 0; } }
+
+/* Toasts */
+.toasts { position: fixed; left: 50%; bottom: 24px; z-index: 1000; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; width: max-content; max-width: calc(100vw - 24px); }
+.toast {
+  display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 12px; border-radius: 10px;
+  background: var(--inverse-bg); color: var(--inverse-text); font-size: 13.5px; font-weight: 500;
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.5); pointer-events: auto; animation: toastIn 350ms var(--ease);
+}
+.toast .icon { width: 15px; height: 15px; }
+.toast a { margin-left: 4px; text-decoration: underline; text-underline-offset: 2px; opacity: 0.7; font-weight: 400; }
+.toast a:hover { opacity: 1; }
+.toast.is-out { animation: toastOut 200ms ease forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(6px) scale(0.98); } }
+
+.noscript { max-width: 640px; margin: 80px auto; padding: 0 24px; color: var(--text-2); }
+
+/* ==========================================================================
+   Print — prints the CV when triggered from the resume preview
+   ========================================================================== */
+#print-root { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm 14mm; }
+  /* Printing always uses light ink-friendly colours, whatever the on-screen theme. */
+  html[data-theme] {
+    color-scheme: light !important;
+    --bg: #fff; --surface: #fff; --surface-2: #f4f4f5; --hover-soft: transparent;
+    --border: rgba(0, 0, 0, 0.12); --border-strong: rgba(0, 0, 0, 0.2);
+    --text: #09090b; --text-2: #3f3f46; --text-3: #71717a; --dot: transparent; --spot: transparent; --spot-border: transparent;
+  }
+  html, body { background: #fff !important; }
+  dialog, .site-header, .hero-bg, .toasts, .skip-link, .filters, .card-arrow { display: none !important; }
+  .js-reveal .reveal { opacity: 1 !important; transform: none !important; }
+  .card, .pub, .tl-item, .stack-row, .row, .lang { break-inside: avoid; }
+  html.print-cv body > *:not(#print-root) { display: none !important; }
+  html.print-cv #print-root { display: block; }
+  html.print-cv .paper { box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .js-reveal .reveal { opacity: 1; transform: none; }
+  .dg .pkt { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="page" id="app">
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="brand">
+        <span class="monogram" id="monogram" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-name" id="brand-name"></span>
+          <span class="brand-meta"><span id="brand-location"></span><span aria-hidden="true">·</span><time class="clock" id="clock"></time></span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="#work" data-nav="work">Work</a>
+          <a class="nav-link" href="#experience" data-nav="experience">Experience</a>
+          <a class="nav-link" href="#writing" data-nav="writing">Writing</a>
+        </div>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button class="cmdk-trigger" id="cmdk-trigger" type="button" aria-haspopup="dialog" aria-label="Open command menu">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="cmdk-label">Search</span>
+          <kbd class="mod-key" aria-hidden="true">⌘K</kbd>
+        </button>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme" data-tip="Toggle theme" data-tip-pos="bottom">
+          <svg class="icon i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div style="--d:0"><span class="status" id="status"></span></div>
+        <h1 class="hero-title" id="hero-title" style="--d:1"></h1>
+        <p class="hero-role" id="hero-role" style="--d:2"></p>
+        <div class="hero-bio" id="hero-bio" style="--d:3"></div>
+        <div class="hero-actions" style="--d:4">
+          <button class="btn btn-primary" type="button" id="cta-contact" data-action="copy-email">
+            <span class="btn-swap">
+              <span class="is-idle" data-icon="mail">Get in touch</span>
+              <span class="is-done" data-icon="check" aria-hidden="true">Copied!</span>
+            </span>
+          </button>
+          <button class="btn btn-secondary" type="button" data-action="open-cv" aria-haspopup="dialog" data-icon-before="file">Resume / CV</button>
+          <div class="socials" id="hero-socials"></div>
+        </div>
+      </section>
+
+      <section class="section" id="work" aria-labelledby="work-title">
+        <div class="section-head">
+          <h2 class="section-title" id="work-title">Selected work</h2>
+          <span class="section-aside" id="work-count"></span>
+        </div>
+        <p class="section-lede">Systems I've designed and built end to end. Open a project for its architecture, the decisions behind it and the outcome.</p>
+        <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+        <div class="projects" id="projects"></div>
+        <p class="sr-only" id="filter-status" aria-live="polite"></p>
+      </section>
+
+      <section class="section" id="experience" aria-labelledby="experience-title">
+        <div class="section-head">
+          <h2 class="section-title" id="experience-title">Experience</h2>
+          <span class="section-aside" id="experience-aside"></span>
+        </div>
+        <p class="section-lede">Internships where I shipped models, pipelines and APIs, and turned one project into a publication.</p>
+        <ol class="tl" id="experience-list"></ol>
+      </section>
+
+      <section class="section" id="education" aria-labelledby="education-title">
+        <div class="section-head">
+          <h2 class="section-title" id="education-title">Education</h2>
+          <span class="section-aside" id="education-aside"></span>
+        </div>
+        <p class="section-lede">Formal training in AI, from the mathematics underneath to models of perception and action.</p>
+        <ol class="tl" id="education-list"></ol>
+      </section>
+
+      <section class="section" id="publications" aria-labelledby="publications-title">
+        <div class="section-head">
+          <h2 class="section-title" id="publications-title">Publications &amp; certifications</h2>
+        </div>
+        <p class="section-lede">Peer-reviewed research and the courses behind my infrastructure and ML foundations.</p>
+        <div id="publication-list"></div>
+        <h3 class="subhead" id="certifications"></h3>
+        <ul class="rows" id="certification-list"></ul>
+      </section>
+
+      <section class="section" id="stack" aria-labelledby="stack-title">
+        <div class="section-head">
+          <h2 class="section-title" id="stack-title">Toolkit</h2>
+          <span class="section-aside" id="stack-aside"></span>
+        </div>
+        <p class="section-lede">What I reach for, grouped by where it sits in the stack.</p>
+        <div class="stack" id="stack-list"></div>
+      </section>
+
+      <section class="section" id="writing" aria-labelledby="writing-title">
+        <div class="section-head">
+          <h2 class="section-title" id="writing-title">Engineering notes</h2>
+          <span class="section-aside" id="writing-aside"></span>
+        </div>
+        <p class="section-lede">Write-ups from my projects and research: what worked, what broke and why.</p>
+        <ul class="posts" id="post-list"></ul>
+      </section>
+
+      <section class="section" id="community" aria-labelledby="community-title">
+        <div class="section-head">
+          <h2 class="section-title" id="community-title">Languages &amp; volunteering</h2>
+        </div>
+        <p class="section-lede">Comfortable working in English, improving my German, and active in the developer community in Germany.</p>
+        <div class="langs" id="language-list"></div>
+        <h3 class="subhead" id="volunteering"></h3>
+        <ol class="tl" id="volunteer-list"></ol>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-name" id="footer-name"></div>
+        <p class="footer-note">Hand-built with HTML, CSS and vanilla JavaScript. No framework and no build step. Set in Inter and JetBrains Mono.</p>
+        <div class="footer-hint">Press <kbd class="mod-key">⌘K</kbd> anywhere</div>
+      </div>
+      <div class="footer-right">
+        <div class="socials" id="footer-socials"></div>
+        <div><span id="copyright"></span> <span aria-hidden="true">·</span> <a class="to-top" href="#top">Back to top <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></a></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div id="print-root" aria-hidden="true"></div>
+
+<dialog class="dlg-palette" id="dlg-palette" aria-label="Command menu">
+  <div class="panel pal" tabindex="-1">
+    <div class="pal-input-row">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="pal-input" id="pal-input" type="search" placeholder="Type a command or search…" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search commands" />
+      <kbd>esc</kbd>
+    </div>
+    <div class="pal-list" id="pal-list" role="listbox" aria-label="Commands"></div>
+    <div class="pal-foot" aria-hidden="true">
+      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> navigate</span>
+      <span><kbd class="kbd">↵</kbd> select</span>
+      <span><kbd class="kbd">esc</kbd> close</span>
+    </div>
+  </div>
+</dialog>
+<dialog class="dlg-drawer" id="dlg-project" aria-labelledby="cs-title"></dialog>
+<dialog class="dlg-center" id="dlg-reader" aria-labelledby="rd-title"></dialog>
+<dialog class="dlg-center dlg-cv" id="dlg-cv" aria-label="Resume preview"></dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<noscript><div class="noscript">This portfolio needs JavaScript to render. Find Mohammedzaid Bhatti on GitHub at github.com/md-zaid-10 or on LinkedIn at linkedin.com/in/mohammedzaid-bhatti.</div></noscript>
+
+<script>
+"use strict";
+/* ==========================================================================
+   App code. You shouldn't need to edit anything below to update content;
+   change PORTFOLIO_DATA at the top of the file instead.
+   ========================================================================== */
+const D = PORTFOLIO_DATA;
+
+/* ---------- Utilities ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC_MAP[c]);
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || "");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Inline markdown subset: `code`, **bold**, [text](url). Input is escaped first. */
+function inline(s) {
+  return esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, text, url) => {
+      if (!/^(https?:|mailto:|#|\/|\.)/.test(url)) return text;
+      const ext = /^https?:/.test(url) ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return `<a href="${url}"${ext}>${text}</a>`;
+    });
+}
+const plain = (s) => String(s ?? "").replace(/\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+
+function fmtMonth(ym) {
+  if (!ym) return "Present";
+  const [y, m] = String(ym).split("-");
+  return m ? `${MONTHS[+m - 1]} ${y}` : y;
+}
+const fmtRange = (start, end) => `${fmtMonth(start)} – ${fmtMonth(end)}`;
+function fmtDate(ymd) {
+  const [y, m, d] = ymd.split("-");
+  return `${MONTHS[+m - 1]} ${+d}, ${y}`;
+}
+function monthsBetween(start, end) {
+  const [y1, m1] = start.split("-").map(Number);
+  const now = new Date();
+  const [y2, m2] = end ? end.split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];
+  return (y2 - y1) * 12 + (m2 - m1) + 1;
+}
+function fmtDuration(months) {
+  const y = Math.floor(months / 12), m = months % 12;
+  return [y && `${y} yr${y > 1 ? "s" : ""}`, m && `${m} mo${m > 1 ? "s" : ""}`].filter(Boolean).join(" ");
+}
+/** ~200 wpm for technical prose; each code line counts as five words, figures as 30. */
+function readTime(post) {
+  let words = 0;
+  for (const b of post.body) {
+    const text = b.p || b.h || b.note || (b.list ? b.list.join(" ") : "");
+    if (text) words += plain(text).split(/\s+/).filter(Boolean).length;
+    if (b.code) words += b.code.split("\n").length * 5;
+    if (b.figure) words += 30;
+  }
+  return Math.max(1, Math.round(words / 200));
+}
+
+/* ---------- Icons (Lucide paths, ISC licence) ---------- */
+const ICONS = {
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  arrowUpRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  arrowUp: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
+  linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
+  printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  cap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  award: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+  layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
+  languages: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+  hash: '<path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/>',
+  external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+};
+const icon = (name, cls = "") =>
+  `<svg class="icon${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || ""}</svg>`;
+
+/* ---------- Architecture diagrams (the signature element) ---------- */
+let dgSeq = 0;
+const DIAGRAM_LABELS = {
+  rag: "Architecture: the query is rewritten using session memory, matched against ChromaDB, answered by LLaMA 3 and traced in LangSmith.",
+  agent: "Architecture: a LangGraph reasoning node routes each query to Wikipedia, ArXiv or web search and loops on tool results until it can answer.",
+  pipeline: "Architecture: ingest, validate, train, evaluate and serve stages, with DVC data versioning, MLflow tracking and GitHub Actions CI.",
+  sequence: "Architecture: tokens are embedded, passed through recurrent LSTM or GRU cells, and a softmax predicts the next word.",
+};
+const dgNode = (x, y, w, h, label, o = {}) => {
+  const cx = x + w / 2, cy = y + h / 2;
+  const size = o.small ? ' style="font-size:7.5px"' : "";
+  return `<rect class="n${o.em ? " n-em" : ""}${o.dash ? " n-dash" : ""}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.small ? 4 : 6}"/>` +
+    `<text class="t${o.em ? " t-em" : ""}"${size} x="${cx}" y="${o.sub ? cy - 4 : cy}" dy="0.35em" text-anchor="middle">${label}</text>` +
+    (o.sub ? `<text class="t-mute" x="${cx}" y="${cy + 7}" dy="0.35em" text-anchor="middle">${o.sub}</text>` : "");
+};
+const dgEdge = (id, d, o = {}) => `<path class="e${o.mute ? " e-mute" : ""}" d="${d}"${o.arrow === false ? "" : ` marker-end="url(#${id}-ah)"`}/>`;
+const dgFlow = (pid, d) => `<path class="flow" id="${pid}" d="${d}"/>`;
+// Negative begin = already mid-flight, so no packet ever waits at the SVG origin.
+const dgPkt = (pid, dur, offset = 0) =>
+  `<circle class="pkt" r="2.2"><animateMotion dur="${dur}s" begin="${-offset}s" repeatCount="indefinite"><mpath href="#${pid}" xlink:href="#${pid}"/></animateMotion></circle>`;
+const dgText = (x, y, s, cls = "t-mute", anchor = "middle") => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+
+const DIAGRAMS = {
+  rag(id) {
+    return [
+      dgEdge(id, "M66 48 H92"), dgEdge(id, "M166 48 H192"), dgEdge(id, "M266 48 H292"),
+      dgEdge(id, "M122 62 V88"), dgEdge(id, "M138 90 V64"),
+      dgEdge(id, "M230 92 V64"),
+      dgEdge(id, "M194 106 C180 106 180 58 168 58", { mute: true }),
+      dgEdge(id, "M323 62 V106 H268", { mute: true }),
+      dgFlow(`${id}-f1`, "M37 48 H323"), dgFlow(`${id}-f2`, "M323 62 V106 H266"),
+      dgPkt(`${id}-f1`, 2.6), dgPkt(`${id}-f1`, 2.6, 1.3), dgPkt(`${id}-f2`, 2.6, 0.9),
+      dgNode(8, 34, 58, 28, "query"),
+      dgNode(94, 34, 72, 28, "retriever", { sub: "history-aware" }),
+      dgNode(194, 34, 72, 28, "llama 3", { em: true, sub: "groq" }),
+      dgNode(294, 34, 58, 28, "answer"),
+      `<path class="n" d="M104 96 v20 a26 5 0 0 0 52 0 v-20"/><ellipse class="n" cx="130" cy="96" rx="26" ry="5"/>`,
+      dgText(130, 113, "chromadb", "t"),
+      dgNode(194, 92, 72, 28, "memory", { dash: true, sub: "session" }),
+      dgText(8, 143, "LANGSMITH TRACE", "t-mute", "start"),
+      `<rect class="bar" x="8" y="150" width="56" height="5" rx="1.5"/><rect class="bar" x="68" y="150" width="96" height="5" rx="1.5"/>`,
+      `<rect class="bar-em" x="168" y="150" width="120" height="5" rx="1.5"/><rect class="bar" x="292" y="150" width="60" height="5" rx="1.5"/>`,
+    ].join("");
+  },
+  agent(id) {
+    return [
+      dgEdge(id, "M54 76 H74"),
+      dgEdge(id, "M136 76 C149 76 149 31 160 31", { mute: true }), dgEdge(id, "M136 76 H160"),
+      dgEdge(id, "M136 76 C149 76 149 121 160 121", { mute: true }),
+      dgEdge(id, "M242 31 C262 31 262 76 282 76", { mute: true }), dgEdge(id, "M242 76 H282"),
+      dgEdge(id, "M242 121 C262 121 262 76 282 76", { mute: true }),
+      dgEdge(id, "M202 134 V150 H106 V92", { mute: true }),
+      dgFlow(`${id}-f1`, "M29 76 H318"), dgFlow(`${id}-f2`, "M202 134 V150 H106 V90"),
+      dgPkt(`${id}-f1`, 2.4), dgPkt(`${id}-f1`, 2.4, 1.2), dgPkt(`${id}-f2`, 2.2, 0.6),
+      dgNode(4, 62, 50, 28, "query"),
+      dgNode(76, 62, 60, 28, "reason", { em: true, sub: "langgraph" }),
+      dgNode(162, 18, 80, 26, "wikipedia"),
+      dgNode(162, 63, 80, 26, "arxiv", { em: true }),
+      dgNode(162, 108, 80, 26, "web search"),
+      dgNode(284, 62, 68, 28, "answer", { sub: "faiss ctx" }),
+      dgText(154, 164, "LOOP ON TOOL RESULTS"),
+    ].join("");
+  },
+  pipeline(id) {
+    const xs = [8, 79, 150, 221, 292], labels = ["ingest", "validate", "train", "evaluate", "serve"];
+    const out = [];
+    for (let i = 0; i < 4; i++) out.push(dgEdge(id, `M${xs[i] + 58} 44 H${xs[i + 1] - 2}`));
+    xs.forEach((x) => out.push(dgEdge(id, `M${x + 29} 58 V90`, { mute: true, arrow: false })));
+    out.push(dgEdge(id, "M8 147 H350"));
+    out.push(dgFlow(`${id}-f1`, "M37 44 H321"), dgFlow(`${id}-f2`, "M8 147 H350"));
+    out.push(dgPkt(`${id}-f1`, 2.8), dgPkt(`${id}-f1`, 2.8, 1.4), dgPkt(`${id}-f2`, 3.2, 0.5));
+    xs.forEach((x, i) => out.push(dgNode(x, 30, 58, 28, labels[i], { em: i === 2 })));
+    out.push(
+      dgNode(8, 90, 129, 24, "dvc · data versions", { dash: true }),
+      dgNode(150, 90, 129, 24, "mlflow · runs, metrics", { dash: true }),
+      dgNode(292, 90, 58, 24, "docker", { dash: true }),
+      dgText(8, 134, "CI · GITHUB ACTIONS", "t-mute", "start"),
+      dgNode(150, 140, 44, 14, "test", { small: true }),
+      dgNode(206, 140, 44, 14, "build", { small: true }),
+      dgNode(262, 140, 50, 14, "deploy", { small: true }),
+    );
+    return out.join("");
+  },
+  sequence(id) {
+    const xs = [30, 82, 134, 186, 238], toks = ["to", "be", "or", "not", "to"];
+    const out = [];
+    xs.forEach((x) => out.push(dgEdge(id, `M${x} 27 V40`, { mute: true }), dgEdge(id, `M${x} 56 V74`)));
+    for (let i = 0; i < 4; i++) out.push(dgEdge(id, `M${xs[i] + 19} 89 H${xs[i + 1] - 21}`));
+    out.push(dgEdge(id, "M257 89 H274"), dgEdge(id, "M315 70 V30"));
+    out.push(dgFlow(`${id}-f1`, "M11 89 H276"), dgFlow(`${id}-f2`, "M315 72 V28"));
+    out.push(dgPkt(`${id}-f1`, 2.6), dgPkt(`${id}-f1`, 2.6, 1.3), dgPkt(`${id}-f2`, 1.3, 0.2));
+    xs.forEach((x, i) => {
+      out.push(dgText(x, 20, toks[i], "t t-em"));
+      for (let k = 0; k < 4; k++) out.push(`<rect class="${(k + i) % 4 === 0 ? "bar-em" : "bar"}" x="${x - 15 + k * 8}" y="44" width="6" height="8" rx="1"/>`);
+      out.push(dgNode(x - 19, 76, 38, 26, "lstm"));
+    });
+    out.push(
+      dgNode(292, 8, 46, 20, "be", { em: true, dash: true }),
+      dgText(278, 80, "be", "t t-em", "start"), `<rect class="bar-em" x="300" y="75" width="50" height="6" rx="1.5"/>`,
+      dgText(278, 94, "die", "t", "start"), `<rect class="bar" x="300" y="89" width="24" height="6" rx="1.5"/>`,
+      dgText(278, 108, "the", "t", "start"), `<rect class="bar" x="300" y="103" width="12" height="6" rx="1.5"/>`,
+      dgText(134, 124, "EMBEDDING → LSTM / GRU CELLS"), dgText(315, 124, "SOFTMAX"),
+      dgText(134, 150, "tokenize · n-grams · pad"),
+    );
+    return out.join("");
+  },
+};
+
+function diagram(type, { live = false, decorative = false } = {}) {
+  if (!DIAGRAMS[type]) return "";
+  const id = `dg${++dgSeq}`;
+  const a11y = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${esc(DIAGRAM_LABELS[type])}"`;
+  return `<svg class="dg${live ? " is-live" : ""}" viewBox="0 0 360 168" ${a11y} xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">` +
+    `<defs><marker id="${id}-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z"/></marker></defs>` +
+    DIAGRAMS[type](id) + `</svg>`;
+}
+/** SMIL packets run only while a diagram is hovered or shown in a modal. */
+function setDiagramPlaying(root, playing) {
+  $$("svg.dg", root).forEach((svg) => {
+    try { playing && !reducedMotion() ? svg.unpauseAnimations() : svg.pauseAnimations(); } catch (e) {}
+  });
+}
+
+ICONS.link = '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>';
+
+const POSTS = [...D.writing].sort((a, b) => b.date.localeCompare(a.date));
+const tagList = (items, cls = "tag") => `<div class="tags">${items.map((t) => `<span class="${cls}">${esc(t)}</span>`).join("")}</div>`;
+const extAttrs = ' target="_blank" rel="noopener noreferrer"';
+const shortUrl = (u) => String(u).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+/* ---------- Syntax highlighting (tiny, regex-based) ---------- */
+const HL = {
+  python: [
+    /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[rfb]?"(?:\\.|[^"\\\n])*"|[rfb]?'(?:\\.|[^'\\\n])*')|(@[\w.]+)|\b(and|as|assert|async|await|break|class|continue|def|del|elif|else|except|False|finally|for|from|global|if|import|in|is|lambda|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield)\b|\b([A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*)\b|\b([a-z_][A-Za-z0-9_]*)(?=\()|\b(\d+(?:\.\d+)?)\b/g,
+    ["com", "str", "dec", "kw", "cls", "fn", "num"],
+  ],
+  yaml: [
+    /(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'[^'\n]*')|([\w./-]+)(?=:(?:\s|$))|\b(true|false|null)\b|\b(\d+(?:\.\d+)?)\b/gm,
+    ["com", "str", "key", "kw", "num"],
+  ],
+  bash: [
+    /(#[^\n]*)|("(?:\\.|[^"\\])*"|'[^']*')|\b(export|cd|echo|pip|python|dvc|docker|git|pytest)\b|(\s--?[\w-]+)/g,
+    ["com", "str", "kw", "flag"],
+  ],
+};
+function highlight(code, lang) {
+  const spec = HL[lang];
+  if (!spec) return esc(code);
+  const [re, classes] = spec;
+  let out = "", last = 0;
+  for (const m of code.matchAll(re)) {
+    out += esc(code.slice(last, m.index));
+    const gi = m.slice(1).findIndex((g) => g !== undefined);
+    out += gi < 0 ? esc(m[0]) : `<span class="tok-${classes[gi]}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(code.slice(last));
+}
+
+/* ---------- Render: shell, hero, footer ---------- */
+function socialLinks() {
+  const c = D.contact;
+  return [
+    c.github && { href: c.github, label: "GitHub", icon: "github", tip: shortUrl(c.github), ext: true },
+    c.linkedin && { href: c.linkedin, label: "LinkedIn", icon: "linkedin", tip: shortUrl(c.linkedin), ext: true },
+    c.email && { href: `mailto:${c.email}`, label: "Email", icon: "mail", tip: c.email },
+  ].filter(Boolean).map((i) =>
+    `<a class="icon-btn" href="${esc(i.href)}" aria-label="${esc(i.label)}" data-tip="${esc(i.tip)}"${i.ext ? extAttrs : ""}>${icon(i.icon)}</a>`
+  ).join("");
+}
+
+function renderShell() {
+  const p = D.profile, c = D.contact;
+  document.title = D.meta.title;
+  $('meta[name="description"]').setAttribute("content", D.meta.description);
+  if (D.meta.siteUrl) {
+    const link = document.createElement("link");
+    link.rel = "canonical"; link.href = D.meta.siteUrl;
+    document.head.appendChild(link);
+  }
+  $("#monogram").textContent = p.initials;
+  $("#brand-name").textContent = p.name;
+  $("#brand-location").textContent = p.location.split(",")[0];
+  $("#brand").setAttribute("aria-label", `${p.name}, back to top`);
+
+  const a = p.availability;
+  if (a && a.open) {
+    $("#status").innerHTML = `<span class="pulse" aria-hidden="true"></span><span>${esc(a.label)}${a.region ? `<span class="status-region"> · ${esc(a.region)}</span>` : ""}</span>`;
+  } else {
+    $("#status").parentElement.remove();
+  }
+  $("#hero-title").textContent = p.name;
+  $("#hero-role").textContent = `${p.role} · ${p.focus}`;
+  $("#hero-bio").innerHTML = p.bio.map((s) => `<p>${inline(s)}</p>`).join("");
+  $("#cta-contact").setAttribute("data-tip", `Copy ${c.email}`);
+  $("#hero-socials").innerHTML = socialLinks();
+  $("#footer-socials").innerHTML = socialLinks();
+  $("#footer-name").textContent = p.name;
+  $("#copyright").textContent = `© ${new Date().getFullYear()}`;
+  $$("[data-icon]").forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
+  $$("[data-icon-before]").forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.iconBefore)));
+  $$(".mod-key").forEach((k) => (k.textContent = isMac ? "⌘K" : "Ctrl K"));
+
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: p.name,
+    jobTitle: p.role,
+    description: plain(p.bio.join(" ")),
+    address: { "@type": "PostalAddress", addressLocality: p.location.split(",")[0], addressCountry: p.location.split(",").pop().trim() },
+    sameAs: [c.github, c.linkedin].filter(Boolean),
+    alumniOf: D.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school })),
+    knowsAbout: D.skills.flatMap((g) => g.items).slice(0, 20),
+  };
+  const s = document.createElement("script");
+  s.type = "application/ld+json";
+  s.textContent = JSON.stringify(ld);
+  document.head.appendChild(s);
+}
+
+/* ---------- Render: projects ---------- */
+const state = { filter: "all" };
+function renderProjects() {
+  const count = (id) => (id === "all" ? D.projects.length : D.projects.filter((p) => p.categories.includes(id)).length);
+  $("#work-count").textContent = `${D.projects.length} projects`;
+  $("#filters").innerHTML = D.projectFilters.map((f) =>
+    `<button class="filter" type="button" data-filter="${esc(f.id)}" aria-pressed="${f.id === state.filter}">${esc(f.label)}<span class="count">${count(f.id)}</span></button>`
+  ).join("") + `<span class="filter-indicator" aria-hidden="true"></span>`;
+
+  $("#projects").innerHTML = D.projects.map((p) => `
+    <article class="card" data-categories="${esc(p.categories.join(" "))}">
+      <div class="card-visual">${diagram(p.diagram, { decorative: true })}</div>
+      <span class="card-arrow" aria-hidden="true">${icon("arrowUpRight")}</span>
+      <div class="card-body">
+        <div class="card-top">
+          <h3 class="card-title"><button class="card-link" type="button" data-open-project="${esc(p.slug)}" aria-haspopup="dialog">${esc(p.title)}</button></h3>
+          <span class="card-year">${esc(p.year)}</span>
+        </div>
+        <p class="card-summary">${esc(p.summary)}</p>
+        <span class="metric">${esc(p.metric)}</span>
+        ${tagList(p.stack)}
+      </div>
+    </article>`).join("");
+
+  setDiagramPlaying($("#projects"), false);
+  $$("#projects .card").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+    card.addEventListener("pointerenter", () => setDiagramPlaying(card, true));
+    card.addEventListener("pointerleave", () => setDiagramPlaying(card, false));
+    card.addEventListener("focusin", () => setDiagramPlaying(card, true));
+    card.addEventListener("focusout", () => setDiagramPlaying(card, false));
+  });
+}
+function moveIndicator(animate = true) {
+  const active = $('.filter[aria-pressed="true"]'), ind = $(".filter-indicator");
+  if (!active || !ind) return;
+  if (!animate) ind.style.transition = "none";
+  ind.style.width = `${active.offsetWidth}px`;
+  ind.style.transform = `translateX(${active.offsetLeft}px)`;
+  if (!animate) { void ind.offsetWidth; ind.style.transition = ""; }
+}
+function setFilter(id) {
+  if (!D.projectFilters.some((f) => f.id === id)) return;
+  state.filter = id;
+  $$(".filter").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === id)));
+  moveIndicator();
+  let shown = 0;
+  $$("#projects .card").forEach((card) => {
+    const show = id === "all" || card.dataset.categories.split(" ").includes(id);
+    card.hidden = !show;
+    card.classList.remove("is-entering");
+    if (show) {
+      card.style.setProperty("--i", shown++);
+      void card.offsetWidth;
+      card.classList.add("is-entering");
+    }
+  });
+  const label = D.projectFilters.find((f) => f.id === id).label;
+  $("#filter-status").textContent = `Showing ${shown} project${shown === 1 ? "" : "s"}${id === "all" ? "" : ` in ${label}`}.`;
+}
+
+/* ---------- Render: timeline sections ---------- */
+const tlItem = ({ date, current, body }) =>
+  `<li class="tl-item${current ? " is-current" : ""}"><div class="tl-date">${esc(date)}</div><div class="tl-body">${body}</div></li>`;
+const tlHead = (title, org, location) =>
+  `<h3 class="tl-title">${esc(title)}</h3><p class="tl-org">${esc(org)}${location ? `<span class="sep" aria-hidden="true">·</span><span class="loc">${esc(location)}</span>` : ""}</p>`;
+
+function renderTimelines() {
+  $("#experience-aside").textContent = `${D.experience.length} roles`;
+  $("#experience-list").innerHTML = D.experience.map((e) => tlItem({
+    date: fmtRange(e.start, e.end),
+    current: !e.end,
+    body: tlHead(e.role, e.org, e.location) +
+      `<ul class="tl-list">${e.bullets.map((b) => `<li>${inline(b)}</li>`).join("")}</ul>` +
+      (e.skills?.length ? tagList(e.skills) : ""),
+  })).join("");
+
+  const current = D.education.find((e) => !e.end);
+  $("#education-aside").textContent = current ? `${current.degree.split(" ")[0]} in progress` : `${D.education.length} degrees`;
+  $("#education-list").innerHTML = D.education.map((e) => tlItem({
+    date: fmtRange(e.start, e.end),
+    current: !e.end,
+    body: tlHead(e.degree, e.school, e.location) +
+      (e.coursework?.length ? `<span class="tl-label">Relevant coursework</span>${tagList(e.coursework)}` : ""),
+  })).join("");
+
+  $("#volunteering").innerHTML = `${icon("users")}Volunteering`;
+  $("#volunteer-list").innerHTML = D.volunteering.map((v) => tlItem({
+    date: v.date,
+    body: tlHead(`${v.role}, ${v.org}`, v.location) + `<p class="tl-text">${inline(v.description)}</p>`,
+  })).join("");
+}
+
+function renderPublications() {
+  $("#publication-list").innerHTML = D.publications.map((p) => {
+    const note = p.relatedNote && POSTS.find((x) => x.slug === p.relatedNote);
+    return `<article class="pub">
+      <div class="pub-meta">${icon("book")}<span>Journal article · ${esc(p.year)}</span>${p.role ? `<span class="badge">${esc(p.role)}</span>` : ""}</div>
+      <h3 class="pub-title">${esc(p.title)}</h3>
+      <p class="pub-venue">${esc(p.venue)}</p>
+      <p class="pub-desc">${inline(p.description)}</p>
+      ${p.url || note ? `<div class="pub-links">
+        ${p.url ? `<a class="link-arrow" href="${esc(p.url)}"${extAttrs}>Read the paper ${icon("arrowUpRight", "ext")}</a>` : ""}
+        ${note ? `<button class="link-arrow" type="button" data-open-post="${esc(note.slug)}" aria-haspopup="dialog">Read the engineering notes ${icon("arrowRight")}</button>` : ""}
+      </div>` : ""}
+    </article>`;
+  }).join("");
+
+  $("#certifications").innerHTML = `${icon("award")}Certifications`;
+  $("#certification-list").innerHTML = D.certifications.map((c) => `
+    <li class="row">
+      <span class="row-date">${esc(fmtMonth(c.date))}</span>
+      <span><span class="row-title">${esc(c.title)}</span><span class="row-sub">${esc(c.issuer)}</span></span>
+      <span class="row-id">${c.credentialId ? `ID ${esc(c.credentialId)}` : ""}</span>
+    </li>`).join("");
+}
+
+function renderStack() {
+  const total = D.skills.reduce((n, g) => n + g.items.length, 0);
+  $("#stack-aside").textContent = `${total} tools · ${D.skills.length} areas`;
+  $("#stack-list").innerHTML = D.skills.map((g) =>
+    `<div class="stack-row"><div class="stack-label">${esc(g.group)}</div>${tagList(g.items, "tag tag-lg")}</div>`
+  ).join("");
+}
+
+const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
+function renderLanguages() {
+  $("#language-list").innerHTML = D.languages.map((l) => {
+    const native = /native/i.test(l.level);
+    const lvl = native ? 6 : CEFR.indexOf(l.level) + 1;
+    const target = l.learning ? CEFR.indexOf(l.learning) + 1 : 0;
+    const bars = CEFR.map((_, i) => `<i class="${i < lvl ? "on" : i < target ? "next" : ""}"></i>`).join("");
+    const text = native ? "Native" : `${l.level}${l.learning ? ` · learning ${l.learning}` : ""}`;
+    const label = native ? "Native speaker" : `CEFR level ${l.level}${l.learning ? `, working towards ${l.learning}` : ""}`;
+    return `<div class="lang"><div><div class="lang-name">${esc(l.name)}</div><span class="lang-level">${esc(text)}</span></div>
+      <div class="meter" role="img" aria-label="${esc(label)}">${bars}</div></div>`;
+  }).join("");
+}
+
+function renderWriting() {
+  $("#writing-aside").textContent = `${POSTS.length} notes`;
+  $("#post-list").innerHTML = POSTS.map((p) => `
+    <li><button class="post-row" type="button" data-open-post="${esc(p.slug)}" aria-haspopup="dialog">
+      <time class="post-date" datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>
+      <span class="post-title">${esc(p.title)}</span>
+      <span class="post-meta">${readTime(p)} min read${icon("arrowRight")}</span>
+      <span class="post-summary">${esc(p.summary)}</span>
+    </button></li>`).join("");
+}
+
+/* ---------- Templates: case study, reader, resume ---------- */
+const dlgBar = (title, iconName, extra, closeLabel, { progress = false } = {}) => `
+  <div class="dlg-bar">
+    <div class="dlg-bar-title">${icon(iconName)}${title}</div>
+    <div class="dlg-bar-actions">${extra}<kbd class="hide-sm">esc</kbd>
+      <button class="icon-btn" type="button" data-close aria-label="${esc(closeLabel)}">${icon("x")}</button>
+    </div>
+    ${progress ? '<div class="progress" aria-hidden="true"></div>' : ""}
+  </div>`;
+
+function caseStudyHTML(p) {
+  const n = D.projects.length, i = D.projects.indexOf(p);
+  const prev = D.projects[(i - 1 + n) % n], next = D.projects[(i + 1) % n];
+  const cats = p.categories.map((c) => D.projectFilters.find((f) => f.id === c)?.label).filter(Boolean).join(" / ");
+  const cs = p.caseStudy || {};
+  const navBtns = n > 1 ? `
+    <button class="icon-btn" type="button" data-nav-project="${esc(prev.slug)}" aria-label="Previous project: ${esc(prev.title)}" data-tip="Previous  ←" data-tip-pos="bottom">${icon("arrowLeft")}</button>
+    <button class="icon-btn" type="button" data-nav-project="${esc(next.slug)}" aria-label="Next project: ${esc(next.title)}" data-tip="Next  →" data-tip-pos="bottom">${icon("arrowRight")}</button>` : "";
+  return `<div class="panel panel-scroll" tabindex="-1">
+    ${dlgBar(`<span>Case study</span><span class="mono" style="color:var(--text-3)">${String(i + 1).padStart(2, "0")}/${String(n).padStart(2, "0")}</span>`, "layers", navBtns, "Close case study")}
+    <article class="cs">
+      <div class="eyebrow"><span>${esc(cats)}</span><span class="dot-sep" aria-hidden="true"></span><span>${esc(p.year)}</span></div>
+      <h2 class="cs-title" id="cs-title">${esc(p.title)}</h2>
+      <p class="cs-summary">${esc(p.summary)}</p>
+      <div class="cs-actions">
+        <span class="metric">${esc(p.metric)}</span>
+        ${p.repo ? `<a class="btn btn-secondary" href="${esc(p.repo)}"${extAttrs}>${icon("github")}GitHub repository${icon("arrowUpRight")}</a>` : ""}
+        ${p.demo ? `<a class="btn btn-secondary" href="${esc(p.demo)}"${extAttrs}>Live demo${icon("arrowUpRight")}</a>` : ""}
+      </div>
+      <figure class="fig">${diagram(p.diagram, { live: true })}<figcaption>System architecture</figcaption></figure>
+      ${cs.problem ? `<section class="cs-section"><h3 class="cs-h">Problem statement</h3><p class="cs-p">${inline(cs.problem)}</p></section>` : ""}
+      ${cs.architecture?.length ? `<section class="cs-section"><h3 class="cs-h">System architecture</h3><ol class="steps">${cs.architecture.map(([t, d]) => `<li><div><b>${esc(t)}</b><span>${inline(d)}</span></div></li>`).join("")}</ol></section>` : ""}
+      ${cs.decisions?.length ? `<section class="cs-section"><h3 class="cs-h">Key technical decisions</h3><div class="decisions">${cs.decisions.map(([t, d]) => `<div class="decision"><b>${esc(t)}</b><span>${inline(d)}</span></div>`).join("")}</div></section>` : ""}
+      ${cs.outcomes?.length ? `<section class="cs-section"><h3 class="cs-h">Engineering outcomes</h3><ul class="outcomes">${cs.outcomes.map((o) => `<li>${icon("check")}<span>${inline(o)}</span></li>`).join("")}</ul></section>` : ""}
+      <section class="cs-section"><h3 class="cs-h">Stack</h3>${tagList(p.stack, "tag tag-lg")}</section>
+      ${n > 1 ? `<nav class="pager-row" aria-label="More projects">
+        <button class="pager prev" type="button" data-nav-project="${esc(prev.slug)}"><small>${icon("arrowLeft")}Previous</small><span>${esc(prev.title)}</span></button>
+        <button class="pager next" type="button" data-nav-project="${esc(next.slug)}"><small>Next${icon("arrowRight")}</small><span>${esc(next.title)}</span></button>
+      </nav>` : ""}
+    </article>
+  </div>`;
+}
+
+function postBodyHTML(post) {
+  return post.body.map((b) => {
+    if (b.h) return `<h2>${inline(b.h)}</h2>`;
+    if (b.p) return `<p>${inline(b.p)}</p>`;
+    if (b.note) return `<p class="note">${inline(b.note)}</p>`;
+    if (b.list) return `<ul>${b.list.map((li) => `<li>${inline(li)}</li>`).join("")}</ul>`;
+    if (b.code) return `<figure class="code"><div class="code-head"><span>${esc(b.file || b.lang || "code")}</span>` +
+      `<button class="code-copy" type="button" data-copy-code aria-label="Copy code">${icon("copy")}<span>Copy</span></button></div>` +
+      `<pre><code>${highlight(b.code, b.lang)}</code></pre></figure>`;
+    if (b.figure) return `<figure class="fig">${diagram(b.figure, { live: true })}${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
+    return "";
+  }).join("");
+}
+
+function readerHTML(post) {
+  const i = POSTS.indexOf(post), prev = POSTS[i + 1], next = POSTS[i - 1];
+  const extra = `<button class="icon-btn" type="button" data-copy-link aria-label="Copy link to this note" data-tip="Copy link" data-tip-pos="bottom">${icon("link")}</button>`;
+  return `<div class="panel panel-scroll" tabindex="-1">
+    ${dlgBar("<span>Engineering notes</span>", "pen", extra, "Close note", { progress: true })}
+    <article class="rd">
+      <header class="rd-head">
+        <div class="eyebrow"><time datetime="${esc(post.date)}">${esc(fmtDate(post.date))}</time><span class="dot-sep" aria-hidden="true"></span><span>${readTime(post)} min read</span></div>
+        <h2 class="rd-title" id="rd-title">${esc(post.title)}</h2>
+        <p class="rd-summary">${esc(post.summary)}</p>
+        ${tagList(post.tags)}
+      </header>
+      <div class="prose">${postBodyHTML(post)}</div>
+      ${prev || next ? `<nav class="pager-row" aria-label="More notes">
+        ${prev ? `<button class="pager prev" type="button" data-nav-post="${esc(prev.slug)}"><small>${icon("arrowLeft")}Older</small><span>${esc(prev.title)}</span></button>` : ""}
+        ${next ? `<button class="pager next" type="button" data-nav-post="${esc(next.slug)}"><small>Newer${icon("arrowRight")}</small><span>${esc(next.title)}</span></button>` : ""}
+      </nav>` : ""}
+    </article>
+  </div>`;
+}
+
+function resumeHTML() {
+  const p = D.profile, c = D.contact;
+  const entry = (title, sub, date, inner = "") =>
+    `<div class="cv-entry"><div class="cv-entry-head"><span class="cv-entry-title">${title}</span><span class="cv-entry-date">${esc(date)}</span></div>${sub ? `<div class="cv-entry-sub">${sub}</div>` : ""}${inner}</div>`;
+  return `<div class="paper">
+    <h1>${esc(p.name)}</h1>
+    <div class="cv-role">${esc(p.role)} · ${esc(p.focus)}</div>
+    <div class="cv-contact">
+      <span>${esc(p.location)}</span>
+      ${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}
+      ${c.phone ? `<span>${esc(c.phone)}</span>` : ""}
+      ${c.github ? `<a href="${esc(c.github)}"${extAttrs}>${esc(shortUrl(c.github))}</a>` : ""}
+      ${c.linkedin ? `<a href="${esc(c.linkedin)}"${extAttrs}>${esc(shortUrl(c.linkedin))}</a>` : ""}
+    </div>
+    <h2>Summary</h2>
+    <p>${inline(p.bio.join(" "))}</p>
+    <h2>Technical skills</h2>
+    <dl class="cv-skills">${D.skills.map((g) => `<dt>${esc(g.group)}</dt><dd>${esc(g.items.join(", "))}</dd>`).join("")}</dl>
+    <h2>Experience</h2>
+    ${D.experience.map((e) => entry(esc(e.role), `${esc(e.org)} · ${esc(e.location)}`, fmtRange(e.start, e.end),
+      `<ul>${e.bullets.map((b) => `<li>${inline(b)}</li>`).join("")}</ul>`)).join("")}
+    <h2>Projects</h2>
+    ${D.projects.map((pr) => entry(esc(pr.title), esc(pr.stack.join(", ")), pr.year, `<ul><li>${esc(pr.summary)}</li></ul>`)).join("")}
+    <h2>Education</h2>
+    ${D.education.map((e) => entry(esc(e.degree), `${esc(e.school)} · ${esc(e.location)}`, fmtRange(e.start, e.end),
+      e.coursework?.length ? `<div class="cv-entry-sub">Coursework: ${esc(e.coursework.join(", "))}</div>` : "")).join("")}
+    <h2>Publications</h2>
+    ${D.publications.map((pb) => entry(`“${esc(pb.title)}”`, `${esc(pb.venue)}${pb.role ? ` · ${esc(pb.role)}` : ""}`, pb.year)).join("")}
+    <h2>Certifications</h2>
+    <ul>${D.certifications.map((ce) => `<li><strong>${esc(ce.title)}</strong>, ${esc(ce.issuer)} (${esc(fmtMonth(ce.date))})${ce.credentialId ? `, ID <code>${esc(ce.credentialId)}</code>` : ""}</li>`).join("")}</ul>
+    <h2>Languages &amp; volunteering</h2>
+    <p>${D.languages.map((l) => `${esc(l.name)} (${esc(l.level)}${l.learning ? `, learning ${esc(l.learning)}` : ""})`).join(" · ")}</p>
+    ${D.volunteering.map((v) => entry(`${esc(v.role)}, ${esc(v.org)}`, esc(v.location), v.date, `<ul><li>${inline(v.description)}</li></ul>`)).join("")}
+  </div>`;
+}
+
+function resumeDialogHTML() {
+  const pdf = D.resume?.pdfUrl;
+  const extra =
+    (pdf ? `<a class="btn btn-ghost" href="${esc(pdf)}" download>${icon("download")}<span class="hide-sm">Download PDF</span></a>` : "") +
+    `<button class="btn btn-ghost" type="button" data-print-cv aria-label="Print or save as PDF">${icon("printer")}<span class="hide-sm">Print / Save as PDF</span></button>`;
+  const updated = D.resume?.updated ? `<span class="mono hide-sm" style="color:var(--text-3)">Updated ${esc(fmtMonth(D.resume.updated))}</span>` : "";
+  return `<div class="panel panel-scroll" tabindex="-1">${dlgBar(`<span>Resume</span>${updated}`, "file", extra, "Close resume preview")}<div class="cv-wrap">${resumeHTML()}</div></div>`;
+}
+
+/* ==========================================================================
+   Dialog manager — one layer at a time, animated close, focus restore,
+   scroll lock, Escape and backdrop click.
+   ========================================================================== */
+const Dialogs = {
+  current: null,
+  opener: null,
+  open(dlg, { onClose, focus } = {}) {
+    if (this.current && this.current !== dlg) {
+      // Switching layers (e.g. palette → case study): keep the original opener for focus restore.
+      const opener = this.opener;
+      this.close(this.current, { immediate: true, restoreFocus: false });
+      this.opener = opener;
+    } else if (!this.current) {
+      this.opener = document.activeElement;
+    }
+    this.current = dlg;
+    dlg._onClose = onClose;
+    dlg.classList.remove("is-closing");
+    if (!dlg.open) dlg.showModal();
+    document.documentElement.style.overflow = "hidden";
+    setDiagramPlaying(dlg, true);
+    (focus || $(".panel", dlg))?.focus({ preventScroll: true });
+  },
+  /** Resolves once the dialog is fully closed. */
+  close(dlg = this.current, { immediate = false, restoreFocus = true } = {}) {
+    return new Promise((resolve) => {
+      if (!dlg || !dlg.open) return resolve();
+      dlg._restoreFocus = restoreFocus;
+      const finish = () => { if (dlg.open) dlg.close(); this.cleanup(dlg); resolve(); };
+      if (immediate || reducedMotion()) return finish();
+      if (dlg.classList.contains("is-closing")) return setTimeout(resolve, 200);
+      dlg.classList.add("is-closing");
+      setTimeout(finish, 180);
+    });
+  },
+  /** Idempotent: runs synchronously from close(), and again (as a no-op) from the native close event. */
+  cleanup(dlg) {
+    dlg.classList.remove("is-closing");
+    setDiagramPlaying(dlg, false);
+    if (this.current !== dlg) return;
+    this.current = null;
+    document.documentElement.style.overflow = "";
+    const onClose = dlg._onClose;
+    dlg._onClose = null;
+    onClose?.();
+    if (dlg._restoreFocus !== false && this.opener?.isConnected) this.opener.focus({ preventScroll: true });
+    this.opener = null;
+  },
+  init() {
+    $$("dialog").forEach((dlg) => {
+      dlg.addEventListener("cancel", (e) => { e.preventDefault(); this.close(dlg); });
+      let downOnBackdrop = false;
+      dlg.addEventListener("pointerdown", (e) => { downOnBackdrop = e.target === dlg; });
+      dlg.addEventListener("click", (e) => { if (downOnBackdrop && e.target === dlg) this.close(dlg); downOnBackdrop = false; });
+      // Fallback for closes the browser performs itself (e.g. a repeated Escape press).
+      dlg.addEventListener("close", () => this.cleanup(dlg));
+    });
+  },
+};
+
+const setHash = (hash) => history.replaceState(null, "", hash || location.pathname + location.search);
+
+function openProject(slug) {
+  const p = D.projects.find((x) => x.slug === slug);
+  if (!p) return;
+  const dlg = $("#dlg-project");
+  dlg.innerHTML = caseStudyHTML(p);
+  Dialogs.open(dlg, { onClose: () => setHash("#work") });
+  $(".panel", dlg).scrollTop = 0;
+  setHash(`#project/${slug}`);
+}
+
+function openPost(slug) {
+  const post = POSTS.find((x) => x.slug === slug);
+  if (!post) return;
+  const dlg = $("#dlg-reader");
+  dlg.innerHTML = readerHTML(post);
+  const panel = $(".panel", dlg), bar = $(".progress", dlg);
+  panel.addEventListener("scroll", () => {
+    const max = panel.scrollHeight - panel.clientHeight;
+    bar.style.setProperty("--p", max > 0 ? Math.min(1, panel.scrollTop / max).toFixed(4) : 1);
+  }, { passive: true });
+  Dialogs.open(dlg, { onClose: () => setHash("#writing") });
+  panel.scrollTop = 0;
+  setHash(`#note/${slug}`);
+}
+
+function openCV() {
+  const dlg = $("#dlg-cv");
+  if (!dlg.innerHTML.trim()) dlg.innerHTML = resumeDialogHTML();
+  Dialogs.open(dlg);
+}
+
+function printCV() {
+  const root = $("#print-root");
+  root.innerHTML = resumeHTML();
+  document.documentElement.classList.add("print-cv");
+  const cleanup = () => { document.documentElement.classList.remove("print-cv"); root.innerHTML = ""; window.removeEventListener("afterprint", cleanup); };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+}
+
+/* ==========================================================================
+   Toasts & clipboard
+   ========================================================================== */
+const toastRegion = $("#toasts");
+function toast(message, { iconName = "check", action } = {}) {
+  const host = Dialogs.current || document.body; // dialogs live in the top layer
+  if (toastRegion.parentElement !== host) host.appendChild(toastRegion);
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `${icon(iconName)}<span>${esc(message)}</span>` +
+    (action ? `<a href="${esc(action.href)}">${esc(action.label)}</a>` : "");
+  toastRegion.appendChild(el);
+  while (toastRegion.children.length > 2) toastRegion.firstElementChild.remove();
+  setTimeout(() => { el.classList.add("is-out"); setTimeout(() => el.remove(), 220); }, 2600);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+    (Dialogs.current || document.body).appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) {}
+    ta.remove();
+    return ok;
+  }
+}
+
+async function copyEmail() {
+  const email = D.contact.email;
+  if (await copyText(email)) {
+    toast("Email copied to clipboard", { action: { href: `mailto:${email}`, label: "Open mail app" } });
+    const btn = $("#cta-contact");
+    btn.classList.add("is-copied");
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => btn.classList.remove("is-copied"), 1800);
+  } else {
+    window.location.href = `mailto:${email}`;
+  }
+}
+
+/* ==========================================================================
+   Theme
+   ========================================================================== */
+const currentTheme = () => (document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+function syncThemeUI() {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  const btn = $("#theme-toggle");
+  btn.setAttribute("aria-label", `Switch to ${next} theme`);
+  btn.dataset.tip = `${next[0].toUpperCase()}${next.slice(1)} theme`;
+  $('meta[name="theme-color"]').setAttribute("content", currentTheme() === "dark" ? "#09090b" : "#fafafa");
+}
+function setTheme(theme) {
+  const apply = () => { document.documentElement.setAttribute("data-theme", theme); syncThemeUI(); };
+  if (document.startViewTransition && !reducedMotion()) document.startViewTransition(apply);
+  else apply();
+  try { localStorage.setItem("theme", theme); } catch (e) {}
+}
+const toggleTheme = () => setTheme(currentTheme() === "dark" ? "light" : "dark");
+
+/* ==========================================================================
+   Live local time
+   ========================================================================== */
+function tzOffsetMinutes(date, timeZone) {
+  const parts = {};
+  new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })
+    .formatToParts(date).forEach((p) => (parts[p.type] = p.value));
+  const asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute);
+  return Math.round((asUTC - Math.floor(date.getTime() / 60000) * 60000) / 60000);
+}
+function tzLabel(date) {
+  const { timezone, timezoneAbbr } = D.profile;
+  const off = tzOffsetMinutes(date, timezone);
+  const y = date.getUTCFullYear();
+  const standard = Math.min(tzOffsetMinutes(new Date(Date.UTC(y, 0, 1)), timezone), tzOffsetMinutes(new Date(Date.UTC(y, 6, 1)), timezone));
+  if (timezoneAbbr?.length) return { off, abbr: off === standard ? timezoneAbbr[0] : timezoneAbbr[1] || timezoneAbbr[0] };
+  const h = off / 60;
+  return { off, abbr: `GMT${h >= 0 ? "+" : ""}${h}` };
+}
+function tickClock() {
+  const now = new Date(), el = $("#clock");
+  try {
+    const time = new Intl.DateTimeFormat("en-GB", { timeZone: D.profile.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+    const { off, abbr } = tzLabel(now);
+    el.textContent = `${time} ${abbr}`;
+    el.setAttribute("datetime", now.toISOString());
+    const diff = off + now.getTimezoneOffset();
+    const rel = diff === 0 ? "same time as you" : `${Math.abs(diff) / 60}h ${diff > 0 ? "ahead of" : "behind"} you`;
+    el.parentElement.title = `Local time in ${D.profile.location} · ${rel}`;
+  } catch (e) {
+    el.textContent = "";
+  }
+}
+function startClock() {
+  tickClock();
+  const schedule = () => setTimeout(() => { tickClock(); schedule(); }, 60000 - (Date.now() % 60000) + 50);
+  schedule();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tickClock(); });
+}
+
+/* ==========================================================================
+   Command palette (⌘K / Ctrl+K)
+   ========================================================================== */
+function fuzzy(query, text) {
+  const q = query.toLowerCase(), t = text.toLowerCase();
+  const boundary = (i) => i === 0 || /[\s/&·:(-]/.test(t[i - 1]);
+  const sub = t.indexOf(q);
+  if (sub >= 0) return { score: 100 - sub + (boundary(sub) ? 30 : 0), indices: Array.from(q, (_, k) => sub + k) };
+  let ti = 0, prev = -2, score = 0;
+  const indices = [];
+  for (const ch of q) {
+    if (ch === " ") continue;
+    const f = t.indexOf(ch, ti);
+    if (f < 0) return null;
+    if (f === prev + 1) score += 6;
+    if (boundary(f)) score += 4;
+    score -= Math.min(f - ti, 5);
+    indices.push(f);
+    prev = f;
+    ti = f + 1;
+  }
+  return { score, indices };
+}
+function markMatches(label, indices) {
+  if (!indices.length) return esc(label);
+  const set = new Set(indices);
+  let out = "", open = false;
+  [...label].forEach((ch, i) => {
+    if (set.has(i) && !open) { out += "<mark>"; open = true; }
+    if (!set.has(i) && open) { out += "</mark>"; open = false; }
+    out += esc(ch);
+  });
+  return out + (open ? "</mark>" : "");
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  setHash(`#${id}`);
+  const heading = el.matches("h2, h3") ? el : $("h2", el) || el;
+  heading.setAttribute("tabindex", "-1");
+  heading.focus({ preventScroll: true });
+}
+
+const Palette = {
+  dlg: $("#dlg-palette"),
+  input: $("#pal-input"),
+  list: $("#pal-list"),
+  results: [],
+  active: 0,
+  GROUPS: ["Navigation", "Projects", "Actions", "Writing"],
+  build() {
+    const c = D.contact;
+    const nav = [
+      ["Work", "work", "layers"], ["Experience", "experience", "briefcase"], ["Education", "education", "cap"],
+      ["Publications", "publications", "book"], ["Certifications", "certifications", "award"], ["Toolkit", "stack", "cpu"],
+      ["Writing", "writing", "pen"], ["Languages & volunteering", "community", "languages"],
+    ];
+    this.items = [
+      ...nav.map(([label, id, ic]) => ({ group: "Navigation", label: `Go to ${label}`, icon: ic, keywords: `${id} section jump`, run: () => scrollToSection(id) })),
+      ...D.projects.map((p) => ({ group: "Projects", label: p.title, icon: "layers", hint: p.year, keywords: `${p.metric} ${p.stack.join(" ")} case study`, opens: true, run: () => openProject(p.slug) })),
+      { group: "Actions", label: "Copy email address", icon: "copy", keywords: "contact mail get in touch", run: copyEmail },
+      { group: "Actions", label: () => `Switch to ${currentTheme() === "dark" ? "light" : "dark"} theme`, icon: () => (currentTheme() === "dark" ? "sun" : "moon"), keywords: "theme dark light mode appearance toggle", run: toggleTheme },
+      { group: "Actions", label: "Open resume preview", icon: "file", keywords: "cv resume print pdf download", opens: true, run: openCV },
+      c.github && { group: "Actions", label: "Open GitHub", icon: "github", hint: "↗", keywords: "code repositories profile", run: () => window.open(c.github, "_blank", "noopener") },
+      c.linkedin && { group: "Actions", label: "Open LinkedIn", icon: "linkedin", hint: "↗", keywords: "profile network", run: () => window.open(c.linkedin, "_blank", "noopener") },
+      { group: "Actions", label: "Send an email", icon: "mail", keywords: "contact mailto", run: () => (window.location.href = `mailto:${c.email}`) },
+      ...POSTS.map((p) => ({ group: "Writing", label: p.title, icon: "pen", hint: `${readTime(p)} min`, keywords: `${p.tags.join(" ")} note article blog`, opens: true, run: () => openPost(p.slug) })),
+    ].filter(Boolean);
+  },
+  render() {
+    const q = this.input.value.trim();
+    const val = (v) => (typeof v === "function" ? v() : v);
+    const scored = [];
+    for (const item of this.items) {
+      const label = val(item.label);
+      if (!q) { scored.push({ item, label, score: 0, idx: [] }); continue; }
+      const m = fuzzy(q, label);
+      // Scattered subsequence matches must still be reasonably tight (score >= 0).
+      if (m && m.score >= 0) { scored.push({ item, label, score: m.score + 20, idx: m.indices }); continue; }
+      const k = fuzzy(q, `${item.keywords || ""} ${item.group}`);
+      if (k && k.score >= 0) scored.push({ item, label, score: k.score - 20, idx: [] });
+    }
+    let groups = this.GROUPS.map((g) => {
+      const rs = scored.filter((r) => r.item.group === g);
+      if (q) rs.sort((a, b) => b.score - a.score);
+      return { g, rs, best: rs.length ? Math.max(...rs.map((r) => r.score)) : -Infinity };
+    }).filter((x) => x.rs.length);
+    if (q) groups.sort((a, b) => b.best - a.best);
+    this.results = groups.flatMap((x) => x.rs);
+
+    let n = 0;
+    this.list.innerHTML = groups.length
+      ? groups.map(({ g, rs }) => `<div class="pal-group" role="group" aria-labelledby="pal-g-${g}">
+          <div class="pal-group-label" id="pal-g-${g}" aria-hidden="true">${g}</div>
+          ${rs.map((r) => {
+            const i = n++;
+            return `<div class="pal-item" role="option" id="pal-opt-${i}" data-index="${i}" aria-selected="false">${icon(val(r.item.icon))}` +
+              `<span class="pal-item-label">${markMatches(r.label, r.idx)}</span>${r.item.hint ? `<span class="pal-hint">${esc(r.item.hint)}</span>` : ""}</div>`;
+          }).join("")}
+        </div>`).join("")
+      : `<div class="pal-empty">No commands match “${esc(q)}”.<br />Try a project name, a section or “theme”.</div>`;
+    this.setActive(0, true);
+  },
+  setActive(i, reset = false) {
+    const items = $$(".pal-item", this.list);
+    if (!items.length) { this.input.removeAttribute("aria-activedescendant"); return; }
+    this.active = (i + items.length) % items.length;
+    items.forEach((el, j) => el.setAttribute("aria-selected", String(j === this.active)));
+    this.input.setAttribute("aria-activedescendant", items[this.active].id);
+    if (reset) this.list.scrollTop = 0;
+    else items[this.active].scrollIntoView({ block: "nearest" });
+  },
+  async run(i = this.active) {
+    const r = this.results[i];
+    if (!r) return;
+    if (r.item.opens) return r.item.run();
+    const isNav = r.item.group === "Navigation";
+    await Dialogs.close(this.dlg, { restoreFocus: !isNav });
+    r.item.run();
+  },
+  open() {
+    if (this.dlg.open) return this.input.focus();
+    this.input.value = "";
+    this.render();
+    Dialogs.open(this.dlg, { focus: this.input });
+  },
+  toggle() { this.dlg.open && !this.dlg.classList.contains("is-closing") ? Dialogs.close(this.dlg) : this.open(); },
+  init() {
+    this.build();
+    this.input.addEventListener("input", () => this.render());
+    this.input.addEventListener("keydown", (e) => {
+      const ctrl = e.ctrlKey && !e.metaKey;
+      if (e.key === "ArrowDown" || (ctrl && e.key === "n")) { e.preventDefault(); this.setActive(this.active + 1); }
+      else if (e.key === "ArrowUp" || (ctrl && e.key === "p")) { e.preventDefault(); this.setActive(this.active - 1); }
+      else if (e.key === "Enter") { e.preventDefault(); this.run(); }
+    });
+    this.list.addEventListener("pointermove", (e) => {
+      const el = e.target.closest(".pal-item");
+      if (el && +el.dataset.index !== this.active) this.setActive(+el.dataset.index, false);
+    });
+    this.list.addEventListener("click", (e) => {
+      const el = e.target.closest(".pal-item");
+      if (el) this.run(+el.dataset.index);
+    });
+  },
+};
+
+/* ==========================================================================
+   Page behaviour: header, scroll spy, reveal, routing, events
+   ========================================================================== */
+function setupScrollEffects() {
+  const header = $("#site-header");
+  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  if (!("IntersectionObserver" in window)) return;
+  const links = $$("[data-nav]");
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      links.forEach((l) => (l.dataset.nav === en.target.id ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current")));
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  $$("main section[id]").forEach((s) => spy.observe(s));
+
+  if (reducedMotion()) return;
+  document.documentElement.classList.add("js-reveal");
+  const reveal = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("is-in"); reveal.unobserve(en.target); }
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.04 });
+  $$(".section").forEach((s) => { s.classList.add("reveal"); reveal.observe(s); });
+}
+
+function route() {
+  const m = location.hash.match(/^#(project|note)\/([\w-]+)$/);
+  if (!m) return;
+  m[1] === "project" ? openProject(m[2]) : openPost(m[2]);
+}
+
+function setupEvents() {
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-action], [data-open-project], [data-nav-project], [data-open-post], [data-nav-post], [data-close], [data-print-cv], [data-copy-code], [data-copy-link], [data-filter]");
+    if (!t) return;
+    const ds = t.dataset;
+    if (ds.action === "copy-email") return copyEmail();
+    if (ds.action === "open-cv") return openCV();
+    if (ds.filter) return setFilter(ds.filter);
+    if (ds.openProject || ds.navProject) return openProject(ds.openProject || ds.navProject);
+    if (ds.openPost || ds.navPost) return openPost(ds.openPost || ds.navPost);
+    if ("close" in ds) return Dialogs.close(t.closest("dialog"));
+    if ("printCv" in ds) return printCV();
+    if ("copyCode" in ds) {
+      const ok = await copyText($("code", t.closest(".code")).textContent);
+      const label = $("span", t);
+      label.textContent = ok ? "Copied" : "Failed";
+      setTimeout(() => (label.textContent = "Copy"), 1500);
+      return;
+    }
+    if ("copyLink" in ds) {
+      if (await copyText(location.href)) toast("Link copied to clipboard", { iconName: "link" });
+    }
+  });
+
+  $("#cmdk-trigger").addEventListener("click", () => Palette.open());
+  $("#theme-toggle").addEventListener("click", toggleTheme);
+
+  const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      Palette.toggle();
+      return;
+    }
+    if (e.key === "/" && !Dialogs.current && !typing(e.target)) {
+      e.preventDefault();
+      Palette.open();
+      return;
+    }
+    const cur = Dialogs.current;
+    if (cur && (cur.id === "dlg-project" || cur.id === "dlg-reader") && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !typing(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const btn = $(`.pager.${e.key === "ArrowLeft" ? "prev" : "next"}`, cur);
+      if (btn) { e.preventDefault(); btn.click(); }
+    }
+  });
+
+  window.addEventListener("hashchange", route);
+  window.addEventListener("resize", () => moveIndicator(false), { passive: true });
+  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => setDiagramPlaying(document, false));
+}
+
+/* ==========================================================================
+   Boot
+   ========================================================================== */
+renderShell();
+renderProjects();
+renderTimelines();
+renderPublications();
+renderStack();
+renderWriting();
+renderLanguages();
+syncThemeUI();
+startClock();
+Dialogs.init();
+Palette.init();
+setupEvents();
+setupScrollEffects();
+moveIndicator(false);
+document.fonts?.ready.then(() => moveIndicator(false));
+route();
+</script>
+</body>
+</html>
