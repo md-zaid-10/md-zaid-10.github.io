@@ -880,7 +880,7 @@ html[data-theme="dark"] {
   --border-strong: rgba(255, 255, 255, 0.16);
   --text: #fafafa;
   --text-2: #a1a1aa;
-  --text-3: #71717a;
+  --text-3: #85858e; /* ≥ 4.8:1 on bg, surface and surface-2 */
   --accent: #10b981;
   --glow: rgba(255, 255, 255, 0.03);
   --glow-tint: rgba(129, 140, 248, 0.07);
@@ -892,7 +892,7 @@ html[data-theme="dark"] {
   --inverse-text: #09090b;
   --shadow-lg: 0 24px 64px -16px rgba(0, 0, 0, 0.75);
   --shadow-card: 0 16px 32px -20px rgba(0, 0, 0, 0.8);
-  --tok-kw: #a5b4fc; --tok-str: #dcc49a; --tok-num: #e8a87c; --tok-com: #71717a;
+  --tok-kw: #a5b4fc; --tok-str: #dcc49a; --tok-num: #e8a87c; --tok-com: #85858e;
   --tok-fn: #f4f4f5; --tok-cls: #93c5fd; --tok-key: #a5b4fc; --tok-flag: #a1a1aa;
   --grain-opacity: 0.05;
   --mesh-1: rgba(99, 102, 241, 0.22);
@@ -911,7 +911,7 @@ html[data-theme="light"] {
   --border-strong: rgba(0, 0, 0, 0.16);
   --text: #09090b;
   --text-2: #52525b;
-  --text-3: #71717a;
+  --text-3: #6b6b74; /* ≥ 4.6:1 on every light surface */
   --accent: #10b981;
   --glow: rgba(0, 0, 0, 0.025);
   --glow-tint: rgba(99, 102, 241, 0.07);
@@ -923,7 +923,7 @@ html[data-theme="light"] {
   --inverse-text: #fafafa;
   --shadow-lg: 0 24px 64px -24px rgba(0, 0, 0, 0.22);
   --shadow-card: 0 16px 32px -24px rgba(0, 0, 0, 0.25);
-  --tok-kw: #4338ca; --tok-str: #92400e; --tok-num: #b45309; --tok-com: #8b8b94;
+  --tok-kw: #4338ca; --tok-str: #92400e; --tok-num: #b45309; --tok-com: #6b6b74;
   --tok-fn: #18181b; --tok-cls: #0369a1; --tok-key: #4338ca; --tok-flag: #52525b;
   --grain-opacity: 0.07;
   --mesh-1: rgba(99, 102, 241, 0.13);
@@ -1041,7 +1041,8 @@ kbd, .kbd {
 html[data-theme="dark"] .theme-toggle .i-moon,
 html[data-theme="light"] .theme-toggle .i-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
 @media (max-width: 639px) {
-  .nav-links, .nav-sep, .cmdk-label { display: none; }
+  .nav-links, .nav-sep { display: none; }
+  .cmdk-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .cmdk-trigger { padding: 0 5px 0 8px; }
 }
 
@@ -1829,7 +1830,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
           <a class="nav-link" href="#writing" data-nav="writing">Writing</a>
         </div>
         <span class="nav-sep" aria-hidden="true"></span>
-        <button class="cmdk-trigger" id="cmdk-trigger" type="button" aria-haspopup="dialog" aria-label="Open command menu">
+        <button class="cmdk-trigger" id="cmdk-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <span class="cmdk-label">Search</span>
           <kbd class="mod-key" aria-hidden="true">⌘K</kbd>
@@ -1885,7 +1886,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
             <h3 class="gh-title" id="gh-title"></h3>
             <span class="gh-total" id="gh-total"></span>
           </div>
-          <div class="gh-scroll" id="gh-scroll"></div>
+          <div class="gh-scroll" id="gh-scroll" tabindex="0" role="group" aria-labelledby="gh-title"></div>
           <div class="gh-legend" aria-hidden="true">Less<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>More</div>
         </div>
       </section>
@@ -2365,7 +2366,6 @@ function renderShell() {
   $("#monogram").textContent = p.initials;
   $("#brand-name").textContent = p.name;
   $("#brand-location").textContent = p.location.split(",")[0];
-  $("#brand").setAttribute("aria-label", `${p.name}, back to top`);
 
   const a = p.availability;
   if (a && a.open) {
@@ -2575,7 +2575,7 @@ function renderContact() {
     : hasValue(c.cal) ? `<a class="btn btn-secondary" href="${esc(c.cal)}"${extAttrs}>${icon("calendar")}Book a call${icon("arrowUpRight")}</a>` : "";
   $("#cta-actions").innerHTML =
     (c.email ? `<a class="btn btn-primary" href="mailto:${esc(c.email)}">${icon("mail")}Email me</a>` +
-      `<button class="btn btn-ghost" type="button" data-action="copy-email" aria-label="Copy email address">${icon("copy")}<span class="mono">${esc(c.email)}</span></button>` : "") + cal;
+      `<button class="btn btn-ghost" type="button" data-action="copy-email" aria-label="Copy ${esc(c.email)}">${icon("copy")}<span class="mono">${esc(c.email)}</span></button>` : "") + cal;
 }
 
 /* ---------- Render: timeline sections ---------- */
@@ -2761,7 +2761,7 @@ function postBodyHTML(post) {
     if (b.list) return `<ul>${b.list.map((li) => `<li>${inline(li)}</li>`).join("")}</ul>`;
     if (b.code) return `<figure class="code"><div class="code-head"><span>${esc(b.file || b.lang || "code")}</span>` +
       `<button class="code-copy" type="button" data-copy-code aria-label="Copy code">${icon("copy")}<span>Copy</span></button></div>` +
-      `<pre><code>${highlight(b.code, b.lang)}</code></pre></figure>`;
+      `<pre tabindex="0" aria-label="Code: ${esc(b.file || b.lang || "snippet")}"><code>${highlight(b.code, b.lang)}</code></pre></figure>`;
     if (b.figure) return `<figure class="fig">${diagram(b.figure, { live: true })}${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
     return "";
   }).join("");
