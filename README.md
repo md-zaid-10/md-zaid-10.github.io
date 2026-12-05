@@ -44,4 +44,5 @@ Link-preview crawlers and search engines don't run JavaScript, so the social met
 | GitHub activity | Contribution heatmap fetched in the browser from a public API when the Work section nears the viewport (or shortly after page load at the latest) and cached for 6 hours per tab. It's hidden if the request fails twice; the reason is logged to the console as a warning. |
 | Resume | "Resume / CV" opens a print-ready A4 preview, and "Download CV (PDF)" downloads your file. |
 | Theme | Dark by default. The chosen theme is remembered between visits. |
-| Motion | The gradient mesh, scroll reveals, diagram packets and hover lifts all switch off under *Reduce motion*. |
+| Background | A slow monochrome "liquid marble" behind the page: a WebGL shader (fbm noise with two levels of domain warping) plus generated noise and grain layers. It renders at half resolution, at most 30 fps, starts after the page has loaded, and pauses when the tab is hidden. Without WebGL it shows a static gradient. Tune it with the `--marble-*` variables in each theme block, or the constants at the top of the "Background shader" script. |
+| Motion | The background shader (one static frame), scroll reveals, diagram packets and hover lifts all stop under *Reduce motion*. |
