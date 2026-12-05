@@ -1426,6 +1426,14 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
   background: var(--hover); box-shadow: inset 0 0 0 1px var(--border);
   transition: transform 350ms var(--ease), width 350ms var(--ease);
 }
+/* Phones: every filter and tab visible at once, as a 2×2 grid (no sideways scrolling). */
+@media (max-width: 479px) {
+  .filters, .tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; overflow: visible; }
+  .filter, .tab { justify-content: center; text-align: center; padding: 0 8px; }
+  .filter-indicator, .tab-indicator { display: none; }
+  .filter[aria-pressed="true"], .tab[aria-selected="true"] { background: var(--hover); box-shadow: inset 0 0 0 1px var(--border); }
+  .tab-long { display: none; }
+}
 .tabpanel { border-radius: 8px; }
 .tabpanel:not([hidden]) { animation: fadeIn 300ms var(--ease); }
 .tabpanel .subhead { margin-top: 36px; }
@@ -1901,7 +1909,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
           <button class="tab" type="button" role="tab" id="tab-education" aria-controls="education" aria-selected="true">Education</button>
           <button class="tab" type="button" role="tab" id="tab-publications" aria-controls="publications" aria-selected="false" tabindex="-1">Publications</button>
           <button class="tab" type="button" role="tab" id="tab-certifications" aria-controls="certifications" aria-selected="false" tabindex="-1">Certifications</button>
-          <button class="tab" type="button" role="tab" id="tab-community" aria-controls="community" aria-selected="false" tabindex="-1">Languages &amp; volunteering</button>
+          <button class="tab" type="button" role="tab" id="tab-community" aria-controls="community" aria-selected="false" tabindex="-1">Languages<span class="tab-long"> &amp; volunteering</span></button>
           <span class="tab-indicator" aria-hidden="true"></span>
         </div>
         <div class="tabpanel" role="tabpanel" id="education" aria-labelledby="tab-education" tabindex="0"><ol class="tl" id="education-list"></ol></div>
