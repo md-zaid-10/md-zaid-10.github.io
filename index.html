@@ -875,7 +875,12 @@ print(classification_report(y_test, y_pred, digits=3))`,
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --radius: 12px;
   --header-h: 60px;
-  --col: 768px;
+  /* Layout: content width, side gutters, and the reading measure for running text.
+     The measure is in em, not ch: Inter's "0" is wide, so 68ch would allow ~90 characters a line.
+     33em keeps every paragraph line at 75 characters or fewer. */
+  --container: 1200px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --measure: 33em;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -1003,7 +1008,7 @@ kbd, .kbd {
   box-shadow: inset 0 -1px 0 var(--border);
 }
 .page { overflow-x: clip; }
-.container { width: 100%; max-width: calc(var(--col) + 48px); margin-inline: auto; padding-inline: 24px; }
+.container { width: 100%; max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 
 /* ==========================================================================
    Header
@@ -1106,10 +1111,10 @@ html[data-theme="light"] .bg-grain { background-image: var(--grain-light); }
 
 .hero { position: relative; isolation: isolate; padding: 80px 0 72px; }
 /* Hero entrance */
-.hero > * { animation: rise 800ms var(--ease) both; animation-delay: calc(var(--d, 0) * 70ms + 60ms); }
+.hero-main > *, .hero-visual { animation: rise 800ms var(--ease) both; animation-delay: calc(var(--d, 0) * 70ms + 60ms); }
 /* Until the page is rendered (see the theme script in <head>): content hidden, and the hero entrance waits so it plays once content exists */
 html.booting main, html.booting .brand-text { visibility: hidden; }
-html.booting .hero > * { animation-name: none; }
+html.booting .hero-main > *, html.booting .hero-visual { animation-name: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
 
 .hero-head { display: flex; align-items: center; gap: 18px; }
@@ -1137,7 +1142,7 @@ html.booting .hero > * { animation-name: none; }
   font-size: clamp(42px, 9.4vw, 64px); line-height: 0.98; letter-spacing: -0.045em;
 }
 .hero-headline { margin: 18px 0 0; font-size: clamp(18px, 2.7vw, 21px); line-height: 1.4; font-weight: 500; letter-spacing: -0.022em; color: var(--text); }
-.hero-intro { margin: 14px 0 0; max-width: 640px; color: var(--text-2); font-size: 16px; line-height: 1.9; }
+.hero-intro { margin: 14px 0 0; max-width: var(--measure); color: var(--text-2); font-size: 16px; line-height: 1.9; }
 .tech {
   display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 6px; margin-inline: 1px;
   border: 1px solid var(--border); border-radius: 7px; background: var(--surface);
@@ -1150,6 +1155,35 @@ html[data-theme="light"] .logo { fill: var(--c-l, currentColor); }
 .hero-actions { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .socials { display: flex; align-items: center; gap: 2px; }
 .hero-actions .socials { margin-left: 6px; padding-left: 12px; border-left: 1px solid var(--border); }
+/* Laptops and up: text on the left, a live architecture diagram on the right, vertically centred */
+.hero-main { min-width: 0; }
+.hero-visual { display: none; }
+@media (min-width: 1024px) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 36vw, 480px); column-gap: clamp(40px, 5vw, 80px); align-items: center; padding: 96px 0 88px; }
+  .hero-visual { display: block; }
+}
+.hero-visual {
+  position: relative; margin: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow-card);
+}
+.hv-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 42px; padding: 0 14px 0 16px;
+  border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--text-3);
+}
+.hv-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-name .icon { width: 14px; height: 14px; color: var(--text-3); flex: none; }
+.hv-tag { display: inline-flex; align-items: center; gap: 7px; flex: none; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; }
+.hv-tag .live-dot { width: 5px; height: 5px; }
+.hv-canvas {
+  display: flex; align-items: center; justify-content: center; padding: 26px 22px 22px;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 14px 14px; background-position: center;
+}
+.hv-canvas svg { width: 100%; height: auto; }
+.hv-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 16px; border-top: 1px solid var(--border); }
+.hv-foot .stack-icons { flex-wrap: nowrap; overflow: hidden; }
+.hv-open { flex: none; }
+@media (prefers-reduced-motion: reduce) { .hv-tag .live-dot::after { display: none; } }
+
 @media (max-width: 639px) {
   .hero { padding-top: 56px; }
   .hero-head { align-items: flex-start; gap: 14px; }
@@ -1204,7 +1238,7 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .section-title { margin: 0; font-family: var(--font-display); font-size: 25px; line-height: 1.25; font-weight: 800; letter-spacing: -0.035em; }
 .section-aside { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
-.section-lede { margin: 8px 0 32px; max-width: 560px; color: var(--text-2); font-size: 15px; }
+.section-lede { margin: 8px 0 32px; max-width: var(--measure); color: var(--text-2); font-size: 15px; }
 .subhead {
   display: flex; align-items: center; gap: 10px; margin: 56px 0 20px;
   font-size: 13px; font-weight: 500; color: var(--text); letter-spacing: -0.005em; scroll-margin-top: 80px;
@@ -1256,7 +1290,8 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
   transition: transform 350ms var(--ease), width 350ms var(--ease);
 }
 .projects { display: grid; gap: 16px; grid-template-columns: 1fr; }
-@media (min-width: 640px) { .projects { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 768px) { .projects { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1200px) { .projects { grid-template-columns: repeat(3, 1fr); } }
 .card {
   position: relative; display: flex; flex-direction: column; overflow: hidden;
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
@@ -1369,7 +1404,8 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .gh-scroll.fade-r { --fr: transparent; }
 .gh-cal { position: relative; width: max-content; margin-inline: auto; padding-top: 16px; }
 .gh-months { position: absolute; top: 0; left: 0; right: 0; height: 14px; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
-.gh-months span { position: absolute; top: 0; }
+.gh-months span { position: absolute; top: 0; left: calc(var(--c) * 13px); }
+
 .gh-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 3px; }
 .gh-grid i, .gh-legend i { width: 10px; height: 10px; border-radius: 2.5px; }
 .l0 { background: var(--hover-soft); box-shadow: inset 0 0 0 1px var(--border); }
@@ -1381,7 +1417,14 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .gh-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); }
 .gh-legend i:first-of-type { margin-left: 4px; }
 .gh-legend i:last-of-type { margin-right: 4px; }
-
+/* Laptops and up: the 53 weeks stretch to the card's full width (cells stay square); phones and tablets keep 10px cells and scroll */
+@media (min-width: 1024px) {
+  .gh { padding: 22px 22px 18px; }
+  .gh-cal { width: 100%; --gap: 4px; }
+  .gh-grid { gap: var(--gap); grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(7, auto); }
+  .gh-grid i { width: auto; height: auto; aspect-ratio: 1; border-radius: 3px; }
+  .gh-months span { left: calc((100% + var(--gap)) * var(--c) / var(--cols)); }
+}
 /* ==========================================================================
    Timeline (experience, education, volunteering)
    ========================================================================== */
@@ -1404,15 +1447,20 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
   .tl-item { grid-template-columns: 148px 1fr; column-gap: 28px; }
   .tl-date { padding: 3px 0 0; border-left: 0; }
 }
+@media (min-width: 1024px) {
+  .tl-item { grid-template-columns: 200px 1fr; column-gap: 32px; }
+  /* The logo moves out of the title row into the date column (same element, so no duplicate markup) */
+  .tl-headrow .org-logo { position: absolute; top: 32px; left: calc(-200px - 32px); width: 44px; height: 44px; border-radius: 10px; }
+}
 .tl-title { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.45; letter-spacing: -0.015em; }
-.tl-org { margin: 2px 0 0; font-size: 14px; color: var(--text-2); }
+.tl-org { margin: 2px 0 0; max-width: var(--measure); font-size: 14px; color: var(--text-2); }
 .tl-org .sep { color: var(--text-3); margin-inline: 6px; }
 .tl-org .loc { color: var(--text-3); }
-.tl-list { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.tl-list { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: var(--measure); }
 .tl-list li { position: relative; padding-left: 16px; color: var(--text-2); font-size: 14.5px; line-height: 1.65; }
 .tl-list li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 7px; height: 1px; background: var(--text-3); }
 .tl-list strong, .tl-text strong { color: var(--text); font-weight: 500; }
-.tl-text { margin: 10px 0 0; color: var(--text-2); font-size: 14.5px; }
+.tl-text { margin: 10px 0 0; max-width: var(--measure); color: var(--text-2); font-size: 14.5px; }
 .tl-body .tags { margin-top: 14px; }
 .tl-label { display: block; margin: 14px 0 8px; font-size: 12px; color: var(--text-3); }
 .tl-label + .tags { margin-top: 0; }
@@ -1422,9 +1470,15 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
   position: relative; display: grid; gap: 10px; padding: 22px; overflow: hidden;
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
 }
+@media (min-width: 1024px) {
+  .pub { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; padding: 26px 28px; align-items: start; }
+  .pub > * { grid-column: 1; }
+  .pub-desc { grid-column: 2; grid-row: 1 / span 3; }
+  .pub-links { grid-column: 2; }
+}
 .pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
 .pub-title { margin: 0; font-size: 16.5px; font-weight: 600; line-height: 1.45; letter-spacing: -0.02em; }
-.pub-venue, .pub-desc { margin: 0; color: var(--text-2); font-size: 14px; }
+.pub-venue, .pub-desc { margin: 0; max-width: var(--measure); color: var(--text-2); font-size: 14px; }
 .pub-venue { color: var(--text); font-weight: 500; font-size: 13.5px; }
 .pub-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 4px; }
 .link-arrow { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); border-radius: 6px; }
@@ -1477,6 +1531,12 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .tk-row { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 16px 0; border-top: 1px solid var(--border); }
 .tk-row:last-of-type { border-bottom: 1px solid var(--border); }
 @media (min-width: 640px) { .tk-row { grid-template-columns: 160px 1fr; column-gap: 24px; align-items: center; } }
+@media (min-width: 1024px) {
+  .tk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; border-block: 1px solid var(--border); }
+  .tk-grid .tk-row { grid-template-columns: 1fr; align-content: start; align-items: start; gap: 14px; padding: 20px 0 22px; border: 0; }
+  .tk-all .stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
+  .tk-all .stack-row { grid-template-columns: 1fr; align-content: start; gap: 10px; }
+}
 .tk-label { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--text); }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .tool {
@@ -1508,6 +1568,10 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
 .row { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--border); }
 @media (min-width: 640px) { .row { grid-template-columns: 148px 1fr auto; column-gap: 28px; align-items: baseline; } }
+@media (min-width: 1024px) {
+  .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+  .row { grid-template-columns: 96px 1fr auto; column-gap: 20px; }
+}
 .row-date { font-family: var(--font-mono); font-size: 12px; color: var(--text-3); }
 .row-title { font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.5; }
 .row-sub { display: block; font-size: 13.5px; color: var(--text-2); }
@@ -1523,6 +1587,7 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 /* Languages */
 .langs { display: grid; gap: 10px; grid-template-columns: 1fr; }
 @media (min-width: 640px) { .langs { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .langs { grid-template-columns: repeat(4, 1fr); } }
 .lang {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px;
   border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
@@ -1548,7 +1613,7 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .post-row:hover { background: var(--hover-soft); }
 .post-date { grid-area: date; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
 .post-title { grid-area: title; font-size: 15px; font-weight: 500; letter-spacing: -0.012em; line-height: 1.45; color: var(--text); }
-.post-summary { grid-area: summary; font-size: 13.5px; line-height: 1.55; color: var(--text-2); }
+.post-summary { grid-area: summary; max-width: var(--measure); font-size: 13.5px; line-height: 1.55; color: var(--text-2); }
 .post-meta { grid-area: meta; justify-self: end; display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
 .post-meta .icon { width: 14px; height: 14px; transition: transform 200ms var(--ease), color 200ms var(--ease); }
 .post-row:hover .post-meta .icon { transform: translateX(4px); color: var(--text); }
@@ -1651,7 +1716,7 @@ dialog.dlg-center.is-closing .panel { animation: popOut 180ms ease forwards; }
 .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
 .eyebrow .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--text-3); }
 .cs-title, .rd-title { margin: 12px 0 0; font-size: clamp(25px, 4.4vw, 32px); line-height: 1.12; font-weight: 600; letter-spacing: -0.035em; }
-.cs-summary, .rd-summary { margin: 14px 0 0; color: var(--text-2); font-size: 16px; line-height: 1.65; }
+.cs-summary, .rd-summary { margin: 14px 0 0; max-width: var(--measure); color: var(--text-2); font-size: 16px; line-height: 1.65; }
 .cs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
 .fig {
   margin: 28px 0 0; padding: 22px 18px; border: 1px solid var(--border); border-radius: var(--radius);
@@ -1662,9 +1727,9 @@ dialog.dlg-center.is-closing .panel { animation: popOut 180ms ease forwards; }
 .cs-section { margin-top: 44px; }
 .cs-h { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 13px; font-weight: 500; color: var(--text); letter-spacing: -0.005em; }
 .cs-h::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-.cs-p { margin: 0; color: var(--text-2); font-size: 15.5px; line-height: 1.75; }
+.cs-p { margin: 0; max-width: var(--measure); color: var(--text-2); font-size: 15.5px; line-height: 1.75; }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
-.steps li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 13px 0; border-top: 1px solid var(--border); }
+.steps li { max-width: calc(var(--measure) + 20px); counter-increment: step; display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 13px 0; border-top: 1px solid var(--border); }
 .steps li:last-child { border-bottom: 1px solid var(--border); }
 .steps li::before { content: counter(step, decimal-leading-zero); font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); padding-top: 2px; }
 .steps b, .decision b { display: block; font-size: 14.5px; font-weight: 500; color: var(--text); letter-spacing: -0.01em; }
@@ -1673,7 +1738,7 @@ dialog.dlg-center.is-closing .panel { animation: popOut 180ms ease forwards; }
 @media (min-width: 640px) { .decisions { grid-template-columns: 1fr 1fr; } }
 .decision { padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
 .outcomes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.outcomes li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+.outcomes li { max-width: calc(var(--measure) + 30px); display: grid; grid-template-columns: 22px 1fr; gap: 8px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
 .outcomes .icon { margin-top: 4px; color: var(--text); width: 15px; height: 15px; }
 .pager-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 52px; }
 .pager {
@@ -1694,7 +1759,8 @@ dialog.dlg-center.is-closing .panel { animation: popOut 180ms ease forwards; }
 .rd-head .tags { margin-top: 18px; }
 .prose { font-size: 16px; line-height: 1.78; color: var(--text-2); }
 .prose > * + * { margin-top: 20px; }
-.prose p { margin: 0; }
+.prose p { margin: 0; max-width: var(--measure); }
+.prose > ul, .prose .note { max-width: var(--measure); }
 .prose h2 { margin: 44px 0 0; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
 .prose h2 + * { margin-top: 12px; }
 .prose strong { color: var(--text); font-weight: 600; }
@@ -1846,6 +1912,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
   <main id="main" tabindex="-1">
     <div class="container">
       <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-main">
         <div class="hero-head" style="--d:0">
           <div class="avatar" id="avatar"></div>
           <div class="hero-status">
@@ -1866,6 +1933,9 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
           <a class="btn btn-ghost btn-download" id="cv-download" download hidden data-icon-before="download">Download CV <span class="mono">(PDF)</span></a>
           <div class="socials" id="hero-socials"></div>
         </div>
+        </div>
+        <!-- Laptops and up: live architecture diagram of the featured project (filled by renderHeroVisual) -->
+        <figure class="hero-visual" id="hero-visual" style="--d:5" hidden></figure>
       </section>
 
       <section class="section" id="work" aria-labelledby="work-title">
@@ -2472,6 +2542,26 @@ function renderProjects() {
     card.addEventListener("focusout", () => setDiagramPlaying(card, false));
   });
 }
+/* Hero visual (≥1024px): the featured project's architecture diagram, animated only while on screen
+   and never under reduced motion (setDiagramPlaying checks it; the CSS dash animation is disabled globally). */
+const HERO_PROJECT = "conversational-rag-assistant";
+let heroObserver = null;
+function renderHeroVisual() {
+  const fig = $("#hero-visual"), p = D.projects.find((x) => x.slug === HERO_PROJECT) || D.projects[0];
+  if (!fig || !p || !DIAGRAMS[p.diagram]) return fig?.remove();
+  const logos = p.stack.map((t) => techLogo(t) && `<li class="si" data-tip="${esc(t)}">${techLogo(t)}<span class="sr-only">${esc(t)}</span></li>`).filter(Boolean).slice(0, 5).join("");
+  fig.innerHTML =
+    `<div class="hv-bar"><span class="hv-name">${icon("layers")}${esc(p.title)}</span><span class="hv-tag"><span class="live-dot" aria-hidden="true"></span>Architecture</span></div>` +
+    `<div class="hv-canvas">${diagram(p.diagram, { live: true })}</div>` +
+    `<figcaption class="hv-foot"><ul class="stack-icons" aria-label="Stack">${logos}</ul>` +
+    `<button class="btn btn-ghost hv-open" type="button" data-open-project="${esc(p.slug)}" aria-haspopup="dialog">Read the case study${icon("arrowRight")}</button></figcaption>`;
+  fig.hidden = false;
+  setDiagramPlaying(fig, false);
+  if (!("IntersectionObserver" in window)) return;
+  heroObserver = new IntersectionObserver(([en]) => setDiagramPlaying(fig, en.isIntersecting && document.visibilityState === "visible"));
+  heroObserver.observe(fig);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") setDiagramPlaying(fig, false); });
+}
 function moveIndicator(animate = true) {
   [['.filter[aria-pressed="true"]', ".filter-indicator"], ['.tab[aria-selected="true"]', ".tab-indicator"]].forEach(([sel, indSel]) => {
     const active = $(sel), ind = $(indSel);
@@ -2563,7 +2653,7 @@ function renderContributions(d, user) {
   $("#gh-title").innerHTML = `${icon("github")}<a href="${esc(D.contact.github)}"${extAttrs}>@${esc(user)}</a> on GitHub`;
   $("#gh-total").innerHTML = `<b>${nf.format(lastYear)}</b> contribution${lastYear === 1 ? "" : "s"} in the last year`;
   const label = `GitHub contribution calendar: ${total} in the last year.`;
-  $("#gh-scroll").innerHTML = `<div class="gh-cal"><div class="gh-months" aria-hidden="true">${months.map((m) => `<span style="left:${m.col * 13}px">${m.label}</span>`).join("")}</div>` +
+  $("#gh-scroll").innerHTML = `<div class="gh-cal" style="--cols:${cols}"><div class="gh-months" aria-hidden="true">${months.map((m) => `<span style="--c:${m.col}">${m.label}</span>`).join("")}</div>` +
     `<div class="gh-grid" role="img" aria-label="${esc(label)}">${cells.join("")}</div></div>`;
   $("#gh").hidden = false;
   const sc = $("#gh-scroll");
@@ -2685,7 +2775,7 @@ function renderStack() {
   $("#stack-aside").textContent = `${core} core · ${total} total`;
   const tile = (name) => `<li class="tool">${techLogo(name) || `<span class="tool-mono" aria-hidden="true">${esc(monogram(name))}</span>`}<span>${esc(name)}</span></li>`;
   $("#stack-list").innerHTML =
-    (D.toolkit || []).map((g) => `<div class="tk-row"><h3 class="tk-label">${esc(g.group)}</h3><ul class="tools">${g.items.map(tile).join("")}</ul></div>`).join("") +
+    `<div class="tk-grid">${(D.toolkit || []).map((g) => `<div class="tk-row"><h3 class="tk-label">${esc(g.group)}</h3><ul class="tools">${g.items.map(tile).join("")}</ul></div>`).join("")}</div>` +
     `<details class="tk-all"><summary>${icon("chevron")}<span>Show all ${total} tools</span></summary>
       <div class="stack">${D.skills.map((g) => `<div class="stack-row"><div class="stack-label">${esc(g.group)}</div>${tagList(g.items, "tag tag-lg")}</div>`).join("")}</div>
     </details>`;
@@ -3625,6 +3715,7 @@ void main() {
 BgShader.init();
 renderShell();
 renderProjects();
+renderHeroVisual();
 renderTimelines();
 renderPublications();
 renderStack();
