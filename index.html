@@ -114,15 +114,16 @@ const PORTFOLIO_DATA = {
     {
       slug: "conversational-rag-assistant",
       title: "Conversational RAG Assistant",
-      year: "2025",
+      year: "2025", // TODO: verify (estimated, not confirmed)
       categories: ["llm"],
       diagram: "rag",
       summary:
         "A multi-turn document assistant that remembers the conversation, rewrites follow-ups before retrieval, and grounds every answer in retrieved sources.",
       metric: "Multi-Turn RAG + LangSmith",
       stack: ["LangChain", "Groq / LLaMA 3", "ChromaDB", "Hugging Face", "LangSmith"],
-      repo: "", // paste the repository URL when it is public
+      repo: "", // TODO: paste the repository URL once it is public (empty = no repo button or badge)
       demo: null,
+      // TODO: verify this case study. Problem/architecture follow your project summary; the "decisions" were inferred, not confirmed.
       caseStudy: {
         problem:
           "Single-shot RAG handles the first question and breaks on the second. Follow-ups like “how does that compare?” carry almost no searchable content, so a naive retriever fetches unrelated chunks and the model answers fluently from the wrong context. The goal was an assistant that tracks the conversation, retrieves against what the user actually means, and makes retrieval quality observable instead of guessed.",
@@ -150,15 +151,16 @@ const PORTFOLIO_DATA = {
     {
       slug: "search-agent-langgraph",
       title: "Search Engine with Tools and Agent",
-      year: "2025",
+      year: "2025", // TODO: verify (estimated, not confirmed)
       categories: ["llm"],
       diagram: "agent",
       summary:
         "A LangGraph agent that decides per query whether to search Wikipedia, ArXiv or the web, then reasons over the results across multiple steps.",
       metric: "Multi-Tool Agent",
       stack: ["LangGraph", "LangChain", "FAISS", "Hugging Face", "LangSmith"],
-      repo: "", // paste the repository URL when it is public
+      repo: "", // TODO: paste the repository URL once it is public (empty = no repo button or badge)
       demo: null,
+      // TODO: verify this case study. Problem/architecture follow your project summary; the "decisions" were inferred, not confirmed.
       caseStudy: {
         problem:
           "No single source answers every question. Encyclopedic questions want Wikipedia, research questions want ArXiv, and anything current needs the web. Hard-coding the route fails on mixed questions, and calling every tool every time is slow and floods the context with noise. The agent had to choose tools deliberately, combine evidence across steps, and be measurable.",
@@ -186,15 +188,16 @@ const PORTFOLIO_DATA = {
     {
       slug: "end-to-end-ml-pipeline",
       title: "End-to-End ML Pipeline",
-      year: "2025",
+      year: "2025", // TODO: verify (estimated, not confirmed)
       categories: ["mlops", "ml"],
       diagram: "pipeline",
       summary:
         "A reproducible path from raw data to a served model: versioned data, tracked experiments, a FastAPI inference endpoint and CI/CD on every push.",
       metric: "Automated CI/CD + DVC",
       stack: ["MLflow", "DVC", "Docker", "FastAPI", "GitHub Actions"],
-      repo: "", // paste the repository URL when it is public
+      repo: "", // TODO: paste the repository URL once it is public (empty = no repo button or badge)
       demo: null,
+      // TODO: verify this case study. Problem/architecture follow your project summary; the "decisions" were inferred, not confirmed.
       caseStudy: {
         problem:
           "Notebook-driven ML decays quietly: data changes without anyone noticing, the best run can't be reproduced, and deployment is a manual copy of a model file. The aim was a pipeline where every deployed model traces back to the exact data, code and parameters that produced it, and where shipping a new model is a commit rather than a ritual.",
@@ -222,7 +225,7 @@ const PORTFOLIO_DATA = {
     {
       slug: "hamlet-gpt",
       title: "Hamlet GPT: Next-Word Prediction",
-      year: "2024",
+      year: "2024", // TODO: verify (estimated, not confirmed)
       categories: ["ml"],
       diagram: "sequence",
       summary:
@@ -420,6 +423,8 @@ const PORTFOLIO_DATA = {
     },
   ],
 
+  // TODO: these four notes are drafts written from your project summaries, and their dates are placeholders.
+  // Review the text and set real dates before publishing (or delete notes you don't want).
   writing: [
     {
       slug: "tracing-multi-turn-rag",

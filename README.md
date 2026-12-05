@@ -1,48 +1,47 @@
 # Portfolio — Mohammedzaid Bhatti
 
-A single-file portfolio: `index.html` holds the content, styles and scripts. There is no build step and nothing to install.
+A hand-built portfolio: `index.html` holds the content, styles and scripts, and `assets/` holds the images and icons. It's vanilla HTML, CSS and JavaScript, with no framework, no build step and nothing to install.
 
 ## Preview
 
-Open `index.html` in a browser. To test it the way it will be served, run:
+Run this, then visit http://127.0.0.1:8000:
 
 ```bash
-python3 -m http.server 8000   # then visit http://localhost:8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
+
+Opening `index.html` directly mostly works, but use the server: it loads the assets, the GitHub heatmap and the clipboard the same way a real host would.
 
 ## Update content
 
-Everything on the page is rendered from the `PORTFOLIO_DATA` object at the top of `index.html`, including:
+Everything on the page is rendered from the `PORTFOLIO_DATA` object at the top of `index.html`. Edit the values there; you don't need to touch any UI code. The conventions are documented in the comment above the object.
 
-- profile and availability status
-- contact links
-- skills
-- projects and their case studies
-- experience, education, publications and certifications
-- languages and volunteering
-- the full text of the writing notes
+- **Placeholders.** A value starting with `"TODO"` renders as a dashed yellow TODO chip and never as a link. Search the file for `TODO` to find every placeholder.
+- **Repos and demos.** Leave `repo: ""` empty to hide a project's repository button and badge. Setting `demo` adds a **Live demo** badge on the card and a button in the case study.
+- **Tool logos.** These are inline SVGs from [Simple Icons](https://simpleicons.org) (CC0), stored in the `BRAND` table. Tools without a logo show a small text chip.
 
-Edit the values there; you don't need to touch any UI code. The conventions are documented in the comment above the object.
+### Static parts of `<head>`
 
-Before publishing, check these:
+Link-preview crawlers and search engines don't run JavaScript, so the social meta tags and the JSON-LD block in `<head>` are written by hand. Update them if your name, headline or links change.
 
-- `projects[].repo`: each one points to your GitHub profile for now. Replace it with the exact repository URL.
-- `projects[].year`: the project years are estimates.
-- `writing[]`: the four notes are drafts based on your projects. Review the text and set real publish dates.
-- `publications[].url`: add the paper link when you have it.
-- `resume.pdfUrl`: add a PDF file next to `index.html` and set this to show a "Download PDF" button. The resume preview can already print or save as PDF without it.
-- `meta.siteUrl`: set this once you have a domain.
+## Assets
 
-## Deploy
-
-Any static host works. For example, push the folder to GitHub and enable GitHub Pages, or drag the folder into Netlify or Vercel.
+| File | What it is |
+| --- | --- |
+| `assets/avatar.jpg` | **You add this.** A square photo, at least 192×192. Your initials show until it exists. |
+| `assets/Mohammedzaid_Bhatti_CV.pdf` | **You add this.** Target of every "Download CV (PDF)" link. |
+| `assets/og-image.png` | 1200×630 social card, generated from the hero. |
+| `assets/favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` | Favicon set. |
 
 ## Features
 
 | Feature | How to use it |
 | --- | --- |
 | Command menu | Press `⌘K` / `Ctrl K` (or `/`). Use `↑` `↓` to move, `↵` to select and `esc` to close. |
-| Shareable links | `#project/<slug>` opens a case study and `#note/<slug>` opens a note. |
+| Shareable links | `#project/<slug>` opens a case study, `#note/<slug>` opens a note, and `#education`, `#publications`, `#certifications` or `#community` opens that Background tab. |
 | Case studies and notes | Use `←` `→` to move to the previous or next item. |
-| Resume | "Resume / CV" opens a print-ready A4 preview. |
+| Background tabs | Use `←` `→`, `Home` and `End` on the tab bar. On phones the tabs become a 2×2 grid. |
+| GitHub activity | Contribution heatmap fetched in the browser from a public API when it scrolls into view. It's hidden if the request fails. |
+| Resume | "Resume / CV" opens a print-ready A4 preview, and "Download CV (PDF)" downloads your file. |
 | Theme | Dark by default. The chosen theme is remembered between visits. |
+| Motion | The gradient mesh, scroll reveals, diagram packets and hover lifts all switch off under *Reduce motion*. |
