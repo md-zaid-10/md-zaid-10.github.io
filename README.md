@@ -41,7 +41,7 @@ Link-preview crawlers and search engines don't run JavaScript, so the social met
 | Shareable links | `#project/<slug>` opens a case study, `#note/<slug>` opens a note, and `#education`, `#publications`, `#certifications` or `#community` opens that Background tab. |
 | Case studies and notes | Use `←` `→` to move to the previous or next item. |
 | Background tabs | Use `←` `→`, `Home` and `End` on the tab bar. On phones the tabs become a 2×2 grid. |
-| GitHub activity | Contribution heatmap fetched in the browser from a public API when it scrolls into view. It's hidden if the request fails. |
+| GitHub activity | Contribution heatmap fetched in the browser from a public API when the Work section nears the viewport (or shortly after page load at the latest) and cached for 6 hours per tab. It's hidden if the request fails twice; the reason is logged to the console as a warning. |
 | Resume | "Resume / CV" opens a print-ready A4 preview, and "Download CV (PDF)" downloads your file. |
 | Theme | Dark by default. The chosen theme is remembered between visits. |
 | Motion | The gradient mesh, scroll reveals, diagram packets and hover lifts all switch off under *Reduce motion*. |
