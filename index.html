@@ -70,7 +70,6 @@ const PORTFOLIO_DATA = {
     phone: "+49 176 63414894", // shown on the resume only
     github: "https://github.com/md-zaid-10",
     linkedin: "https://linkedin.com/in/mohammedzaid-bhatti",
-    cal: "TODO: Cal.com booking link", // e.g. "https://cal.com/your-name/20min"; "" hides the button
   },
 
   resume: {
@@ -1184,8 +1183,6 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .btn-swap > .is-done { opacity: 0; transform: translateY(6px); }
 .btn.is-copied .btn-swap > .is-idle { opacity: 0; transform: translateY(-6px); }
 .btn.is-copied .btn-swap > .is-done { opacity: 1; transform: none; }
-.btn.is-todo { cursor: default; border-style: dashed; color: var(--text-2); }
-.btn.is-todo:hover { transform: none; background: var(--surface); }
 
 /* ==========================================================================
    Sections
@@ -2101,7 +2098,6 @@ const ICONS = {
   pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
-  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
 };
 /* ---------- Tech logos (Simple Icons, CC0): [dark-theme colour, light-theme colour, path] ----------
    An empty dark colour means "use the text colour" (the brand colour is too dark for a dark page). */
@@ -2609,12 +2605,10 @@ function renderContact() {
   $("#cta-line").textContent = a?.open
     ? "Hiring a working student or AI/ML intern in Germany? I'd like to hear about it."
     : "Questions about a project, or an idea to discuss? I'd like to hear about it.";
-  const cal = isTodo(c.cal)
-    ? `<span class="btn btn-secondary is-todo">${icon("calendar")}Book a call ${todoMark(c.cal)}</span>`
-    : hasValue(c.cal) ? `<a class="btn btn-secondary" href="${esc(c.cal)}"${extAttrs}>${icon("calendar")}Book a call${icon("arrowUpRight")}</a>` : "";
-  $("#cta-actions").innerHTML =
-    (c.email ? `<a class="btn btn-primary" href="mailto:${esc(c.email)}">${icon("mail")}Email me</a>` +
-      `<button class="btn btn-ghost" type="button" data-action="copy-email" aria-label="Copy ${esc(c.email)}">${icon("copy")}<span class="mono">${esc(c.email)}</span></button>` : "") + cal;
+  $("#cta-actions").innerHTML = c.email
+    ? `<a class="btn btn-primary" href="mailto:${esc(c.email)}">${icon("mail")}Email me</a>` +
+      `<button class="btn btn-ghost" type="button" data-action="copy-email" aria-label="Copy ${esc(c.email)}">${icon("copy")}<span class="mono">${esc(c.email)}</span></button>`
+    : "";
 }
 
 /* ---------- Render: timeline sections ---------- */
@@ -3168,7 +3162,6 @@ const Palette = {
       c.github && { group: "Actions", label: "Open GitHub", icon: "github", hint: "↗", keywords: "code repositories profile", run: () => window.open(c.github, "_blank", "noopener") },
       c.linkedin && { group: "Actions", label: "Open LinkedIn", icon: "linkedin", hint: "↗", keywords: "profile network", run: () => window.open(c.linkedin, "_blank", "noopener") },
       { group: "Actions", label: "Send an email", icon: "mail", keywords: "contact mailto", run: () => (window.location.href = `mailto:${c.email}`) },
-      hasValue(c.cal) && { group: "Actions", label: "Book a call", icon: "calendar", hint: "↗", keywords: "meeting schedule cal.com call", run: () => window.open(c.cal, "_blank", "noopener") },
       ...POSTS.map((p) => ({ group: "Writing", label: p.title, icon: "pen", hint: `${readTime(p)} min`, keywords: `${p.tags.join(" ")} note article blog`, opens: true, run: () => openPost(p.slug) })),
     ].filter(Boolean);
   },
