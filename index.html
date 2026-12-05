@@ -780,6 +780,12 @@ print(classification_report(y_test, y_pred, digits=3))`,
       var t = localStorage.getItem("theme");
       if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
     } catch (e) {}
+    /* The page content and brand are filled from PORTFOLIO_DATA by the script at the end of <body>. On slow
+       connections the browser paints before that script arrives; keep <main> and the brand text hidden
+       until then, so nothing jumps when they are filled in (CLS). Removed once rendering is done. */
+    var root = document.documentElement;
+    root.classList.add("booting");
+    window.addEventListener("load", function () { root.classList.remove("booting"); }); // safety net
   })();
 </script>
 
@@ -1095,6 +1101,9 @@ html[data-theme="light"] body::before { filter: invert(1); }
 @keyframes drift-b { to { transform: translate3d(-180px, 90px, 0) scale(0.9); } }
 @keyframes drift-c { to { transform: translate3d(110px, -80px, 0) scale(1.12); } }
 .hero > *:not(.hero-bg) { animation: rise 800ms var(--ease) both; animation-delay: calc(var(--d, 0) * 70ms + 60ms); }
+/* Until the page is rendered (see the theme script in <head>): content hidden, and the hero entrance waits so it plays once content exists */
+html.booting main, html.booting .brand-text { visibility: hidden; }
+html.booting .hero > *:not(.hero-bg) { animation-name: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
 
 .hero-head { display: flex; align-items: center; gap: 18px; }
@@ -1129,6 +1138,7 @@ html[data-theme="light"] body::before { filter: invert(1); }
   color: var(--text); font-size: 14px; font-weight: 500; line-height: 24px; letter-spacing: -0.01em;
   white-space: nowrap; vertical-align: 1px;
 }
+.nowrap { white-space: nowrap; }
 .logo { width: 14px; height: 14px; flex: none; fill: var(--c, currentColor); }
 html[data-theme="light"] .logo { fill: var(--c-l, currentColor); }
 .hero-actions { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -1342,6 +1352,14 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .gh-total { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
 .gh-total b { color: var(--text); font-weight: 500; }
 .gh-scroll { overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+/* When the calendar is wider than the card, fade the edge(s) that hide more weeks, so a clipped month label reads as "continues" */
+.gh-scroll.fade-l, .gh-scroll.fade-r {
+  --fl: #000; --fr: #000;
+  -webkit-mask-image: linear-gradient(90deg, var(--fl), #000 36px, #000 calc(100% - 36px), var(--fr));
+  mask-image: linear-gradient(90deg, var(--fl), #000 36px, #000 calc(100% - 36px), var(--fr));
+}
+.gh-scroll.fade-l { --fl: transparent; }
+.gh-scroll.fade-r { --fr: transparent; }
 .gh-cal { position: relative; width: max-content; margin-inline: auto; padding-top: 16px; }
 .gh-months { position: absolute; top: 0; left: 0; right: 0; height: 14px; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
 .gh-months span { position: absolute; top: 0; }
@@ -1516,20 +1534,20 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .posts li { border-bottom: 1px solid var(--border); }
 .post-row {
   display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: baseline;
+  grid-template-areas: "date meta" "title title" "summary summary"; /* phones: read time on the date row */
   width: calc(100% + 24px); margin: 5px -12px; padding: 14px 12px; border-radius: 10px;
   transition: background-color var(--dur) var(--ease);
 }
 .post-row:hover { background: var(--hover-soft); }
-.post-date { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
-.post-title { font-size: 15px; font-weight: 500; letter-spacing: -0.012em; line-height: 1.45; color: var(--text); }
-.post-summary { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.55; color: var(--text-2); }
-.post-meta { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.post-date { grid-area: date; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
+.post-title { grid-area: title; font-size: 15px; font-weight: 500; letter-spacing: -0.012em; line-height: 1.45; color: var(--text); }
+.post-summary { grid-area: summary; font-size: 13.5px; line-height: 1.55; color: var(--text-2); }
+.post-meta { grid-area: meta; justify-self: end; display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
 .post-meta .icon { width: 14px; height: 14px; transition: transform 200ms var(--ease), color 200ms var(--ease); }
 .post-row:hover .post-meta .icon { transform: translateX(4px); color: var(--text); }
 @media (min-width: 640px) {
-  .post-row { grid-template-columns: 104px 1fr auto; }
-  .post-date { grid-column: auto; padding-top: 2px; }
-  .post-summary { grid-column: 2 / 3; }
+  .post-row { grid-template-columns: 104px 1fr auto; grid-template-areas: "date title meta" ". summary ."; }
+  .post-date { padding-top: 2px; }
 }
 
 /* Let's talk */
@@ -1559,6 +1577,7 @@ html[data-theme="light"] .cta-glow::after { filter: invert(1); }
 .footer-name { color: var(--text); font-weight: 500; font-size: 13.5px; }
 .footer-note { margin: 6px 0 0; max-width: 420px; line-height: 1.6; }
 .footer-hint { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; }
+@media (hover: none) and (pointer: coarse) { .footer-hint { display: none; } } /* no keyboard shortcut hint on touch devices */
 .footer-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
 .footer-right .socials { margin-right: -6px; }
 .to-top { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; transition: color var(--dur) var(--ease); }
@@ -2384,7 +2403,9 @@ function renderShell() {
 
   $("#hero-title").textContent = p.name;
   $("#hero-headline").textContent = p.headline;
-  $("#hero-intro").innerHTML = esc(p.intro).replace(/\{([^}]+)\}/g, (_, name) => techPill(name));
+  // A pill and the punctuation right after it stay together, so a line never starts with a comma.
+  $("#hero-intro").innerHTML = esc(p.intro).replace(/\{([^}]+)\}([,.;:!?]?)/g, (_, name, punct) =>
+    punct ? `<span class="nowrap">${techPill(name)}${punct}</span>` : techPill(name));
   $("#cta-contact").setAttribute("data-tip", `Copy ${c.email}`);
   if (hasValue(D.resume?.pdfUrl)) {
     const dl = $("#cv-download");
@@ -2564,6 +2585,14 @@ function renderContributions(d, user) {
   $("#gh").hidden = false;
   const sc = $("#gh-scroll");
   sc.scrollLeft = sc.scrollWidth; // most recent weeks first on narrow screens
+  const fade = () => {
+    const max = sc.scrollWidth - sc.clientWidth;
+    sc.classList.toggle("fade-l", max > 1 && sc.scrollLeft > 1);
+    sc.classList.toggle("fade-r", max > 1 && sc.scrollLeft < max - 1);
+  };
+  fade();
+  sc.onscroll = fade;
+  window.addEventListener("resize", fade, { passive: true });
 }
 /* Loads when #work nears the viewport, or shortly after page load at the latest.
    The observer is kept in a module-level variable: an IntersectionObserver that nothing references
@@ -3342,6 +3371,7 @@ renderStack();
 renderWriting();
 renderLanguages();
 renderContact();
+document.documentElement.classList.remove("booting"); // content exists now: show it (see <head>)
 syncThemeUI();
 startClock();
 Dialogs.init();
