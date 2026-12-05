@@ -21,7 +21,8 @@
    - projects[].categories must use ids from `projectFilters`.
    - projects[].repo is the project's own repository URL. projects[].demo is
      optional; the "Live demo" button and the "Live" badge only appear when it is set.
-     Without a demo, a real repo URL shows an "Open source" badge.
+     Without a demo, a repo URL shows an "Open source" badge. Leave repo empty ("")
+     to hide the repository button and badge entirely.
    - writing[].body is a list of blocks:
        { h: "Heading" }            { p: "Paragraph" }
        { list: ["…", "…"] }        { note: "Callout" }
@@ -112,7 +113,7 @@ const PORTFOLIO_DATA = {
         "A multi-turn document assistant that remembers the conversation, rewrites follow-ups before retrieval, and grounds every answer in retrieved sources.",
       metric: "Multi-Turn RAG + LangSmith",
       stack: ["LangChain", "Groq / LLaMA 3", "ChromaDB", "Hugging Face", "LangSmith"],
-      repo: "TODO: repository URL",
+      repo: "", // paste the repository URL when it is public
       demo: null,
       caseStudy: {
         problem:
@@ -148,7 +149,7 @@ const PORTFOLIO_DATA = {
         "A LangGraph agent that decides per query whether to search Wikipedia, ArXiv or the web, then reasons over the results across multiple steps.",
       metric: "Multi-Tool Agent",
       stack: ["LangGraph", "LangChain", "FAISS", "Hugging Face", "LangSmith"],
-      repo: "TODO: repository URL",
+      repo: "", // paste the repository URL when it is public
       demo: null,
       caseStudy: {
         problem:
@@ -184,7 +185,7 @@ const PORTFOLIO_DATA = {
         "A reproducible path from raw data to a served model: versioned data, tracked experiments, a FastAPI inference endpoint and CI/CD on every push.",
       metric: "Automated CI/CD + DVC",
       stack: ["MLflow", "DVC", "Docker", "FastAPI", "GitHub Actions"],
-      repo: "TODO: repository URL",
+      repo: "", // paste the repository URL when it is public
       demo: null,
       caseStudy: {
         problem:
@@ -1095,8 +1096,6 @@ html[data-theme="light"] .logo { fill: var(--c-l, currentColor); }
 .btn-download { height: 38px; font-size: 14px; }
 .btn-download .mono { font-size: 11.5px; color: var(--text-3); }
 .btn[hidden] { display: none; }
-.btn.is-placeholder { cursor: default; border-style: dashed; color: var(--text-2); }
-.btn.is-placeholder:hover { transform: none; background: var(--surface); }
 
 /* Placeholders that still need real content (see TODO in PORTFOLIO_DATA) */
 mark.todo {
@@ -1233,7 +1232,7 @@ html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; back
 .live-dot { position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--text); }
 .live-dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1px solid var(--text); opacity: 0; animation: live 2.4s var(--ease) infinite; }
 @keyframes live { 0% { transform: scale(0.6); opacity: 0.6; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
-.card-more { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2); transition: color var(--dur) var(--ease); }
+.card-more { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2); transition: color var(--dur) var(--ease); }
 .card-more .icon { width: 14px; height: 14px; transition: transform 200ms var(--ease); }
 .card:hover .card-more, .card:focus-within .card-more { color: var(--text); }
 .card:hover .card-more .icon, .card:focus-within .card-more .icon { transform: translateX(3px); }
@@ -2229,8 +2228,7 @@ function statusBadge(p) {
       `<span class="live-dot" aria-hidden="true"></span>Live demo${icon("arrowUpRight")}</a>`;
   }
   if (hasValue(p.repo)) return `<span class="status-badge">${icon("github")}Open source</span>`;
-  if (isTodo(p.repo)) return todoMark("repo link");
-  return "<span></span>";
+  return "";
 }
 /** Logos for tools Simple Icons covers, short text chips for the rest (LSTM, NLP, FAISS…). */
 function stackIcons(p) {
@@ -2432,8 +2430,7 @@ function caseStudyHTML(p) {
       <p class="cs-summary">${esc(p.summary)}</p>
       <div class="cs-actions">
         <span class="metric">${esc(p.metric)}</span>
-        ${hasValue(p.repo) ? `<a class="btn btn-secondary" href="${esc(p.repo)}"${extAttrs}>${icon("github")}GitHub repository${icon("arrowUpRight")}</a>`
-          : isTodo(p.repo) ? `<span class="btn btn-secondary is-placeholder">${icon("github")}GitHub repository ${todoMark(p.repo)}</span>` : ""}
+        ${hasValue(p.repo) ? `<a class="btn btn-secondary" href="${esc(p.repo)}"${extAttrs}>${icon("github")}GitHub repository${icon("arrowUpRight")}</a>` : ""}
         ${hasValue(p.demo) ? `<a class="btn btn-primary" href="${esc(p.demo)}"${extAttrs}>${icon("globe")}Live demo${icon("arrowUpRight")}</a>` : ""}
       </div>
       <figure class="fig">${diagram(p.diagram, { live: true })}<figcaption>System architecture</figcaption></figure>
