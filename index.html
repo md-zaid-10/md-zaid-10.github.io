@@ -2548,25 +2548,26 @@ async function loadContributions(user) {
 function renderContributions(d, user) {
   const today = new Date().toISOString().slice(0, 10);
   const days = d.contributions.filter((c) => c.date <= today);
-  const year = today.slice(0, 4);
-  const thisYear = days.filter((c) => c.date.startsWith(year)).reduce((n, c) => n + c.count, 0);
+  if (!days.length) throw new Error("no contribution days up to today");
   const lastYear = days.reduce((n, c) => n + c.count, 0);
   const pad = new Date(`${days[0].date}T00:00:00Z`).getUTCDay(); // weeks start on Sunday
   const cells = Array.from({ length: pad }, () => '<i class="pad"></i>');
-  const months = [];
+  const marks = []; // candidate month labels: the first column plus every month start
   days.forEach((c, i) => {
     const level = Math.max(0, Math.min(4, c.level | 0));
     cells.push(`<i class="l${level}" title="${c.count} contribution${c.count === 1 ? "" : "s"} on ${fmtDate(c.date)}"></i>`);
-    const [y, m, dd] = c.date.split("-");
-    if (dd === "01" || i === 0) {
-      const col = Math.floor((i + pad) / 7);
-      if (!months.length || col - months[months.length - 1].col >= 3) months.push({ col, label: MONTHS[+m - 1] });
-    }
+    const [, m, dd] = c.date.split("-");
+    if (dd === "01" || i === 0) marks.push({ col: Math.floor((i + pad) / 7), label: MONTHS[+m - 1] });
   });
+  // A label needs ~3 columns of room: drop any that sits within 3 columns of the next one
+  // (e.g. a partial first month right before the next month starts).
+  const cols = Math.ceil((days.length + pad) / 7);
+  const months = marks.filter((mk, i) => (i === marks.length - 1 ? cols - mk.col >= 2 : marks[i + 1].col - mk.col >= 3));
   const nf = new Intl.NumberFormat("en-GB");
+  const total = `${nf.format(lastYear)} contribution${lastYear === 1 ? "" : "s"}`;
   $("#gh-title").innerHTML = `${icon("github")}<a href="${esc(D.contact.github)}"${extAttrs}>@${esc(user)}</a> on GitHub`;
-  $("#gh-total").innerHTML = `<b>${nf.format(thisYear)}</b> contributions in ${year}`;
-  const label = `GitHub contribution calendar for the last year: ${nf.format(lastYear)} contributions, ${nf.format(thisYear)} of them in ${year}.`;
+  $("#gh-total").innerHTML = `<b>${nf.format(lastYear)}</b> contribution${lastYear === 1 ? "" : "s"} in the last year`;
+  const label = `GitHub contribution calendar: ${total} in the last year.`;
   $("#gh-scroll").innerHTML = `<div class="gh-cal"><div class="gh-months" aria-hidden="true">${months.map((m) => `<span style="left:${m.col * 13}px">${m.label}</span>`).join("")}</div>` +
     `<div class="gh-grid" role="img" aria-label="${esc(label)}">${cells.join("")}</div></div>`;
   $("#gh").hidden = false;
