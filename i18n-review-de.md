@@ -17,6 +17,7 @@ certification names, company names, course names, the engineering notes and the 
 | `nav.work` | Work | Projekte |  |
 | `nav.experience` | Experience | Erfahrung |  |
 | `nav.writing` | Writing | Notizen |  |
+| `nav.menu` | Menu | Menü |  |
 | `search` | Search | Suche |  |
 | `lang.group` | Language | Sprache |  |
 | `theme.toLight` | Switch to light theme | Zum hellen Design wechseln |  |
@@ -88,7 +89,7 @@ certification names, company names, course names, the engineering notes and the 
 | `writing.count` | one: {n} note / other: {n} notes | one: {n} Notiz / other: {n} Notizen |  |
 | `writing.min` | {n} min read | {n} Min. Lesezeit |  |
 | `writing.minShort` | {n} min | {n} Min. |  |
-| `contact.title` | Let's talk. | Lass uns sprechen. | Uses informal "du" ("Lass uns …"). Alternative without addressing the reader: "Kontakt". |
+| `contact.title` | Let’s turn data into decisions. | Lass uns aus Daten Entscheidungen machen. | Uses informal "du" ("Lass uns …"). Alternative without addressing the reader: "Aus Daten Entscheidungen machen." |
 | `contact.lineOpen` | Hiring a working student or AI/ML intern in Germany? I'd like to hear about it. | Eine Werkstudenten- oder Praktikumsstelle im KI/ML-Bereich zu vergeben? Ich freue mich über eine Nachricht. |  |
 | `contact.line` | Questions about a project, or an idea to discuss? I'd like to hear about it. | Fragen zu einem Projekt oder eine Idee? Ich freue mich über eine Nachricht. |  |
 | `contact.email` | Email me | E-Mail schreiben |  |
