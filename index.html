@@ -22,7 +22,7 @@
    - Placeholders: any string starting with "TODO" renders as a clearly marked
      TODO chip on the page (never as a broken link). Search for TODO to find them all.
    - projects[].diagram picks one of the built-in architecture illustrations:
-     "rag" | "pipeline" | "agent" | "sequence" | "ann" | "similarity".
+     "rag" | "pipeline" | "agent" | "sequence" | "ann" | "similarity" | "grounded".
    - projects[].categories must use ids from `projectFilters`.
    - projects[].repo is the project's own repository URL. projects[].demo is
      optional; the "Live demo" button and the "Live" badge only appear when it is set.
@@ -126,6 +126,51 @@ const PORTFOLIO_DATA = {
   ],
 
   projects: [
+    {
+      slug: "flamescope",
+      title: "FlameScope: Fire Safety from NASA Data",
+      year: "2026", // NASA Space Apps Challenge 2026 (from the repo README)
+      categories: ["llm", "ml"],
+      diagram: "grounded",
+      summary:
+        "A NASA Space Apps 2026 team project that answers fire-safety questions for spacecraft and Moon bases from NASA's microgravity combustion archive, and maps where flames stop burning in space. I built the flammability model, the web app and its deployment.",
+      metric: "NASA Space Apps 2026",
+      de: {
+        summary:
+          "Ein Teamprojekt für die NASA Space Apps 2026: beantwortet Brandschutzfragen für Raumfahrzeuge und Mondbasen aus NASAs Archiv zu Verbrennungsexperimenten in Schwerelosigkeit und zeigt, wo Flammen im All erlöschen. Ich habe das Entflammbarkeitsmodell, die Web-App und das Deployment gebaut.",
+        metric: "NASA Space Apps 2026",
+      },
+      stack: ["Python", "Scikit-learn", "Pandas", "SciPy", "sentence-transformers", "Groq / Ollama", "JavaScript"],
+      repo: "https://github.com/md-zaid-10/Flame-in-Freefall-by-Cosmic-Outliers",
+      demo: "https://md-zaid-10.github.io/Flame-in-Freefall-by-Cosmic-Outliers/", // from the repo's README
+      // Case study written from the repo README and its data files (counts checked against data/rag and ml/).
+      // Team of three (Cosmic Outliers). Per the README, Mohammedzaid's part: BASS-II labels, the flammability
+      // model and its uncertainty, predict(), and the web app and deployment. Retrieval and verification: a teammate.
+      caseStudy: {
+        problem:
+          "NASA has flown many combustion experiments on the International Space Station and published the results in its Physical Sciences Informatics (PSI) archive, but they're spread across 66,567 files in 24 investigations: reports, slide decks and tables. Someone choosing cabin materials, smoke detectors or extinguishers for a Moon habitat can't easily find what NASA has measured, or what it hasn't. Those habitats are expected to run at 30% oxygen or more, while the key space-station experiment only went up to 22.2%. The NASA Space Apps 2026 challenge “Flame in Freefall” asked for an AI dashboard that turns this archive into fire-safety insight. We built FlameScope as a team of three; my part was the flammability labels and model, the web app and the deployment.",
+        architecture: [
+          ["Data", "Investigation metadata and experimental tables come from the PSI web API; the science documents become 7,770 searchable passages and 1,957 condition rows from 19 investigations."],
+          ["Outcome labels (my part)", "BASS-II, the space-station experiment that burned acrylic rods, records airflow and oxygen but has no outcome column: results live in operator shorthand such as `5 3 2 ext`. Its 129 runs are split into 408 airflow steps, each labeled burn, extinguish, blowoff or no ignition; unclear steps stay unknown instead of being guessed."],
+          ["Flammability model (my part)", "An empirical envelope: the observed burn rate per oxygen × airflow cell, counted once per run, with 95% Jeffreys intervals. `predict()` returns NaN where there's no data, and the app shows that as \"no data\", never as \"safe\"."],
+          ["Retrieval", "Hybrid search with BM25, TF-IDF and sentence embeddings (`all-MiniLM-L6-v2`), fused by reciprocal-rank fusion. Compound questions are split, and Moon or Mars gravity questions are flagged."],
+          ["Verified summaries", "An LLM (Groq in the cloud, or a local model through Ollama) drafts a short cited summary. A checker withholds it unless every number and citation appears in the retrieved NASA passages; the evidence is shown either way."],
+          ["Web app and deployment (my part)", "Plain HTML, CSS and JavaScript with hand-drawn SVG charts. Scenarios, rankings and every flame-map slider position are pre-computed, so the site runs on GitHub Pages; new questions go to a small Python server on Render."],
+        ],
+        decisions: [
+          ["Measured, not modeled", "Operators lowered the airflow until every flame went out, so a logistic regression gave unphysical results. The envelope instead reports how often similar runs kept burning, with honest intervals, and doesn't fit a curve past the data."],
+          ["Never let the AI invent a number", "The guarantee comes from a mechanical check, not from the model, so it holds even with a small local 7B model and no API key."],
+          ["Say \"no data\" out loud", "PSI has no partial-gravity combustion data, and BASS-II stopped at 22.2% oxygen. The app shades everything above that as not tested in space and won't extrapolate to Moon or Mars gravity."],
+          ["Static first, server optional", "Pre-computing the site data keeps the public site free and fast. The build fails if a headline quote is no longer found word for word in NASA's text."],
+        ],
+        outcomes: [
+          "Live on GitHub Pages, with a free Render server that answers new questions (it sleeps when idle, so the first answer can take about a minute).",
+          "A flame map from 196 labeled steps in 48 acrylic-rod runs: the microgravity limit of **13.6–14.6% oxygen**, next to Earth's 14–15% for the same rods.",
+          "Retrieval scorecard: **26 of 26** hand-built cases pass, including Recall@5 18/18 and 4/4 correct refusals.",
+          "Open source under the MIT license, with a [30-second demo video](https://www.youtube.com/watch?v=jFU_ZWw31QY).",
+        ],
+      },
+    },
     {
       slug: "conversational-rag-assistant",
       title: "Conversational RAG Assistant",
@@ -1046,6 +1091,7 @@ const i18n = {
     "dg.pipeline": "Architecture: ingest, validate, train, evaluate and serve stages, with DVC data versioning, MLflow tracking and GitHub Actions CI.",
     "dg.sequence": "Architecture: tokens are embedded, passed through recurrent LSTM or GRU cells, and a softmax predicts the next word.",
     "dg.ann": "Architecture: customer features are encoded and scaled, passed through dense layers of 64 and 32 units, and a sigmoid output gives the churn probability.",
+    "dg.grounded": "Architecture: a question is matched against 7,770 NASA passages with keyword and embedding search, an LLM drafts a summary, and a checker withholds it unless every number and citation appears in NASA's text. Below, the flame map shows burn rates from labeled BASS-II steps across the tested oxygen range.",
     "dg.similarity": "Architecture: overview, genres, keywords, top cast and director become one tag string per movie, which is vectorised and compared with cosine similarity to return the five closest movies.",
   },
 
@@ -1231,6 +1277,7 @@ const i18n = {
     "dg.pipeline": "Architektur: Stufen für Datenaufnahme, Validierung, Training, Evaluation und Bereitstellung, mit Datenversionierung in DVC, Tracking in MLflow und CI über GitHub Actions.",
     "dg.sequence": "Architektur: Tokens werden eingebettet und durch rekurrente LSTM- oder GRU-Zellen geführt; ein Softmax sagt das nächste Wort vorher.",
     "dg.ann": "Architektur: Kundenmerkmale werden kodiert und skaliert, durch Dense-Schichten mit 64 und 32 Units geführt, und ein Sigmoid-Ausgang liefert die Abwanderungswahrscheinlichkeit.",
+    "dg.grounded": "Architektur: Eine Frage wird per Stichwort- und Embedding-Suche mit 7.770 NASA-Passagen abgeglichen, ein LLM entwirft eine Zusammenfassung, und eine Prüfung hält sie zurück, wenn eine Zahl oder Quelle nicht in NASAs Text steht. Darunter zeigt die Flammenkarte Brennraten aus gelabelten BASS-II-Schritten über den getesteten Sauerstoffbereich.",
     "dg.similarity": "Architektur: Handlung, Genres, Keywords, Hauptbesetzung und Regie werden pro Film zu einem Tag-String zusammengefasst, vektorisiert und per Kosinus-Ähnlichkeit verglichen, um die fünf ähnlichsten Filme zu finden.",
 
     // Skill and tag names with a common German form. Tool and technology names are never translated.
@@ -3171,6 +3218,30 @@ const DIAGRAMS = {
       `<rect class="bar" x="8" y="150" width="56" height="5" rx="1.5"/><rect class="bar" x="68" y="150" width="96" height="5" rx="1.5"/>`,
       `<rect class="bar-em" x="168" y="150" width="120" height="5" rx="1.5"/><rect class="bar" x="292" y="150" width="60" height="5" rx="1.5"/>`,
     ].join("");
+  },
+  grounded(id) {
+    const out = [
+      dgEdge(id, "M64 44 H78", { em: true }), dgEdge(id, "M150 44 H164", { em: true }),
+      dgEdge(id, "M224 44 H238", { em: true }), dgEdge(id, "M298 44 H312", { em: true }),
+      dgEdge(id, "M115 81 V60"),
+      dgEdge(id, "M269 58 V84", { mute: true }),
+      dgFlow(`${id}-f1`, "M36 44 H333"), dgFlow(`${id}-f2`, "M115 83 V58"),
+      dgPkt(`${id}-f1`, 2.8), dgPkt(`${id}-f1`, 2.8, 1.4), dgPkt(`${id}-f2`, 1.4, 0.3),
+      dgNode(8, 30, 56, 28, "question"),
+      dgNode(80, 30, 70, 28, "search", { sub: "bm25 · embed" }),
+      dgNode(166, 30, 58, 28, "llm", { sub: "groq/ollama" }),
+      dgNode(240, 30, 58, 28, "verify", { em: true, sub: "nums+cites" }),
+      dgNode(314, 30, 40, 28, "answer"),
+      `<path class="n" d="M89 88 v18 a26 5 0 0 0 52 0 v-18"/><ellipse class="n" cx="115" cy="88" rx="26" ry="5"/>`,
+      dgText(115, 103, "nasa psi", "t"),
+      dgText(115, 124, "7,770 PASSAGES"),
+      dgNode(240, 86, 58, 28, "withheld", { dash: true, sub: "no source" }),
+      dgText(8, 154, "FLAME MAP · BASS-II", "t-mute", "start"),
+      dgText(352, 136, "O₂ 13.6 → 22.2%", "t-mute", "end"),
+    ];
+    // Burn rate per oxygen band: low near the limit, rising with oxygen (illustrative shape, not data).
+    [2, 4, 7, 10, 12, 13, 14, 14, 15, 15].forEach((h, i) => out.push(`<rect class="${i >= 8 ? "bar-em" : "bar"}" x="${172 + i * 18}" y="${158 - h}" width="14" height="${h}" rx="1.5"/>`));
+    return out.join("");
   },
   agent(id) {
     return [
