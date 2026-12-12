@@ -213,44 +213,43 @@ const PORTFOLIO_DATA = {
       },
     },
     {
-      slug: "search-agent-langgraph",
-      title: "Search Engine with Tools and Agent",
-      year: "2025", // TODO: verify (estimated, not confirmed)
+      slug: "agentic-search-engine",
+      title: "Search Engine with Tools and Agents",
+      year: "2025", // TODO: verify (estimated, not confirmed; the repo was only uploaded on 2026-12-12)
       categories: ["llm"],
       diagram: "agent",
       summary:
-        "A LangGraph agent that decides per query whether to search Wikipedia, ArXiv or the web, then reasons over the results across multiple steps.",
-      metric: "Multi-Tool Agent",
+        "A LangChain agent on Groq that decides, question by question, whether to search Wikipedia, ArXiv or a custom retriever over the LangSmith docs, or to answer directly, and then writes the answer from what the tool returned.",
+      metric: "Tool-Calling Agent",
       de: {
         summary:
-          "Ein LangGraph-Agent, der pro Anfrage entscheidet, ob er Wikipedia, ArXiv oder das Web durchsucht, und die Ergebnisse über mehrere Schritte auswertet.",
-        metric: "Multi-Tool-Agent",
+          "Ein LangChain-Agent auf Groq, der für jede Frage entscheidet, ob er Wikipedia, ArXiv oder einen eigenen Retriever über die LangSmith-Dokumentation durchsucht oder direkt antwortet, und die Antwort dann aus dem Tool-Ergebnis formuliert.",
+        metric: "Tool-Calling-Agent",
       },
-      stack: ["LangGraph", "LangChain", "FAISS", "Hugging Face", "LangSmith"],
-      repo: "", // TODO: paste the repository URL once it is public (empty = no repo button or badge)
-      demo: null,
-      // TODO: verify this case study. Problem/architecture follow your project summary; the "decisions" were inferred, not confirmed.
+      stack: ["LangChain", "Groq / GPT-OSS 120B", "FAISS", "Hugging Face", "LangSmith"],
+      repo: "https://github.com/md-zaid-10/Agentic-Search-Engine",
+      demo: null, // no hosted demo: it runs as a Jupyter notebook
+      // Case study written from the repo's README and tools_agents.ipynb (including its saved outputs).
       caseStudy: {
         problem:
-          "No single source answers every question. Encyclopedic questions want Wikipedia, research questions want ArXiv, and anything current needs the web. Hard-coding the route fails on mixed questions, and calling every tool every time is slow and floods the context with noise. The agent had to choose tools deliberately, combine evidence across steps, and be measurable.",
+          "No single source answers every question. Encyclopedic questions want Wikipedia, research papers live on ArXiv, and product questions need the product's own documentation. Hard-coding the route fails on anything unexpected, and calling every source every time is slow and floods the prompt with noise. The goal was a search engine where the model itself decides which source to use for each question, if any.",
         architecture: [
-          ["Agent state", "A LangGraph state graph holds the message history and intermediate tool results."],
-          ["Reasoning node", "The LLM reads the question and either emits a tool call or a final answer."],
-          ["Tool nodes", "Wikipedia, ArXiv and web search wrappers run and append their results to state."],
-          ["Conditional edges", "The graph loops back to the reasoning node until the model stops calling tools."],
-          ["Retrieval", "Fetched documents are embedded with Hugging Face models and indexed in FAISS, so only relevant passages reach the prompt."],
-          ["Evaluation", "LangSmith traces every step and is used to evaluate tool choice and answer quality."],
+          ["Wikipedia tool", "LangChain's built-in `WikipediaQueryRun`, limited to the top result and 250 characters, for short general-knowledge summaries."],
+          ["ArXiv tool", "The built-in `ArxivQueryRun` looks up papers and their abstracts by topic or by paper ID, such as `1706.03762`."],
+          ["Custom retriever tool", "The LangSmith observability docs are loaded with `WebBaseLoader`, split into 1,000-character chunks with a 200-character overlap, embedded with Hugging Face embeddings and indexed in FAISS. `create_retriever_tool` turns that retriever into a tool named `langsmit-search`."],
+          ["Agent", "`create_openai_tools_agent` binds the three tools to `openai/gpt-oss-120b` on Groq, using the `hwchase17/openai-functions-agent` prompt pulled from LangSmith Hub."],
+          ["Execution loop", "`AgentExecutor` runs the agent: the model calls a tool or answers, tool results go back into its scratchpad, and the loop repeats until it gives a final answer. `verbose=True` prints every step."],
         ],
         decisions: [
-          ["An explicit graph over an opaque loop", "LangGraph makes the control flow inspectable, and every transition can be tested on its own."],
-          ["Tool descriptions are the router", "The model picks tools by reading their descriptions, so each one states what its source is for and what it is not for."],
-          ["FAISS for in-session retrieval", "Fast in-memory similarity search over fetched documents, with no external service to run."],
-          ["Evaluate trajectories, not just answers", "A correct answer can hide a wasteful or wrong path, so tool choice and groundedness are reviewed separately."],
+          ["Tool descriptions are the router", "The model picks a tool by reading its name and description, so each one says what its source is for."],
+          ["Your own docs as a tool", "Wrapping a FAISS retriever as a tool lets the agent search documentation that isn't on Wikipedia or ArXiv, next to the built-in tools."],
+          ["Fast tool calling without OpenAI", "GPT-OSS 120B on Groq handles the tool calls, so no OpenAI API key is needed."],
+          ["Short tool outputs", "Tool results are capped at 250 characters, which keeps the prompt small and the answers quick."],
         ],
         outcomes: [
-          "Multi-step reasoning across Wikipedia, ArXiv and web search, with the tool chosen per query.",
-          "Full trace visibility into every reasoning step and tool call.",
-          "Agent reliability and reasoning quality evaluated with LangSmith.",
+          "In the notebook, the agent sent a LangSmith question to the docs retriever, looked up arXiv paper 1706.03762 (“Attention Is All You Need”) with the ArXiv tool, and answered “What is Machine Learning” directly, without calling a tool.",
+          "Every step is visible: verbose agent logs, plus optional LangSmith tracing of each tool call, latency and input/output.",
+          "A reusable pattern for adding any documentation site as a searchable tool.",
         ],
       },
     },
@@ -1086,7 +1085,7 @@ const i18n = {
     "date.present": "Present",
 
     "dg.rag": "Architecture: a follow-up question is rewritten into a standalone question using the session's chat history, matched against PDF chunks in Chroma, and answered by GPT-OSS 20B on Groq.",
-    "dg.agent": "Architecture: a LangGraph reasoning node routes each query to Wikipedia, ArXiv or web search and loops on tool results until it can answer.",
+    "dg.agent": "Architecture: a tool-calling agent on GPT-OSS 120B routes each question to Wikipedia, ArXiv or a FAISS retriever over the LangSmith docs, and loops on tool results until it can answer.",
     "dg.pipeline": "Architecture: ingest, validate, train, evaluate and serve stages, with DVC data versioning, MLflow tracking and GitHub Actions CI.",
     "dg.sequence": "Architecture: tokens are embedded, passed through recurrent LSTM or GRU cells, and a softmax predicts the next word.",
     "dg.ann": "Architecture: customer features are encoded and scaled, passed through dense layers of 64 and 32 units, and a sigmoid output gives the churn probability.",
@@ -1272,7 +1271,7 @@ const i18n = {
     "date.present": "heute",
 
     "dg.rag": "Architektur: Eine Rückfrage wird mithilfe des Gesprächsverlaufs der Sitzung zu einer eigenständigen Frage umformuliert, mit PDF-Abschnitten in Chroma abgeglichen und von GPT-OSS 20B auf Groq beantwortet.",
-    "dg.agent": "Architektur: Ein LangGraph-Knoten entscheidet für jede Anfrage zwischen Wikipedia, ArXiv und Websuche und wertet die Tool-Ergebnisse so lange aus, bis er antworten kann.",
+    "dg.agent": "Architektur: Ein Tool-Calling-Agent auf GPT-OSS 120B leitet jede Frage an Wikipedia, ArXiv oder einen FAISS-Retriever über die LangSmith-Dokumentation weiter und wertet die Tool-Ergebnisse aus, bis er antworten kann.",
     "dg.pipeline": "Architektur: Stufen für Datenaufnahme, Validierung, Training, Evaluation und Bereitstellung, mit Datenversionierung in DVC, Tracking in MLflow und CI über GitHub Actions.",
     "dg.sequence": "Architektur: Tokens werden eingebettet und durch rekurrente LSTM- oder GRU-Zellen geführt; ein Softmax sagt das nächste Wort vorher.",
     "dg.ann": "Architektur: Kundenmerkmale werden kodiert und skaliert, durch Dense-Schichten mit 64 und 32 Units geführt, und ein Sigmoid-Ausgang liefert die Abwanderungswahrscheinlichkeit.",
@@ -3253,12 +3252,12 @@ const DIAGRAMS = {
       dgFlow(`${id}-f1`, "M29 76 H318"), dgFlow(`${id}-f2`, "M202 134 V150 H106 V90"),
       dgPkt(`${id}-f1`, 2.4), dgPkt(`${id}-f1`, 2.4, 1.2), dgPkt(`${id}-f2`, 2.2, 0.6),
       dgNode(4, 62, 50, 28, "query"),
-      dgNode(76, 62, 60, 28, "reason", { em: true, sub: "langgraph" }),
+      dgNode(76, 62, 60, 28, "agent", { em: true, sub: "gpt-oss" }),
       dgNode(162, 18, 80, 26, "wikipedia"),
       dgNode(162, 63, 80, 26, "arxiv", { em: true }),
-      dgNode(162, 108, 80, 26, "web search"),
-      dgNode(284, 62, 68, 28, "answer", { sub: "faiss ctx" }),
-      dgText(154, 164, "LOOP ON TOOL RESULTS"),
+      dgNode(162, 108, 80, 26, "docs · faiss"),
+      dgNode(284, 62, 68, 28, "answer"),
+      dgText(154, 164, "LOOP ON TOOL RESULTS · GROQ"),
     ].join("");
   },
   pipeline(id) {
@@ -4077,7 +4076,10 @@ const Dialogs = {
 
 const setHash = (hash) => history.replaceState(null, "", hash || location.pathname + location.search);
 
+// Old project links that were shared before a slug changed keep working.
+const PROJECT_SLUG_ALIASES = { "search-agent-langgraph": "agentic-search-engine" };
 function openProject(slug) {
+  slug = PROJECT_SLUG_ALIASES[slug] || slug;
   const p = D.projects.find((x) => x.slug === slug);
   if (!p) return;
   const dlg = $("#dlg-project");
