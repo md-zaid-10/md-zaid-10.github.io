@@ -37,14 +37,14 @@
    ========================================================================== */
 const PORTFOLIO_DATA = {
   meta: {
-    title: "Mohammedzaid Bhatti — AI/ML Engineer · LLM Applications, RAG, Agents & MLOps",
+    title: "Mohammedzaid Bhatti — M.Sc. AI Student · RAG, LLM Agents & Applied ML",
     description:
-      "M.Sc. Artificial Intelligence student at BTU Cottbus building LLM applications, RAG systems, agentic search workflows, data pipelines and FastAPI services.",
+      "M.Sc. AI student at BTU Cottbus building RAG pipelines, tool-calling agents and applied ML apps. Open to Werkstudent and internship roles in Germany.",
     siteUrl: "https://md-zaid-10.github.io/", // used for the canonical link
     de: {
-      title: "Mohammedzaid Bhatti — AI/ML Engineer · LLM-Anwendungen, RAG, Agenten & MLOps",
+      title: "Mohammedzaid Bhatti — Masterstudent KI · RAG, LLM-Agenten & angewandtes ML",
       description:
-        "Masterstudium Künstliche Intelligenz an der BTU Cottbus: LLM-Anwendungen, RAG-Systeme, agentische Suche, Datenpipelines und FastAPI-Services.",
+        "Masterstudium KI an der BTU Cottbus: RAG-Pipelines, Agenten mit Tool-Calling und angewandtes ML als lauffähige Apps. Offen für Werkstudenten- und Praktikumsstellen.",
     },
   },
 
@@ -52,32 +52,36 @@ const PORTFOLIO_DATA = {
     name: "Mohammedzaid Bhatti",
     initials: "MB",
     role: "M.Sc. Artificial Intelligence Student",
-    focus: "LLM Applications, RAG, Agents & MLOps",
+    focus: "RAG, LLM Agents & Applied ML",
     location: "Cottbus, Germany",
     timezone: "Europe/Berlin",
     timezoneAbbr: ["CET", "CEST"], // [standard time, daylight saving time]
     avatar: "assets/avatar.jpg", // square photo (400×400); set to "" to show the initials only.
     // Hero copy. In `intro`, {Name} becomes an inline pill with that tool's logo.
-    headline: "I make LLMs answer from your data, not from thin air.",
+    headline: "I build LLM applications that answer from your own documents.",
     intro:
-      "AI Master's student at BTU Cottbus. I build retrieval pipelines, agents that choose their own tools, and the services that ship them.",
+      "M.Sc. AI student at BTU Cottbus. Retrieval pipelines, tool-calling agents and classical ML models, deployed as apps people can use.",
     // Longer summary, used on the resume.
     bio: [
-      "I build LLM applications end to end: retrieval pipelines, agents that choose their own tools, and the data pipelines and FastAPI services underneath them.",
-      "I'm an M.Sc. Artificial Intelligence student at BTU Cottbus, working hands-on with Python, FastAPI, PostgreSQL, RAG, LLM integration and MLOps.",
+      "I build LLM and ML applications end to end: retrieval over documents, agents that choose their own tools, models trained on labeled data, and the app or API that puts them in front of users.",
+      "M.Sc. Artificial Intelligence student at BTU Cottbus (since October 2025) with a B.Tech in AI from Parul University. I work in English (C1); my German is A2 and I'm learning B1.",
     ],
     availability: {
       open: true,
-      label: "Open to Working Student & AI/ML Internship Roles",
+      label: "Open to Werkstudent & AI/ML Internship Roles",
       region: "Germany",
       de: { label: "Offen für Werkstudenten- und Praktikumsstellen im KI/ML-Bereich", region: "Deutschland" },
     },
     de: {
       location: "Cottbus, Deutschland",
       timezoneAbbr: ["MEZ", "MESZ"],
-      headline: "Ich sorge dafür, dass LLMs auf Basis echter Daten antworten – statt etwas aus der Luft zu greifen.",
+      headline: "Ich entwickle LLM-Anwendungen, die aus Ihren eigenen Dokumenten antworten.",
       intro:
-        "Masterstudium Künstliche Intelligenz an der BTU Cottbus. Ich baue Retrieval-Pipelines, Agenten, die ihre Tools selbst wählen, und die Services, die sie in Produktion bringen.",
+        "Masterstudium Künstliche Intelligenz an der BTU Cottbus. Retrieval-Pipelines, Agenten mit Tool-Calling und klassische ML-Modelle, bereitgestellt als Anwendungen, die man direkt nutzen kann.",
+      bio: [
+        "Ich entwickle LLM- und ML-Anwendungen von Anfang bis Ende: Retrieval über Dokumente, Agenten, die ihre Tools selbst wählen, Modelle auf gelabelten Daten und die App oder API, über die Nutzer sie verwenden.",
+        "Masterstudium Künstliche Intelligenz an der BTU Cottbus (seit Oktober 2025), B.Tech in KI an der Parul University. Ich arbeite auf Englisch (C1); mein Deutsch liegt bei A2, ich lerne auf B1 hin.",
+      ],
     },
   },
 
@@ -133,11 +137,11 @@ const PORTFOLIO_DATA = {
       categories: ["llm", "ml"],
       diagram: "grounded",
       summary:
-        "A NASA Space Apps 2026 team project that answers fire-safety questions for spacecraft and Moon bases from NASA's microgravity combustion archive, and maps where flames stop burning in space. I built the flammability model, the web app and its deployment.",
+        "**Problem:** NASA's ISS combustion results are spread across {n:66567} files, and Moon habitats may run at more oxygen than those experiments tested. **Built:** in a team of three, I labeled {n:408} airflow steps from {n:129} runs, trained the flammability model, and built and deployed the web app. **Result:** a live dashboard with a flame map from {n:196} labeled steps; the team's retrieval passes 26 of 26 test cases.",
       metric: "NASA Space Apps 2026",
       de: {
         summary:
-          "Ein Teamprojekt für die NASA Space Apps 2026: beantwortet Brandschutzfragen für Raumfahrzeuge und Mondbasen aus NASAs Archiv zu Verbrennungsexperimenten in Schwerelosigkeit und zeigt, wo Flammen im All erlöschen. Ich habe das Entflammbarkeitsmodell, die Web-App und das Deployment gebaut.",
+          "**Problem:** NASAs Ergebnisse zu Verbrennungsexperimenten auf der ISS verteilen sich auf {n:66567} Dateien, und Mondhabitate könnten mit mehr Sauerstoff betrieben werden, als diese Experimente getestet haben. **Umsetzung:** Im Dreierteam habe ich {n:408} Strömungsphasen aus {n:129} Versuchen gelabelt, das Entflammbarkeitsmodell trainiert sowie die Web-App gebaut und bereitgestellt. **Ergebnis:** ein öffentliches Dashboard mit einer Flammenkarte aus {n:196} gelabelten Phasen; das Retrieval des Teams besteht 26 von 26 Testfällen.",
         metric: "NASA Space Apps 2026",
       },
       stack: ["Python", "Scikit-learn", "Pandas", "SciPy", "sentence-transformers", "Groq / Ollama", "JavaScript"],
@@ -178,11 +182,11 @@ const PORTFOLIO_DATA = {
       categories: ["llm"],
       diagram: "rag",
       summary:
-        "A Streamlit app for chatting with your own PDFs. It rewrites each follow-up into a standalone question using the chat history before retrieving, keeps a separate memory per session, and answers only from the retrieved passages.",
+        "**Problem:** follow-ups like “what about the second one?” break single-shot RAG over PDFs. **Built:** a LangChain chain that rewrites each follow-up into a standalone question from the chat history, retrieves from Chroma and answers with GPT-OSS 20B on Groq, with separate memory per session. **Result:** an open-source Streamlit app that runs locally with your own Groq API key.",
       metric: "History-Aware RAG over PDFs",
       de: {
         summary:
-          "Eine Streamlit-App, mit der man mit eigenen PDFs chatten kann. Sie formuliert jede Rückfrage mithilfe des Gesprächsverlaufs zu einer eigenständigen Frage um, bevor sie sucht, führt pro Sitzung einen eigenen Verlauf und antwortet nur aus den gefundenen Passagen.",
+          "**Problem:** Rückfragen wie „Und was ist mit dem zweiten?“ bringen einfaches RAG über PDFs aus dem Tritt. **Umsetzung:** Eine LangChain-Kette formuliert jede Rückfrage anhand des Gesprächsverlaufs zu einer eigenständigen Frage um, sucht in Chroma und antwortet mit GPT-OSS 20B über Groq, mit eigenem Verlauf pro Sitzung. **Ergebnis:** eine Open-Source-App mit Streamlit, die lokal mit eigenem Groq-API-Key läuft.",
         metric: "RAG mit Gesprächsverlauf für PDFs",
       },
       stack: ["LangChain", "Groq / GPT-OSS 20B", "Hugging Face", "Chroma", "Streamlit"],
@@ -219,11 +223,11 @@ const PORTFOLIO_DATA = {
       categories: ["llm"],
       diagram: "agent",
       summary:
-        "A LangChain agent on Groq that decides, question by question, whether to search Wikipedia, ArXiv or a custom retriever over the LangSmith docs, or to answer directly, and then writes the answer from what the tool returned.",
+        "**Problem:** no single source answers every question, and querying all of them floods the prompt. **Built:** a LangChain tool-calling agent on Groq (GPT-OSS 120B) that chooses between Wikipedia, ArXiv and a FAISS retriever over the LangSmith docs, or answers directly. **Result:** in the saved notebook run, a LangSmith question goes to the docs retriever, an arXiv ID to ArXiv, and a general ML question is answered without a tool.",
       metric: "Tool-Calling Agent",
       de: {
         summary:
-          "Ein LangChain-Agent auf Groq, der für jede Frage entscheidet, ob er Wikipedia, ArXiv oder einen eigenen Retriever über die LangSmith-Dokumentation durchsucht oder direkt antwortet, und die Antwort dann aus dem Tool-Ergebnis formuliert.",
+          "**Problem:** Keine einzelne Quelle beantwortet jede Frage, und alle gleichzeitig abzufragen überflutet den Prompt. **Umsetzung:** Ein LangChain-Agent mit Tool-Calling auf Groq (GPT-OSS 120B) wählt zwischen Wikipedia, ArXiv und einem FAISS-Retriever über die LangSmith-Dokumentation oder antwortet direkt. **Ergebnis:** Im gespeicherten Notebook-Lauf geht eine LangSmith-Frage an den Doku-Retriever, eine arXiv-ID an ArXiv, und eine allgemeine ML-Frage wird ohne Tool beantwortet.",
         metric: "Tool-Calling-Agent",
       },
       stack: ["LangChain", "Groq / GPT-OSS 120B", "FAISS", "Hugging Face", "LangSmith"],
@@ -260,11 +264,11 @@ const PORTFOLIO_DATA = {
       categories: ["mlops", "ml"],
       diagram: "pipeline",
       summary:
-        "A reproducible path from raw data to a served model: versioned data, tracked experiments, a FastAPI inference endpoint and CI/CD on every push.",
+        "**Problem:** notebook-driven ML is hard to reproduce: data changes unnoticed and deployment means copying a model file by hand. **Built:** data versioning with DVC, experiment tracking with MLflow, a FastAPI inference endpoint in Docker, and CI/CD with GitHub Actions on every push.",
       metric: "Automated CI/CD + DVC",
       de: {
         summary:
-          "Ein reproduzierbarer Weg von Rohdaten zum ausgelieferten Modell: versionierte Daten, nachvollziehbare Experimente, ein FastAPI-Inferenz-Endpunkt und CI/CD bei jedem Push.",
+          "**Problem:** ML aus Notebooks ist kaum reproduzierbar: Daten ändern sich unbemerkt, und das Deployment ist eine von Hand kopierte Modelldatei. **Umsetzung:** Datenversionierung mit DVC, Experiment-Tracking mit MLflow, ein FastAPI-Inferenz-Endpunkt in Docker und CI/CD mit GitHub Actions bei jedem Push.",
         metric: "Automatisiertes CI/CD + DVC",
       },
       stack: ["MLflow", "DVC", "Docker", "FastAPI", "GitHub Actions"],
@@ -302,11 +306,11 @@ const PORTFOLIO_DATA = {
       categories: ["ml"],
       diagram: "sequence",
       summary:
-        "LSTM and GRU language models trained on Shakespeare's Hamlet, deployed as a Streamlit app for real-time next-word prediction.",
+        "**Problem:** next-word prediction learned from a single text of about 30,000 words of archaic verse. **Built:** LSTM and GRU language models in TensorFlow, trained on Hamlet from the NLTK Gutenberg corpus and served as a Streamlit app. **Result:** a live demo; the LSTM reaches about {pct:46} training but only about {pct:5} validation accuracy, so one play is not enough data to generalise.",
       metric: "LSTM & GRU Sequence Model",
       de: {
         summary:
-          "LSTM- und GRU-Sprachmodelle, trainiert auf Shakespeares „Hamlet“ und als Streamlit-App für die Vorhersage des nächsten Worts in Echtzeit bereitgestellt.",
+          "**Problem:** Wortvorhersage, gelernt aus einem einzigen Text von rund 30.000 Wörtern in altertümlichen Versen. **Umsetzung:** LSTM- und GRU-Sprachmodelle mit TensorFlow, trainiert auf „Hamlet“ aus dem NLTK-Gutenberg-Korpus und als Streamlit-App bereitgestellt. **Ergebnis:** Live-Demo; das LSTM erreicht rund {pct:46} Trainings-, aber nur rund {pct:5} Validierungsgenauigkeit: Ein einzelnes Stück reicht zum Generalisieren nicht aus.",
         metric: "LSTM- & GRU-Sequenzmodell",
       },
       stack: ["Python", "TensorFlow", "LSTM", "GRU", "NLP", "Streamlit"],
@@ -345,11 +349,11 @@ const PORTFOLIO_DATA = {
       categories: ["ml"],
       diagram: "ann",
       summary:
-        "A TensorFlow/Keras neural network that predicts whether a bank customer will churn, trained on {n:10000} customer records and served as an interactive Streamlit app.",
+        "**Problem:** predict which bank customers will leave, from demographic and account data ({n:10000} records). **Built:** a Keras network (64 → 32 → 1) with early stopping, with its encoders and scaler saved alongside it so the Streamlit app transforms input the same way as in training. **Result:** about {pct:86} validation accuracy and two live apps, one for churn and one for salary regression.",
       metric: "~{pct:86} validation accuracy",
       de: {
         summary:
-          "Ein neuronales Netz mit TensorFlow/Keras, das vorhersagt, ob Bankkunden abwandern – trainiert auf {n:10000} Kundendatensätzen und als interaktive Streamlit-App verfügbar.",
+          "**Problem:** Vorhersagen, welche Bankkunden abwandern, auf Basis von Demografie- und Kontodaten ({n:10000} Datensätze). **Umsetzung:** Ein Keras-Netz (64 → 32 → 1) mit Early Stopping; Encoder und Scaler werden mit dem Modell gespeichert, damit die Streamlit-App Eingaben genau wie im Training transformiert. **Ergebnis:** rund {pct:86} Validierungsgenauigkeit und zwei Live-Apps, eine für Abwanderung und eine für Gehaltsregression.",
         metric: "~{pct:86} Validierungsgenauigkeit",
       },
       stack: ["TensorFlow", "Keras", "Scikit-learn", "Pandas", "NumPy", "Streamlit"],
@@ -387,11 +391,11 @@ const PORTFOLIO_DATA = {
       categories: ["ml"],
       diagram: "similarity",
       summary:
-        "A content-based recommender on the TMDB 5000 dataset: pick a movie and get the five most similar, matched on plot, genres, keywords, top cast and director.",
+        "**Problem:** recommend films without any user ratings. **Built:** tags from plot, genres, keywords, the top three cast members and the director, a {n:5000}-term CountVectorizer, and a cosine-similarity matrix over {n:4806} TMDB films. **Result:** the five most similar films for any title, in a Streamlit app that runs locally.",
       metric: "{n:4806} movies · cosine similarity",
       de: {
         summary:
-          "Ein inhaltsbasiertes Empfehlungssystem auf dem Datensatz TMDB 5000: Film auswählen und die fünf ähnlichsten erhalten – abgeglichen über Handlung, Genres, Keywords, Hauptbesetzung und Regie.",
+          "**Problem:** Filme empfehlen, ganz ohne Nutzerbewertungen. **Umsetzung:** Tags aus Handlung, Genres, Keywords, den drei Hauptdarstellern und der Regie, ein CountVectorizer mit {n:5000} Begriffen und eine Kosinus-Ähnlichkeitsmatrix über {n:4806} TMDB-Filme. **Ergebnis:** die fünf ähnlichsten Filme zu jedem Titel in einer lokal laufenden Streamlit-App.",
         metric: "{n:4806} Filme · Kosinus-Ähnlichkeit",
       },
       stack: ["Python", "Scikit-learn", "NLTK", "Pandas", "NumPy", "Streamlit"],
@@ -433,18 +437,18 @@ const PORTFOLIO_DATA = {
       start: "2024-12",
       end: "2025-03",
       bullets: [
-        "Built a binary financial-news sentiment classifier with a stacked LSTM (128 → 64 units), reaching **{pct:75} test accuracy** on {n:4100}+ headlines.",
-        "Built the NLP preprocessing pipeline: tokenisation, a {n:5000}-word vocabulary, 250-token padding and trainable 128-dimensional embeddings.",
-        "Evaluated precision, recall and F1, ran error analysis, presented results and published the work as **first author in IJIRT (2025)**.",
+        "**Sentiment model:** built a binary sentiment classifier for financial news headlines with a stacked LSTM (128 → 64 units), reaching **{pct:75} test accuracy** on {n:4100}+ headlines.",
+        "**NLP pipeline:** tokenisation, a {n:5000}-word vocabulary, padding to 250 tokens and trainable 128-dimensional embeddings.",
+        "**Evaluation & paper:** precision, recall and F1 with error analysis; published as **first author in IJIRT (2025)**.",
       ],
       skills: ["TensorFlow", "Keras", "LSTM", "NLP", "Model Evaluation"],
       de: {
         role: "Praktikum Data Science & KI/ML",
         location: "Neu-Delhi, Indien",
         bullets: [
-          "Binären Sentiment-Klassifikator für Finanznachrichten mit gestapeltem LSTM (128 → 64 Units) entwickelt: **{pct:75} Testgenauigkeit** auf über {n:4100} Schlagzeilen.",
-          "NLP-Vorverarbeitung aufgebaut: Tokenisierung, Vokabular mit {n:5000} Wörtern, Padding auf 250 Tokens und trainierbare 128-dimensionale Embeddings.",
-          "Precision, Recall und F1 ausgewertet, Fehleranalyse durchgeführt, Ergebnisse präsentiert und die Arbeit **in Erstautorschaft in IJIRT (2025)** veröffentlicht.",
+          "**Sentiment-Modell:** Binären Sentiment-Klassifikator für Finanzschlagzeilen mit gestapeltem LSTM (128 → 64 Units) entwickelt: **{pct:75} Testgenauigkeit** auf über {n:4100} Schlagzeilen.",
+          "**NLP-Pipeline:** Tokenisierung, Vokabular mit {n:5000} Wörtern, Padding auf 250 Tokens und trainierbare 128-dimensionale Embeddings.",
+          "**Evaluation & Publikation:** Precision, Recall und F1 mit Fehleranalyse; Veröffentlichung **in Erstautorschaft in IJIRT (2025)**.",
         ],
       },
     },
@@ -456,18 +460,18 @@ const PORTFOLIO_DATA = {
       start: "2023-04",
       end: "2023-06",
       bullets: [
-        "Wrote SQL queries to extract and aggregate data, and analysed the results with pandas and Matplotlib.",
-        "Automated recurring data-processing and cleaning tasks with Python scripts.",
-        "Built Flask and Django REST APIs connecting applications to SQL and NoSQL data, and tested and debugged Python code for in-house software.",
+        "**Data analysis:** SQL queries to extract and aggregate data, analysed with pandas and Matplotlib.",
+        "**Automation:** Python scripts that took over recurring data-processing and cleaning tasks.",
+        "**APIs:** Flask and Django REST APIs connecting in-house applications to SQL and NoSQL data, including testing and debugging.",
       ],
       skills: ["Python", "SQL", "Pandas", "Flask", "Django", "REST APIs"],
       de: {
         role: "Praktikum Python-Entwicklung",
         location: "Godhra, Indien",
         bullets: [
-          "SQL-Abfragen zur Extraktion und Aggregation von Daten geschrieben und die Ergebnisse mit pandas und Matplotlib analysiert.",
-          "Wiederkehrende Aufgaben der Datenverarbeitung und -bereinigung mit Python-Skripten automatisiert.",
-          "REST-APIs mit Flask und Django gebaut, die Anwendungen mit SQL- und NoSQL-Daten verbinden, sowie Python-Code für interne Software getestet und debuggt.",
+          "**Datenanalyse:** SQL-Abfragen zur Extraktion und Aggregation von Daten, ausgewertet mit pandas und Matplotlib.",
+          "**Automatisierung:** Python-Skripte für wiederkehrende Aufgaben der Datenverarbeitung und -bereinigung.",
+          "**APIs:** REST-APIs mit Flask und Django, die interne Anwendungen an SQL- und NoSQL-Daten anbinden, inklusive Tests und Debugging.",
         ],
       },
     },
@@ -936,7 +940,7 @@ const i18n = {
     "stack.aria": "Stack",
 
     "work.title": "Selected work",
-    "work.lede": "Systems I've designed and built end to end. Open a project for its architecture, the decisions behind it and the outcome.",
+    "work.lede": "Each card shows the problem, what I built and what came out of it. Open one for the architecture and the decisions behind it.",
     "work.count": { one: "{n} project", other: "{n} projects" },
     "work.filters": "Filter projects",
     "work.showing": { one: "Showing {n} project.", other: "Showing {n} projects." },
@@ -957,11 +961,11 @@ const i18n = {
     "gh.more": "More",
 
     "exp.title": "Experience",
-    "exp.lede": "Internships where I shipped models, pipelines and APIs, and turned one project into a publication.",
+    "exp.lede": "Two internships in India: an NLP model that became a first-author paper, and Python data and API work.",
     "exp.count": { one: "{n} role", other: "{n} roles" },
 
     "bg.title": "Background",
-    "bg.lede": "Education, research, certifications and the languages I work in.",
+    "bg.lede": "Degrees, the paper, certifications and languages. I work in English; my German is A2 and improving.",
     "bg.tabs": "Background",
     "bg.inProgress": "{degree} in progress",
     "bg.degrees": { one: "{n} degree", other: "{n} degrees" },
@@ -976,7 +980,7 @@ const i18n = {
     "pub.notes": "Read the engineering notes",
     "vol.title": "Volunteering",
     "lang.native": "Native",
-    "lang.learning": "{level} · learning {target}",
+    "lang.learning": "{level} · working towards {target}",
     "lang.ariaNative": "Native speaker",
     "lang.aria": "CEFR level {level}",
     "lang.ariaTarget": "CEFR level {level}, working towards {target}",
@@ -993,8 +997,8 @@ const i18n = {
     "writing.min": "{n} min read",
     "writing.minShort": "{n} min",
 
-    "contact.title": "Let’s turn data into decisions.",
-    "contact.lineOpen": "Hiring a working student or AI/ML intern in Germany? I'd like to hear about it.",
+    "contact.title": "Looking for an AI/ML working student?",
+    "contact.lineOpen": "I'm based in Cottbus. Send me the job description and I'll point you to the project closest to it.",
     "contact.line": "Questions about a project, or an idea to discuss? I'd like to hear about it.",
     "contact.email": "Email me",
     "contact.copyAria": "Copy {email}",
@@ -1122,7 +1126,7 @@ const i18n = {
     "stack.aria": "Stack",
 
     "work.title": "Ausgewählte Projekte",
-    "work.lede": "Systeme, die ich von Anfang bis Ende entworfen und umgesetzt habe. Jedes Projekt zeigt Architektur, Designentscheidungen und Ergebnis.",
+    "work.lede": "Jede Karte zeigt Problem, Umsetzung und Ergebnis. Ein Klick öffnet Architektur und Designentscheidungen.",
     "work.count": { one: "{n} Projekt", other: "{n} Projekte" },
     "work.filters": "Projekte filtern",
     "work.showing": { one: "{n} Projekt wird angezeigt.", other: "{n} Projekte werden angezeigt." },
@@ -1142,16 +1146,16 @@ const i18n = {
     "gh.less": "Weniger",
     "gh.more": "Mehr",
 
-    "exp.title": "Berufserfahrung",
-    "exp.lede": "Praktika, in denen ich Modelle, Pipelines und APIs umgesetzt habe – eines der Projekte habe ich als Fachartikel veröffentlicht.",
+    "exp.title": "Praxiserfahrung",
+    "exp.lede": "Zwei Praktika in Indien: ein NLP-Modell, aus dem eine Publikation in Erstautorschaft wurde, sowie Datenverarbeitung und APIs mit Python.",
     "exp.count": { one: "{n} Station", other: "{n} Stationen" },
 
     "bg.title": "Werdegang",
-    "bg.lede": "Studium, Forschung, Zertifikate und die Sprachen, die ich spreche.",
+    "bg.lede": "Studium, Publikation, Zertifikate und Sprachen. Ich arbeite auf Englisch; Deutsch spreche ich auf A2-Niveau und lerne auf B1 hin.",
     "bg.tabs": "Werdegang",
     "bg.inProgress": "{degree} laufend",
     "bg.degrees": { one: "{n} Abschluss", other: "{n} Abschlüsse" },
-    "tab.education": "Ausbildung",
+    "tab.education": "Studium",
     "tab.publications": "Publikationen",
     "tab.certifications": "Zertifikate",
     "tab.languages": "Sprachen",
@@ -1162,7 +1166,7 @@ const i18n = {
     "pub.notes": "Technische Notizen lesen",
     "vol.title": "Ehrenamt",
     "lang.native": "Muttersprache",
-    "lang.learning": "{level} · lerne {target}",
+    "lang.learning": "{level} · {target} in Vorbereitung",
     "lang.ariaNative": "Muttersprache",
     "lang.aria": "GER-Niveau {level}",
     "lang.ariaTarget": "GER-Niveau {level}, Ziel {target}",
@@ -1179,8 +1183,8 @@ const i18n = {
     "writing.min": "{n} Min. Lesezeit",
     "writing.minShort": "{n} Min.",
 
-    "contact.title": "Lass uns aus Daten Entscheidungen machen.",
-    "contact.lineOpen": "Eine Werkstudenten- oder Praktikumsstelle im KI/ML-Bereich zu vergeben? Ich freue mich über eine Nachricht.",
+    "contact.title": "KI/ML-Werkstudent gesucht?",
+    "contact.lineOpen": "Ich wohne in Cottbus. Schicken Sie mir die Stellenbeschreibung, und ich zeige Ihnen das Projekt, das am besten dazu passt.",
     "contact.line": "Fragen zu einem Projekt oder eine Idee? Ich freue mich über eine Nachricht.",
     "contact.email": "E-Mail schreiben",
     "contact.copyAria": "{email} kopieren",
@@ -1307,8 +1311,8 @@ const i18n = {
   })();
 </script>
 
-<title>Mohammedzaid Bhatti — AI/ML Engineer · LLM Applications, RAG, Agents &amp; MLOps</title>
-<meta name="description" content="M.Sc. Artificial Intelligence student at BTU Cottbus building LLM applications, RAG systems, agentic search workflows, data pipelines and FastAPI services." />
+<title>Mohammedzaid Bhatti — M.Sc. AI Student · RAG, LLM Agents &amp; Applied ML</title>
+<meta name="description" content="M.Sc. AI student at BTU Cottbus building RAG pipelines, tool-calling agents and applied ML apps. Open to Werkstudent and internship roles in Germany." />
 <meta name="theme-color" content="#09090b" />
 <meta name="color-scheme" content="dark light" />
 <meta name="author" content="Mohammedzaid Bhatti" />
@@ -1318,16 +1322,16 @@ const i18n = {
 <meta property="og:type" content="profile" />
 <meta property="og:url" content="https://md-zaid-10.github.io/" />
 <meta property="og:site_name" content="Mohammedzaid Bhatti" />
-<meta property="og:title" content="Mohammedzaid Bhatti · AI/ML Engineer" />
-<meta property="og:description" content="I make LLMs answer from your data, not from thin air. AI Master's student at BTU Cottbus." />
+<meta property="og:title" content="Mohammedzaid Bhatti · M.Sc. AI Student" />
+<meta property="og:description" content="I build LLM applications that answer from your own documents. M.Sc. AI student at BTU Cottbus." />
 <meta property="og:image" content="https://md-zaid-10.github.io/assets/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Mohammedzaid Bhatti. I build LLM applications end to end: RAG, agents and MLOps." />
 <meta property="og:locale" content="en_GB" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Mohammedzaid Bhatti · AI/ML Engineer" />
-<meta name="twitter:description" content="I make LLMs answer from your data, not from thin air." />
+<meta name="twitter:title" content="Mohammedzaid Bhatti · M.Sc. AI Student" />
+<meta name="twitter:description" content="I build LLM applications that answer from your own documents." />
 <meta name="twitter:image" content="https://md-zaid-10.github.io/assets/og-image.png" />
 
 <link rel="icon" href="assets/favicon.ico" sizes="48x48" />
@@ -1343,7 +1347,7 @@ const i18n = {
   "name": "Mohammedzaid Bhatti",
   "url": "https://md-zaid-10.github.io/",
   "jobTitle": "M.Sc. Artificial Intelligence Student",
-  "description": "M.Sc. Artificial Intelligence student at BTU Cottbus building LLM applications end to end: RAG, agents and MLOps.",
+  "description": "M.Sc. AI student at BTU Cottbus building RAG pipelines, tool-calling agents and applied ML apps.",
   "address": {
     "@type": "PostalAddress",
     "addressLocality": "Cottbus",
@@ -2413,6 +2417,9 @@ dialog.dlg-center.is-closing .panel { animation: popOut 180ms ease forwards; }
 .eyebrow .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--text-3); }
 .cs-title, .rd-title { margin: 12px 0 0; font-size: clamp(25px, 4.4vw, 32px); line-height: 1.12; font-weight: 600; letter-spacing: -0.035em; }
 .cs-summary, .rd-summary { margin: 14px 0 0; max-width: var(--measure); color: var(--text-2); font-size: 16px; line-height: 1.65; }
+/* Problem / Built / Result summaries: one part per line, label in the text colour. */
+.card-summary.is-points, .cs-summary.is-points { display: grid; gap: 6px; padding: 0; list-style: none; -webkit-line-clamp: none; overflow: visible; }
+.is-points strong { color: var(--text); font-weight: 600; }
 .cs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
 .fig {
   margin: 28px 0 0; padding: 22px 18px; border: 1px solid var(--border); border-radius: var(--radius);
@@ -3059,6 +3066,12 @@ function inline(s) {
       return `<a href="${url}"${ext}>${text}</a>`;
     });
 }
+/** A summary written as "**Problem:** … **Built:** … **Result:** …" renders as one line per part; otherwise a paragraph. */
+function summaryHtml(s, cls) {
+  const parts = String(s ?? "").split(/\s+(?=\*\*[^*]+:\*\*)/);
+  if (parts.length < 2) return `<p class="${cls}">${inline(s)}</p>`;
+  return `<ul class="${cls} is-points">${parts.map((x) => `<li>${inline(x)}</li>`).join("")}</ul>`;
+}
 const plain = (s) => String(s ?? "").replace(/\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 
 /** Placeholders: data values starting with "TODO" render as a marked chip, never as a link. */
@@ -3520,7 +3533,7 @@ function renderProjects() {
           <h3 class="card-title"><button class="card-link" type="button" data-open-project="${esc(p.slug)}" aria-haspopup="dialog">${keepHyphenated(p.title)}</button></h3>
           <span class="card-year">${isTodo(p.year) ? todoMark("year") : esc(p.year)}</span>
         </div>
-        <p class="card-summary">${esc(L(p, "summary"))}</p>
+        ${summaryHtml(L(p, "summary"), "card-summary")}
         <span class="metric">${esc(L(p, "metric"))}</span>
         ${stackIcons(p)}
         <div class="card-foot">
@@ -3932,7 +3945,7 @@ function caseStudyHTML(p) {
       ${langNote()}
       <div class="eyebrow"><span>${esc(cats)}</span><span class="dot-sep" aria-hidden="true"></span><span>${esc(p.year)}</span></div>
       <h2 class="cs-title" id="cs-title">${esc(p.title)}</h2>
-      <p class="cs-summary">${esc(L(p, "summary"))}</p>
+      ${summaryHtml(L(p, "summary"), "cs-summary")}
       <div class="cs-actions">
         <span class="metric">${esc(L(p, "metric"))}</span>
         ${hasValue(p.repo) ? `<a class="btn btn-secondary" href="${esc(p.repo)}"${extAttrs}>${icon("github")}${esc(t("cs.repo"))}${icon("arrowUpRight")}</a>` : ""}
