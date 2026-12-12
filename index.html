@@ -33,8 +33,34 @@
        { list: ["…", "…"] }        { note: "Callout" }
        { code: `…`, lang: "python" | "yaml" | "bash", file?: "name.py" }
        { figure: "rag" | "pipeline" | "agent" | "sequence", caption: "…" }
-     Read time is calculated automatically.
+     Read time is calculated automatically. A note with `de: { title, summary, tags, body }`
+     is shown in German on the German page; without it, the English note is shown there with
+     a "this post is in English" line.
    ========================================================================== */
+// Code shown in the engineering notes (used by both the English and the German text).
+const BASELINE_CODE = `from sklearn.dummy import DummyClassifier, DummyRegressor
+from sklearn.metrics import accuracy_score, mean_absolute_error
+
+# Same split as both notebooks: test_size=0.2, random_state=42
+# X_/y_: churn features and label · Xs_/ys_: salary features and target
+clf = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
+accuracy_score(y_test, clf.predict(X_test))          # 0.8035
+
+reg = DummyRegressor(strategy="mean").fit(Xs_train, ys_train)
+mean_absolute_error(ys_test, reg.predict(Xs_test))   # 49,781`;
+const STEM_CODE = `cv = CountVectorizer(max_features=5000, stop_words='english')
+vectors = cv.fit_transform(new_df['tags']).toarray()   # vectors built here
+
+new_df['tags'] = new_df['tags'].apply(stem)             # stemming runs afterwards
+
+similarity = cosine_similarity(vectors)                 # still the unstemmed vectors`;
+const FIT_CODE = `early_stopping = EarlyStopping(monitor='val_loss', patience=33, restore_best_weights=True)
+
+history = model.fit(x_train, y_train, epochs=50,
+                    validation_data=(x_test, y_test), verbose=1)
+# callbacks=[early_stopping] is missing, and patience=33 would barely
+# stop a 50-epoch run anyway`;
+
 const PORTFOLIO_DATA = {
   meta: {
     title: "Mohammedzaid Bhatti — M.Sc. AI Student · RAG, LLM Agents & Applied ML",
@@ -546,10 +572,254 @@ const PORTFOLIO_DATA = {
     },
   ],
 
-  // TODO: these four notes are drafts written from your project summaries, and their dates are placeholders.
-  // Notes with `draft: true` are hidden on the site. When there are none to show, the Writing section, its nav
-  // links and its command-menu entries disappear too. Review a note, set its real date, then delete its draft line.
+  // Engineering notes. The first three are post-mortems written from the project repos (README, notebooks,
+  // data), each with a German version in `de`. The four notes after them are older drafts written from project
+  // summaries; parts of them don't match the repos (e.g. LLaMA 3, LangGraph, LangSmith tracing), so they stay
+  // hidden with `draft: true`. When no note is published, the Writing section and its links disappear.
   writing: [
+    {
+      slug: "churn-ann-baselines",
+      // Post-mortem written from the repo's README, notebooks and data (figures re-checked against them).
+      title: "Post-mortem: two Keras models, one baseline",
+      date: "2026-12-12", // the day this note was written; change it to the day you publish it
+      tags: ["Post-mortem", "Keras", "Model evaluation", "Tabular ML"],
+      summary:
+        "The churn classifier scores 86% accuracy, but 80% of customers never leave. The salary model's MAE of 50,458 is slightly worse than always guessing the mean. What a baseline shows that a training curve doesn't.",
+      body: [
+        { h: "Context & bottleneck" },
+        { p: "Two small Keras networks on the Bank Customer Churn dataset of 10,000 customers: a classifier for `Exited` and a regressor for `EstimatedSalary`. Both notebooks drop the identifier columns, label-encode `Gender`, one-hot encode `Geography`, split 80/20 with `random_state=42` and standardise the features. Both models are `Dense(64) → Dense(32)` with early stopping (patience 10, best weights restored), and each is served in its own Streamlit app." },
+        { p: "The reported results were about 86% validation accuracy for churn and a test MAE of 50,458 for salary. On their own, neither number says whether the model learned anything." },
+        { h: "Investigation & root cause" },
+        { p: "The check is the same for both models: what does the simplest possible predictor score on the same test split? Re-created with scikit-learn's dummy estimators and the notebooks' split (`random_state=42`, 2,000 test rows):" },
+        { lang: "python", file: "baseline.py", code: BASELINE_CODE },
+        {
+          list: [
+            "**Churn:** 393 of the 2,000 test customers left, so predicting “stays” for everyone already scores **80.4%**. The network's 86% is a real gain of about 6 points, but much smaller than the headline suggests.",
+            "**Salary:** always predicting the training mean gives a test MAE of **49,781**. The network's 50,458 is slightly worse than that constant.",
+          ],
+        },
+        { p: "The salary result has a clear cause in the data. `EstimatedSalary` is spread almost evenly between 11.58 and 199,992: its deciles sit about 20,000 apart. For an even spread over a 200,000-wide range, the average distance from the middle is 50,000, which is almost exactly the model's error. The training log agrees: over the last epochs, training and validation MAE stay flat at about 49,400 and 50,460. The features carry almost no information about salary, so the network can do little better than a constant." },
+        { h: "Fix & trade-offs" },
+        { p: "What worked:" },
+        {
+          list: [
+            "**Shipping the preprocessors with the models.** The fitted encoders and scaler are pickled next to each `.h5` file, so the apps transform user input exactly like the training data. That removes a common source of train/serve skew.",
+            "**Early stopping with restored weights.** Training stops after 10 epochs without improvement and keeps the best epoch, not the last.",
+            "**Pinning Python 3.11.** TensorFlow 2.15 doesn't install on newer versions, so the pin prevents a broken setup.",
+          ],
+        },
+        { p: "What didn't, and the trade-offs:" },
+        {
+          list: [
+            "**The salary model can't be fixed by tuning.** More layers or epochs won't find a signal that isn't in the features. The options are to report it as a negative result, which the README does, or to predict a target the features actually explain.",
+            "**Accuracy is the wrong headline for churn.** With a 20% positive class, the useful numbers are precision and recall for churners, or ROC-AUC. These haven't been measured yet; they are the next thing to add.",
+          ],
+        },
+        { note: "Lesson: report every metric next to its baseline. It takes four lines of code and puts both results in context immediately." },
+        { p: "Code: [ANN-Churn-Classifier on GitHub](https://github.com/md-zaid-10/ANN-Churn-Classifier)" },
+      ],
+      de: {
+        title: "Post-Mortem: zwei Keras-Modelle, eine Baseline",
+        tags: ["Post-Mortem", "Keras", "Modellevaluation", "Tabellarische Daten"],
+        summary:
+          "Der Churn-Klassifikator erreicht 86 % Genauigkeit – aber 80 % der Kunden kündigen ohnehin nie. Der MAE des Gehaltsmodells von 50.458 ist sogar etwas schlechter, als immer den Mittelwert zu schätzen. Was eine Baseline zeigt, das eine Trainingskurve nicht zeigt.",
+        body: [
+          { h: "Ausgangslage & Engpass" },
+          { p: "Zwei kleine Keras-Netze auf dem Bank-Customer-Churn-Datensatz mit 10.000 Kunden: ein Klassifikator für `Exited` und ein Regressor für `EstimatedSalary`. Beide Notebooks entfernen die ID-Spalten, kodieren `Gender` per Label-Encoding und `Geography` per One-Hot-Encoding, teilen die Daten 80/20 mit `random_state=42` und standardisieren die Features. Beide Modelle sind `Dense(64) → Dense(32)` mit Early Stopping (Patience 10, beste Gewichte werden wiederhergestellt); jedes läuft in einer eigenen Streamlit-App." },
+          { p: "Die gemeldeten Ergebnisse: rund 86 % Validierungsgenauigkeit für Churn und ein Test-MAE von 50.458 für das Gehalt. Für sich genommen sagt keine der beiden Zahlen, ob das Modell überhaupt etwas gelernt hat." },
+          { h: "Analyse & Ursache" },
+          { p: "Der Test ist für beide Modelle derselbe: Was erreicht der einfachste denkbare Prädiktor auf demselben Test-Split? Nachgebaut mit den Dummy-Schätzern von scikit-learn und dem Split der Notebooks (`random_state=42`, 2.000 Testzeilen):" },
+          { lang: "python", file: "baseline.py", code: BASELINE_CODE },
+          {
+            list: [
+              "**Churn:** 393 der 2.000 Testkunden sind abgewandert. Wer für alle „bleibt“ vorhersagt, erreicht bereits **80,4 %**. Die 86 % des Netzes sind ein echter Gewinn von rund 6 Prozentpunkten – aber deutlich weniger, als die Zahl allein vermuten lässt.",
+              "**Gehalt:** Immer den Mittelwert des Trainingssets vorherzusagen ergibt einen Test-MAE von **49.781**. Die 50.458 des Netzes liegen sogar leicht darüber.",
+            ],
+          },
+          { p: "Das Gehaltsergebnis hat eine klare Ursache in den Daten. `EstimatedSalary` ist nahezu gleichmäßig zwischen 11,58 und 199.992 verteilt: Die Dezile liegen jeweils rund 20.000 auseinander. Bei einer Gleichverteilung über eine Spanne von 200.000 beträgt der mittlere Abstand zur Mitte 50.000 – fast genau der Fehler des Modells. Das Trainingslog bestätigt das: In den letzten Epochen bleiben Trainings- und Validierungs-MAE flach bei etwa 49.400 und 50.460. Die Features enthalten kaum Information über das Gehalt, also kann das Netz kaum mehr leisten als eine Konstante." },
+          { h: "Lösung & Abwägungen" },
+          { p: "Was funktioniert hat:" },
+          {
+            list: [
+              "**Preprocessing mit dem Modell ausliefern.** Die angepassten Encoder und der Scaler liegen als Pickle neben jeder `.h5`-Datei, sodass die Apps Eingaben exakt wie die Trainingsdaten transformieren. Das beseitigt eine häufige Ursache für Training-Serving-Skew.",
+              "**Early Stopping mit wiederhergestellten Gewichten.** Das Training stoppt nach 10 Epochen ohne Verbesserung und behält die beste Epoche, nicht die letzte.",
+              "**Python 3.11 festgeschrieben.** TensorFlow 2.15 lässt sich auf neueren Versionen nicht installieren; die feste Version verhindert ein kaputtes Setup.",
+            ],
+          },
+          { p: "Was nicht funktioniert hat – und die Abwägungen:" },
+          {
+            list: [
+              "**Das Gehaltsmodell lässt sich nicht durch Tuning retten.** Mehr Schichten oder Epochen finden kein Signal, das in den Features nicht steckt. Die Optionen: es als negatives Ergebnis berichten, wie es die README tut, oder eine Zielgröße wählen, die die Features tatsächlich erklären.",
+              "**Accuracy ist für Churn die falsche Kennzahl.** Bei 20 % positiver Klasse zählen Precision und Recall für abwandernde Kunden oder ROC-AUC. Diese Werte sind noch nicht gemessen; sie sind der nächste Schritt.",
+            ],
+          },
+          { note: "Fazit: Jede Kennzahl gehört neben ihre Baseline. Das kostet vier Zeilen Code und ordnet beide Ergebnisse sofort ein." },
+          { p: "Code: [ANN-Churn-Classifier auf GitHub](https://github.com/md-zaid-10/ANN-Churn-Classifier)" },
+        ],
+      },
+    },
+    {
+      slug: "movie-recommender-silent-bugs",
+      // Post-mortem written from the repo's README, notebooks and data (figures re-checked against them).
+      title: "Post-mortem: three silent bugs in a movie recommender",
+      date: "2026-12-12", // the day this note was written; change it to the day you publish it
+      tags: ["Post-mortem", "Recommender systems", "pandas", "scikit-learn"],
+      summary:
+        "A merge that invented rows, a stemmer that never reached the model, and a 185 MB matrix that blocks free hosting. None of them raised an error. How each one shows up, and what fixing it costs.",
+      body: [
+        { h: "Context & bottleneck" },
+        { p: "A content-based recommender on the TMDB 5000 dataset. Each film gets one tag string built from its overview, genres, keywords, top three cast members and director. `CountVectorizer(max_features=5000, stop_words='english')` turns the tags into vectors, cosine similarity between all pairs gives the five nearest films for any title, and a Streamlit app loads the pickled film list and similarity matrix." },
+        { p: "The recommendations look plausible: pick “Batman Begins” and you get other Batman and superhero films. That is the problem. None of the bugs below raises an error or produces an obviously wrong result." },
+        { h: "Investigation & root cause" },
+        { p: "Each bug shows up in a number or a cell order the notebook already displays:" },
+        {
+          list: [
+            "**The merge creates rows that shouldn't exist.** `tmdb_5000_movies.csv` has 4,803 films, but merging it with the credits file on `title` returns 4,809 rows. Three titles appear twice: “The Host”, “Batman” and “Out of the Blue”. A merge on a non-unique key pairs each copy with both credit rows, so each title becomes four rows, and two of them combine one film's plot with the other film's cast and director. Dropping the three films without an overview leaves 4,806 rows, the mismatched pairs included. The app then looks films up by title and always takes the first match.",
+            "**The stemmer never reaches the model.** The vectors are built first; the Porter stemmer runs on the tags afterwards, and `CountVectorizer` is never re-run. “love”, “loved” and “loving” stay three separate features.",
+          ],
+        },
+        { lang: "python", file: "code.ipynb (cell order)", code: STEM_CODE },
+        {
+          list: [
+            "**The artefact outgrows the hosting.** A 4,806 × 4,806 matrix of 64-bit floats is 184.8 MB. That is over GitHub's 100 MB file limit, so `similarity.pkl` is git-ignored and has to be generated locally, and it is too large for most free hosting tiers. A deployment would have to rebuild it at start-up or download it from external storage.",
+          ],
+        },
+        { h: "Fix & trade-offs" },
+        { p: "What worked from the start:" },
+        {
+          list: [
+            "**Names as single tokens.** `Sam Worthington` becomes `SamWorthington`, so two actors who share a first name don't count as a match.",
+            "**Precompute, then look up.** A request only sorts one precomputed row instead of computing similarities on the spot.",
+          ],
+        },
+        { p: "Still open, with the cost of each fix:" },
+        {
+          list: [
+            "**Merge on the TMDB id instead of the title.** Both files carry it, so the invented rows disappear. The app then needs the id or the release year to tell films with the same name apart.",
+            "**Re-run the vectorizer after stemming.** One line of code, but it changes the vocabulary and therefore every recommendation, so the results need a fresh review.",
+            "**Store only the nearest neighbours.** The 5 closest films per movie as 32-bit indices take about 96 KB (4,806 × 5 × 4 bytes) instead of 185 MB. The price is flexibility: showing 10 recommendations or changing the similarity measure means recomputing.",
+          ],
+        },
+        { note: "Lesson: silent bugs live in the numbers nobody checks. Comparing row counts before and after every merge, and file sizes before every commit, catches all three of these in seconds." },
+        { p: "Code: [Movie-Recommender-ML-Project on GitHub](https://github.com/md-zaid-10/Movie-Recommender-ML-Project)" },
+      ],
+      de: {
+        title: "Post-Mortem: drei stille Fehler in einem Filmempfehlungssystem",
+        tags: ["Post-Mortem", "Empfehlungssysteme", "pandas", "scikit-learn"],
+        summary:
+          "Ein Merge, der Zeilen erfindet, ein Stemmer, der nie beim Modell ankommt, und eine 185-MB-Matrix, die kostenloses Hosting verhindert. Keiner der Fehler wirft eine Exception. Woran man sie erkennt und was die Behebung jeweils kostet.",
+        body: [
+          { h: "Ausgangslage & Engpass" },
+          { p: "Ein inhaltsbasiertes Empfehlungssystem auf dem Datensatz TMDB 5000. Jeder Film erhält einen Tag-String aus Handlung, Genres, Keywords, den drei Hauptdarstellern und der Regie. `CountVectorizer(max_features=5000, stop_words='english')` wandelt die Tags in Vektoren um, die Kosinus-Ähnlichkeit zwischen allen Paaren liefert zu jedem Titel die fünf ähnlichsten Filme, und eine Streamlit-App lädt die gespeicherte Filmliste und die Ähnlichkeitsmatrix." },
+          { p: "Die Empfehlungen wirken plausibel: Zu „Batman Begins“ kommen andere Batman- und Superheldenfilme. Genau das ist das Problem – keiner der folgenden Fehler wirft eine Exception oder liefert ein offensichtlich falsches Ergebnis." },
+          { h: "Analyse & Ursache" },
+          { p: "Jeder Fehler steckt in einer Zahl oder einer Zellreihenfolge, die das Notebook bereits zeigt:" },
+          {
+            list: [
+              "**Der Merge erzeugt Zeilen, die es nicht geben dürfte.** `tmdb_5000_movies.csv` enthält 4.803 Filme, der Merge mit der Credits-Datei über `title` liefert aber 4.809 Zeilen. Drei Titel kommen doppelt vor: „The Host“, „Batman“ und „Out of the Blue“. Ein Merge über einen nicht eindeutigen Schlüssel kombiniert jede Kopie mit beiden Credit-Zeilen; aus jedem Titel werden vier Zeilen, und zwei davon verbinden die Handlung des einen Films mit Besetzung und Regie des anderen. Nach dem Entfernen der drei Filme ohne Handlungstext bleiben 4.806 Zeilen – die falschen Paare eingeschlossen. Die App sucht Filme anschließend über den Titel und nimmt immer den ersten Treffer.",
+              "**Der Stemmer kommt nie beim Modell an.** Die Vektoren werden zuerst gebaut; der Porter-Stemmer läuft erst danach über die Tags, und `CountVectorizer` wird nicht erneut ausgeführt. „love“, „loved“ und „loving“ bleiben drei getrennte Features.",
+            ],
+          },
+          { lang: "python", file: "code.ipynb (cell order)", code: STEM_CODE },
+          {
+            list: [
+              "**Das Artefakt sprengt das Hosting.** Eine 4.806 × 4.806-Matrix aus 64-Bit-Floats belegt 184,8 MB. Das liegt über GitHubs Dateigrenze von 100 MB, daher steht `similarity.pkl` in der `.gitignore` und muss lokal erzeugt werden – und für die meisten kostenlosen Hosting-Angebote ist die Datei zu groß. Ein Deployment müsste sie beim Start neu berechnen oder aus externem Speicher laden.",
+            ],
+          },
+          { h: "Lösung & Abwägungen" },
+          { p: "Was von Anfang an funktioniert hat:" },
+          {
+            list: [
+              "**Namen als einzelne Tokens.** Aus `Sam Worthington` wird `SamWorthington`, damit zwei Schauspieler mit demselben Vornamen nicht als Treffer zählen.",
+              "**Vorberechnen, dann nachschlagen.** Eine Anfrage sortiert nur eine vorberechnete Zeile, statt Ähnlichkeiten live zu berechnen.",
+            ],
+          },
+          { p: "Noch offen – mit den Kosten der jeweiligen Lösung:" },
+          {
+            list: [
+              "**Über die TMDB-ID statt über den Titel mergen.** Beide Dateien enthalten sie, die erfundenen Zeilen verschwinden. Die App braucht dann die ID oder das Erscheinungsjahr, um gleichnamige Filme zu unterscheiden.",
+              "**Den Vectorizer nach dem Stemming erneut ausführen.** Eine Zeile Code, die aber das Vokabular und damit jede Empfehlung verändert – die Ergebnisse müssen danach neu geprüft werden.",
+              "**Nur die nächsten Nachbarn speichern.** Die 5 ähnlichsten Filme pro Film als 32-Bit-Indizes belegen rund 96 KB (4.806 × 5 × 4 Byte) statt 185 MB. Der Preis ist Flexibilität: 10 Empfehlungen anzeigen oder das Ähnlichkeitsmaß ändern heißt neu berechnen.",
+            ],
+          },
+          { note: "Fazit: Stille Fehler stecken in den Zahlen, die niemand prüft. Zeilenzahlen vor und nach jedem Merge und Dateigrößen vor jedem Commit zu vergleichen, deckt alle drei in Sekunden auf." },
+          { p: "Code: [Movie-Recommender-ML-Project auf GitHub](https://github.com/md-zaid-10/Movie-Recommender-ML-Project)" },
+        ],
+      },
+    },
+    {
+      slug: "hamlet-lstm-overfitting",
+      // Post-mortem written from the repo's README, notebooks and data (figures re-checked against them).
+      title: "Post-mortem: an LSTM that memorised Hamlet",
+      date: "2026-12-12", // the day this note was written; change it to the day you publish it
+      tags: ["Post-mortem", "LSTM", "TensorFlow", "Overfitting"],
+      summary:
+        "46% training accuracy, 5% validation accuracy, and a validation loss worse than guessing uniformly. Reading the gap, the early-stopping callback that was never connected, and what the deployed demo still does well.",
+      body: [
+        { h: "Context & bottleneck" },
+        { p: "HamletGPT is a next-word model trained on a single text: Shakespeare's “Hamlet” from the NLTK Gutenberg corpus, about 30,000 words. The Keras tokenizer finds 4,818 distinct words. Every line becomes a set of n-gram prefixes, pre-padded to 14 tokens; the first 13 are the input and the last one is the target. The model is a 100-dimensional embedding, two stacked LSTMs (150 and 100 units) with dropout 0.2, and a softmax over 4,818 words: 1,219,418 parameters. It runs as a Streamlit app." },
+        { p: "After 50 epochs the training accuracy reached about 46%; the validation accuracy stayed around 5%." },
+        { h: "Investigation & root cause" },
+        { p: "The epoch log shows the problem more clearly than the final accuracy. Over the last epochs the training loss keeps falling, from 2.63 to 2.45, while the validation loss keeps rising, from 11.27 to 11.70. The model improves on the sequences it has seen and gets worse on everything else." },
+        { p: "A reference point shows how far off that is. A model that spreads its probability evenly over all 4,818 words has a cross-entropy of ln 4818 ≈ 8.48. A validation loss of 11.7 is worse than that: on unseen text the model is not just wrong, it is confidently wrong." },
+        { p: "Three causes:" },
+        {
+          list: [
+            "**Too many parameters for the data.** 644 batches of 32 per epoch means about 20,600 training sequences for 1.2 million parameters, roughly 60 parameters per example.",
+            "**Early stopping was never applied.** The notebook defines an `EarlyStopping` callback, but `model.fit()` never receives it. All 50 epochs ran, and the saved model comes from the final epoch, after the validation loss had been rising.",
+            "**The split isn't reproducible.** `train_test_split` runs without a `random_state`, so every rerun evaluates on a different 20%.",
+          ],
+        },
+        { lang: "python", file: "experiments.ipynb", code: FIT_CODE },
+        { h: "Fix & trade-offs" },
+        { p: "What worked is the delivery. The app runs on Streamlit Community Cloud with `tensorflow-cpu` on Python 3.11, which keeps the install small enough for the free tier. It shows the top-k candidates with their probabilities and a temperature control for generation, and its output does sound like Shakespeare, because “Hamlet” is exactly what the model memorised. Asked to continue “To be or not to be”, it suggests “considered”." },
+        { p: "Not fixed yet, with the trade-off of each step:" },
+        {
+          list: [
+            "**Connect early stopping** with a patience of 3–5. Free, and it keeps the weights from before the validation loss climbs, but it only limits the damage; it adds no data.",
+            "**Train on more text**, for example all of Shakespeare's plays. This addresses the root cause; the cost is a larger vocabulary, a bigger output layer and longer training.",
+            "**More dropout or other regularisation.** Quick to try, but with one play as training data it can only slow memorisation down.",
+          ],
+        },
+        { note: "The deployed model is still the overfitted one. The README reports the 5% validation accuracy right next to the demo link, so the limitation is visible instead of hidden." },
+        { p: "Code: [HamletGPT-Next-Word-Prediction on GitHub](https://github.com/md-zaid-10/HamletGPT-Next-Word-Prediction)" },
+      ],
+      de: {
+        title: "Post-Mortem: ein LSTM, das „Hamlet“ auswendig gelernt hat",
+        tags: ["Post-Mortem", "LSTM", "TensorFlow", "Overfitting"],
+        summary:
+          "46 % Trainingsgenauigkeit, 5 % Validierungsgenauigkeit und ein Validierungs-Loss, der schlechter ist als gleichverteiltes Raten. Wie sich die Lücke lesen lässt, warum Early Stopping nie aktiv war und was die Demo trotzdem gut kann.",
+        body: [
+          { h: "Ausgangslage & Engpass" },
+          { p: "HamletGPT ist ein Modell zur Wortvorhersage, trainiert auf einem einzigen Text: Shakespeares „Hamlet“ aus dem NLTK-Gutenberg-Korpus, rund 30.000 Wörter. Der Keras-Tokenizer findet 4.818 verschiedene Wörter. Jede Zeile wird zu einer Reihe von N-Gramm-Präfixen, vorne auf 14 Tokens aufgefüllt; die ersten 13 sind die Eingabe, das letzte ist das Ziel. Das Modell besteht aus einem 100-dimensionalen Embedding, zwei gestapelten LSTMs (150 und 100 Units) mit Dropout 0,2 und einem Softmax über 4.818 Wörter: 1.219.418 Parameter. Es läuft als Streamlit-App." },
+          { p: "Nach 50 Epochen lag die Trainingsgenauigkeit bei rund 46 %, die Validierungsgenauigkeit bei etwa 5 %." },
+          { h: "Analyse & Ursache" },
+          { p: "Das Epochen-Log zeigt das Problem deutlicher als die Endgenauigkeit. In den letzten Epochen sinkt der Trainings-Loss weiter von 2,63 auf 2,45, während der Validierungs-Loss von 11,27 auf 11,70 steigt. Das Modell wird auf bekannten Sequenzen besser und auf allem anderen schlechter." },
+          { p: "Ein Referenzwert zeigt, wie weit das danebenliegt. Ein Modell, das seine Wahrscheinlichkeit gleichmäßig auf alle 4.818 Wörter verteilt, hat eine Kreuzentropie von ln 4818 ≈ 8,48. Ein Validierungs-Loss von 11,7 liegt darüber: Auf ungesehenem Text liegt das Modell nicht nur falsch, es ist sich dabei auch noch sicher." },
+          { p: "Drei Ursachen:" },
+          {
+            list: [
+              "**Zu viele Parameter für zu wenig Daten.** 644 Batches à 32 pro Epoche ergeben rund 20.600 Trainingssequenzen für 1,2 Millionen Parameter – etwa 60 Parameter pro Beispiel.",
+              "**Early Stopping war nie aktiv.** Das Notebook definiert einen `EarlyStopping`-Callback, übergibt ihn aber nie an `model.fit()`. Alle 50 Epochen liefen durch, und das gespeicherte Modell stammt aus der letzten Epoche, nachdem der Validierungs-Loss bereits gestiegen war.",
+              "**Der Split ist nicht reproduzierbar.** `train_test_split` läuft ohne `random_state`, jede Wiederholung evaluiert also auf anderen 20 %.",
+            ],
+          },
+          { lang: "python", file: "experiments.ipynb", code: FIT_CODE },
+          { h: "Lösung & Abwägungen" },
+          { p: "Funktioniert hat die Auslieferung. Die App läuft auf Streamlit Community Cloud mit `tensorflow-cpu` unter Python 3.11; das hält die Installation klein genug für die kostenlose Stufe. Sie zeigt die Top-k-Kandidaten mit Wahrscheinlichkeiten und einen Temperatur-Regler für die Textgenerierung, und die Ausgaben klingen tatsächlich nach Shakespeare – denn genau „Hamlet“ hat das Modell auswendig gelernt. Auf „To be or not to be“ schlägt es „considered“ vor." },
+          { p: "Noch nicht behoben – mit der Abwägung zu jedem Schritt:" },
+          {
+            list: [
+              "**Early Stopping anschließen**, mit einer Patience von 3–5. Kostet nichts und behält die Gewichte von vor dem Anstieg des Validierungs-Loss, begrenzt aber nur den Schaden; mehr Daten bringt es nicht.",
+              "**Auf mehr Text trainieren**, etwa auf allen Stücken Shakespeares. Das behebt die eigentliche Ursache; der Preis sind ein größeres Vokabular, eine größere Ausgabeschicht und längeres Training.",
+              "**Mehr Dropout oder andere Regularisierung.** Schnell ausprobiert, kann bei einem einzigen Stück als Trainingsdaten das Auswendiglernen aber nur verlangsamen.",
+            ],
+          },
+          { note: "Das ausgelieferte Modell ist weiterhin das überangepasste. Die README nennt die 5 % Validierungsgenauigkeit direkt neben dem Demo-Link – die Einschränkung ist sichtbar statt versteckt." },
+          { p: "Code: [HamletGPT-Next-Word-Prediction auf GitHub](https://github.com/md-zaid-10/HamletGPT-Next-Word-Prediction)" },
+        ],
+      },
+    },
     {
       slug: "tracing-multi-turn-rag",
       draft: true, // hidden on the site: review the text, set the real date, then delete this line
@@ -932,7 +1202,7 @@ const i18n = {
 
     "hero.contact": "Get in touch",
     "hero.copied": "Copied!",
-    "hero.copyTip": "Copy {email}",
+    "brand.aria": "{name}, back to top",
     "hero.cv": "Resume / CV",
     "hero.download": "Download CV",
     "hv.tag": "Architecture",
@@ -991,7 +1261,7 @@ const i18n = {
     "stack.showAll": "Show all {n} tools",
 
     "writing.title": "Engineering notes",
-    "writing.lede": "Write-ups from my projects and research: what worked, what broke and why.",
+    "writing.lede": "Post-mortems from my projects: the system and what went wrong, how the cause was found, and the fix with its trade-offs.",
     "writing.langNote": "",
     "writing.count": { one: "{n} note", other: "{n} notes" },
     "writing.min": "{n} min read",
@@ -1041,6 +1311,10 @@ const i18n = {
     "pal.kw": "",
 
     "toast.emailCopied": "Email copied to clipboard",
+    "contact.popLabel": "Email address",
+    "contact.copyAddress": "Copy address",
+    "contact.copiedStatus": "Email address copied to the clipboard.",
+    "contact.copyFailed": "Couldn’t copy automatically. The address is selected: press Ctrl+C or ⌘C.",
     "toast.openMail": "Open mail app",
     "toast.linkCopied": "Link copied to clipboard",
     "code.copy": "Copy",
@@ -1118,7 +1392,7 @@ const i18n = {
 
     "hero.contact": "Kontakt aufnehmen",
     "hero.copied": "Kopiert!",
-    "hero.copyTip": "{email} kopieren",
+    "brand.aria": "{name}, zurück nach oben",
     "hero.cv": "Lebenslauf",
     "hero.download": "Herunterladen",
     "hv.tag": "Architektur",
@@ -1177,7 +1451,7 @@ const i18n = {
     "stack.showAll": "Alle {n} Tools anzeigen",
 
     "writing.title": "Technische Notizen",
-    "writing.lede": "Notizen aus meinen Projekten und meiner Forschung: was funktioniert hat, was nicht – und warum.",
+    "writing.lede": "Post-Mortems aus meinen Projekten: das System und was schiefging, wie die Ursache gefunden wurde, und die Lösung mit ihren Abwägungen.",
     "writing.langNote": "Die Beiträge sind auf Englisch.",
     "writing.count": { one: "{n} Notiz", other: "{n} Notizen" },
     "writing.min": "{n} Min. Lesezeit",
@@ -1227,6 +1501,10 @@ const i18n = {
     "pal.kw": "projekte erfahrung ausbildung lebenslauf kontakt design hell dunkel sprache",
 
     "toast.emailCopied": "E-Mail-Adresse kopiert",
+    "contact.popLabel": "E-Mail-Adresse",
+    "contact.copyAddress": "Adresse kopieren",
+    "contact.copiedStatus": "E-Mail-Adresse in die Zwischenablage kopiert.",
+    "contact.copyFailed": "Automatisches Kopieren nicht möglich. Die Adresse ist markiert: Strg+C oder ⌘C drücken.",
     "toast.openMail": "Mail-App öffnen",
     "toast.linkCopied": "Link kopiert",
     "code.copy": "Kopieren",
@@ -1892,11 +2170,26 @@ mark.todo {
   font-family: var(--font-mono); font-size: 0.78em; font-weight: 500; line-height: 1.6; letter-spacing: 0; white-space: nowrap;
 }
 html[data-theme="light"] mark.todo { color: #7d5a00; border-color: #b8860b; background: rgba(184, 134, 11, 0.08); }
-.btn-swap { display: inline-grid; }
-.btn-swap > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; transition: opacity 200ms var(--ease), transform 300ms var(--ease); }
-.btn-swap > .is-done { opacity: 0; transform: translateY(6px); }
-.btn.is-copied .btn-swap > .is-idle { opacity: 0; transform: translateY(-6px); }
-.btn.is-copied .btn-swap > .is-done { opacity: 1; transform: none; }
+/* "Get in touch" panel: opens under the button with the address, a mailto link and a copy button */
+.contact-pop-wrap { position: relative; display: inline-flex; }
+.contact-pop-chev { transition: transform 200ms var(--ease); }
+#cta-contact[aria-expanded="true"] .contact-pop-chev { transform: rotate(180deg); }
+.contact-pop {
+  position: absolute; z-index: 30; top: calc(100% + 10px); left: 0;
+  width: max-content; max-width: min(380px, calc(100vw - 2rem)); padding: 14px 14px 12px; border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 97%, transparent);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  border: 1px solid var(--header-line); box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.5);
+  animation: panelIn 200ms var(--ease-header);
+}
+.contact-pop[hidden] { display: none; }
+.contact-pop-label { margin: 0; font-size: 12px; color: var(--text-3); }
+.contact-pop-email { margin: 4px 0 12px; font-size: 14px; color: var(--text); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.contact-pop-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
+.contact-pop-status { margin: 10px 0 0; min-height: 18px; font-size: 12.5px; color: var(--text-2); }
+.contact-pop-status:empty { min-height: 0; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .contact-pop, .contact-pop-chev { animation: none; transition: none; } }
 
 /* ==========================================================================
    Sections
@@ -2598,7 +2891,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
           <a class="nav-link" href="#experience" data-nav="experience" data-i18n="nav.experience">Experience</a>
           <a class="nav-link" href="#writing" data-nav="writing" data-i18n="nav.writing">Writing</a>
         </div>
-        <button class="cmdk-trigger" id="cmdk-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
+        <button class="cmdk-trigger" id="cmdk-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="dlg-palette" aria-keyshortcuts="Meta+K Control+K">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <span class="cmdk-label" data-i18n="search">Search</span>
           <kbd class="mod-key" aria-hidden="true">⌘K</kbd>
@@ -2620,7 +2913,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
       </nav>
     </div>
   </header>
-  <div class="nav-panel" id="nav-panel" hidden>
+  <div class="nav-panel" id="nav-panel" hidden inert aria-hidden="true">
     <nav class="nav-panel-links" aria-label="Menu" data-i18n-attr="aria-label:nav.menu">
       <a class="nav-link" href="#work" data-nav="work" data-i18n="nav.work">Work</a>
       <a class="nav-link" href="#experience" data-nav="experience" data-i18n="nav.experience">Experience</a>
@@ -2651,12 +2944,19 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
         <p class="hero-headline" id="hero-headline" style="--d:2"></p>
         <p class="hero-intro" id="hero-intro" style="--d:3"></p>
         <div class="hero-actions" style="--d:4">
-          <button class="btn btn-primary" type="button" id="cta-contact" data-action="copy-email">
-            <span class="btn-swap">
-              <span class="is-idle" data-icon="mail"><span data-i18n="hero.contact">Get in touch</span></span>
-              <span class="is-done" data-icon="check" aria-hidden="true"><span data-i18n="hero.copied">Copied!</span></span>
-            </span>
-          </button>
+          <div class="contact-pop-wrap" id="contact-pop-wrap">
+            <button class="btn btn-primary" type="button" id="cta-contact" aria-expanded="false" aria-controls="contact-pop" data-icon-before="mail"><span data-i18n="hero.contact">Get in touch</span><svg class="icon contact-pop-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <!-- Opened by #cta-contact (setupContactPop): the address as text, a mailto link and a copy button -->
+            <div class="contact-pop" id="contact-pop" role="group" aria-labelledby="contact-pop-label" hidden inert>
+              <p class="contact-pop-label" id="contact-pop-label" data-i18n="contact.popLabel">Email address</p>
+              <p class="contact-pop-email mono" id="contact-pop-email"></p>
+              <div class="contact-pop-actions">
+                <a class="btn btn-primary btn-sm" id="contact-pop-mail" data-icon-before="mail"><span data-i18n="contact.email">Email me</span></a>
+                <button class="btn btn-secondary btn-sm" type="button" id="contact-pop-copy" data-icon-before="copy"><span data-i18n="contact.copyAddress">Copy address</span></button>
+              </div>
+              <p class="contact-pop-status" id="contact-pop-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
           <button class="btn btn-secondary" type="button" data-action="open-cv" aria-haspopup="dialog" data-icon-before="file"><span data-i18n="hero.cv">Resume / CV</span></button>
           <a class="btn btn-ghost btn-download" id="cv-download" download hidden data-icon-before="download"><span data-i18n="hero.download">Download CV</span> <span class="mono">(PDF)</span></a>
           <div class="socials" id="hero-socials"></div>
@@ -2733,7 +3033,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
           <h2 class="section-title" id="writing-title" data-i18n="writing.title">Engineering notes</h2>
           <span class="section-aside" id="writing-aside"></span>
         </div>
-        <p class="section-lede" data-i18n="writing.lede">Write-ups from my projects and research: what worked, what broke and why.</p>
+        <p class="section-lede" data-i18n="writing.lede">Post-mortems from my projects: the system and what went wrong, how the cause was found, and the fix with its trade-offs.</p>
         <p class="section-note" data-i18n="writing.langNote"></p>
         <ul class="posts" id="post-list"></ul>
       </section>
@@ -2765,7 +3065,7 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
 </div>
 
 
-<dialog class="dlg-palette" id="dlg-palette" aria-label="Command menu" data-i18n-attr="aria-label:pal.dialog">
+<dialog class="dlg-palette" id="dlg-palette" aria-label="Command menu" data-i18n-attr="aria-label:pal.dialog" inert>
   <div class="panel pal" tabindex="-1">
     <div class="pal-input-row">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -2781,9 +3081,9 @@ dialog.dlg-palette.is-closing .panel { animation: palOut 140ms ease forwards; }
     </div>
   </div>
 </dialog>
-<dialog class="dlg-drawer" id="dlg-project" aria-labelledby="cs-title"></dialog>
-<dialog class="dlg-center" id="dlg-reader" aria-labelledby="rd-title"></dialog>
-<dialog class="dlg-center dlg-cv" id="dlg-cv" aria-label="Resume preview" data-i18n-attr="aria-label:cv.dialog"></dialog>
+<dialog class="dlg-drawer" id="dlg-project" aria-labelledby="cs-title" inert></dialog>
+<dialog class="dlg-center" id="dlg-reader" aria-labelledby="rd-title" inert></dialog>
+<dialog class="dlg-center dlg-cv" id="dlg-cv" aria-label="Resume preview" data-i18n-attr="aria-label:cv.dialog" inert></dialog>
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
@@ -3052,6 +3352,9 @@ function L(obj, field) {
 const term = (name) => (LANG !== "en" && i18n[LANG].terms?.[name]) || name;
 /** lang="en" for English-only content shown on the German page (screen readers switch pronunciation). */
 const enAttr = () => (LANG === "en" ? "" : ' lang="en"');
+/** Notes: does this one have a German version? If not, it is marked lang="en" on the German page. */
+const postHasDe = (post) => Boolean(post.de?.body?.length);
+const postAttr = (post) => (LANG !== "en" && postHasDe(post) ? "" : enAttr());
 /** "Dieser Beitrag ist auf Englisch." at the top of English-only dialogs (empty in English). */
 const langNote = () => (t("note.english") ? `<p class="lang-note">${icon("globe")}<span>${esc(t("note.english"))}</span></p>` : "");
 
@@ -3106,7 +3409,7 @@ function fmtDuration(months) {
 /** ~200 wpm for technical prose; each code line counts as five words, figures as 30. */
 function readTime(post) {
   let words = 0;
-  for (const b of post.body) {
+  for (const b of L(post, "body")) {
     const text = b.p || b.h || b.note || (b.list ? b.list.join(" ") : "");
     if (text) words += plain(text).split(/\s+/).filter(Boolean).length;
     if (b.code) words += b.code.split("\n").length * 5;
@@ -3492,7 +3795,9 @@ function renderShellText() {
   // A pill and the punctuation right after it stay together, so a line never starts with a comma.
   $("#hero-intro").innerHTML = esc(L(p, "intro")).replace(/\{([^}]+)\}([,.;:!?]?)/g, (_, name, punct) =>
     punct ? `<span class="nowrap">${techPill(name)}${punct}</span>` : techPill(name));
-  $("#cta-contact").setAttribute("data-tip", t("hero.copyTip", { email: c.email }));
+  $("#brand").setAttribute("aria-label", t("brand.aria", { name: p.name }));
+  $("#contact-pop-email").textContent = c.email;
+  $("#contact-pop-mail").href = `mailto:${c.email}`;
   $("#hero-socials").innerHTML = socialLinks();
   $("#footer-socials").innerHTML = socialLinks();
 }
@@ -3912,12 +4217,15 @@ function renderLanguages() {
 function renderWriting() {
   if (!$("#writing")) return; // no published notes: the section was removed in renderShell()
   $("#writing-aside").textContent = t("writing.count", { n: POSTS.length });
+  // "Die Beiträge sind auf Englisch." only while some note has no German version
+  const langNoteEl = $("#writing .section-note");
+  if (langNoteEl) langNoteEl.textContent = POSTS.every(postHasDe) ? "" : t("writing.langNote");
   $("#post-list").innerHTML = POSTS.map((p) => `
     <li><button class="post-row" type="button" data-open-post="${esc(p.slug)}" aria-haspopup="dialog">
       <time class="post-date" datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>
-      <span class="post-title"${enAttr()}>${esc(p.title)}</span>
+      <span class="post-title"${postAttr(p)}>${esc(L(p, "title"))}</span>
       <span class="post-meta">${esc(t("writing.min", { n: readTime(p) }))}${icon("arrowRight")}</span>
-      <span class="post-summary"${enAttr()}>${esc(p.summary)}</span>
+      <span class="post-summary"${postAttr(p)}>${esc(L(p, "summary"))}</span>
     </button></li>`).join("");
 }
 
@@ -3966,7 +4274,7 @@ function caseStudyHTML(p) {
 }
 
 function postBodyHTML(post) {
-  return post.body.map((b) => {
+  return L(post, "body").map((b) => {
     if (b.h) return `<h2>${inline(b.h)}</h2>`;
     if (b.p) return `<p>${inline(b.p)}</p>`;
     if (b.note) return `<p class="note">${inline(b.note)}</p>`;
@@ -3985,17 +4293,17 @@ function readerHTML(post) {
   return `<div class="panel panel-scroll" tabindex="-1">
     ${dlgBar(`<span>${esc(t("rd.label"))}</span>`, "pen", extra, t("rd.close"), { progress: true })}
     <article class="rd">
-      ${langNote()}
+      ${postHasDe(post) ? "" : langNote()}
       <header class="rd-head">
         <div class="eyebrow"><time datetime="${esc(post.date)}">${esc(fmtDate(post.date))}</time><span class="dot-sep" aria-hidden="true"></span><span>${esc(t("writing.min", { n: readTime(post) }))}</span></div>
-        <h2 class="rd-title" id="rd-title"${enAttr()}>${esc(post.title)}</h2>
-        <p class="rd-summary"${enAttr()}>${esc(post.summary)}</p>
-        ${tagList(post.tags)}
+        <h2 class="rd-title" id="rd-title"${postAttr(post)}>${esc(L(post, "title"))}</h2>
+        <p class="rd-summary"${postAttr(post)}>${esc(L(post, "summary"))}</p>
+        ${tagList(L(post, "tags"))}
       </header>
-      <div class="prose"${enAttr()}>${postBodyHTML(post)}</div>
+      <div class="prose"${postAttr(post)}>${postBodyHTML(post)}</div>
       ${prev || next ? `<nav class="pager-row" aria-label="${esc(t("rd.more"))}">
-        ${prev ? `<button class="pager prev" type="button" data-nav-post="${esc(prev.slug)}"><small>${icon("arrowLeft")}${esc(t("rd.older"))}</small><span${enAttr()}>${esc(prev.title)}</span></button>` : ""}
-        ${next ? `<button class="pager next" type="button" data-nav-post="${esc(next.slug)}"><small>${esc(t("rd.newer"))}${icon("arrowRight")}</small><span${enAttr()}>${esc(next.title)}</span></button>` : ""}
+        ${prev ? `<button class="pager prev" type="button" data-nav-post="${esc(prev.slug)}"><small>${icon("arrowLeft")}${esc(t("rd.older"))}</small><span${postAttr(prev)}>${esc(L(prev, "title"))}</span></button>` : ""}
+        ${next ? `<button class="pager next" type="button" data-nav-post="${esc(next.slug)}"><small>${esc(t("rd.newer"))}${icon("arrowRight")}</small><span${postAttr(next)}>${esc(L(next, "title"))}</span></button>` : ""}
       </nav>` : ""}
     </article>
   </div>`;
@@ -4045,7 +4353,9 @@ const Dialogs = {
     this.current = dlg;
     dlg._onClose = onClose;
     dlg.classList.remove("is-closing");
+    dlg.inert = false;
     if (!dlg.open) dlg.showModal();
+    $$(`[aria-controls="${dlg.id}"]`).forEach((b) => b.setAttribute("aria-expanded", "true"));
     document.documentElement.style.overflow = "hidden";
     setDiagramPlaying(dlg, true);
     (focus || $(".panel", dlg))?.focus({ preventScroll: true });
@@ -4066,6 +4376,8 @@ const Dialogs = {
   cleanup(dlg) {
     dlg.classList.remove("is-closing");
     setDiagramPlaying(dlg, false);
+    if (!dlg.open) dlg.inert = true; // closed dialogs stay out of the tab order and the accessibility tree
+    $$(`[aria-controls="${dlg.id}"]`).forEach((b) => b.setAttribute("aria-expanded", "false"));
     if (this.current !== dlg) return;
     this.current = null;
     document.documentElement.style.overflow = "";
@@ -4148,20 +4460,26 @@ function toast(message, { iconName = "check", action } = {}) {
   setTimeout(() => { el.classList.add("is-out"); setTimeout(() => el.remove(), 220); }, 2600);
 }
 
-async function copyText(text) {
+/** Clipboard API first; otherwise a hidden textarea inside `host` (so a popover doesn't lose focus and
+    close), after which keyboard focus goes back to whatever had it. */
+async function copyText(text, host) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
   } catch (e) {
+    const prev = document.activeElement;
     const ta = document.createElement("textarea");
     ta.value = text;
     ta.setAttribute("readonly", "");
+    ta.setAttribute("aria-hidden", "true");
+    ta.tabIndex = -1;
     ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
-    (Dialogs.current || document.body).appendChild(ta);
+    (host || Dialogs.current || document.body).appendChild(ta);
     ta.select();
     let ok = false;
     try { ok = document.execCommand("copy"); } catch (err) {}
     ta.remove();
+    if (prev && prev !== document.body && prev.isConnected) prev.focus({ preventScroll: true });
     return ok;
   }
 }
@@ -4170,10 +4488,6 @@ async function copyEmail() {
   const email = D.contact.email;
   if (await copyText(email)) {
     toast(t("toast.emailCopied"), { action: { href: `mailto:${email}`, label: t("toast.openMail") } });
-    const btn = $("#cta-contact");
-    btn.classList.add("is-copied");
-    clearTimeout(btn._t);
-    btn._t = setTimeout(() => btn.classList.remove("is-copied"), 1800);
   } else {
     window.location.href = `mailto:${email}`;
   }
@@ -4360,7 +4674,7 @@ const Palette = {
       c.github && { group: "actions", label: t("pal.github"), icon: "github", hint: "↗", keywords: kw("code repositories profile", "profil"), run: () => window.open(c.github, "_blank", "noopener") },
       c.linkedin && { group: "actions", label: t("pal.linkedin"), icon: "linkedin", hint: "↗", keywords: kw("profile network", "profil netzwerk"), run: () => window.open(c.linkedin, "_blank", "noopener") },
       { group: "actions", label: t("pal.mail"), icon: "mail", keywords: kw("contact mailto", "kontakt"), run: () => (window.location.href = `mailto:${c.email}`) },
-      ...POSTS.map((p) => ({ group: "writing", label: p.title, lang: "en", icon: "pen", hint: t("writing.minShort", { n: readTime(p) }), keywords: kw(`${p.tags.join(" ")} note article blog`, "notiz beitrag"), opens: true, run: () => openPost(p.slug) })),
+      ...POSTS.map((p) => ({ group: "writing", label: L(p, "title"), lang: postHasDe(p) ? undefined : "en", icon: "pen", hint: t("writing.minShort", { n: readTime(p) }), keywords: kw(`${p.tags.join(" ")} note article blog`, "notiz beitrag"), opens: true, run: () => openPost(p.slug) })),
     ].filter(Boolean);
   },
   render() {
@@ -4480,24 +4794,71 @@ function setupScrollEffects() {
   $$(".section").forEach((s) => { s.classList.add("reveal"); reveal.observe(s); });
 }
 
-/* Phone menu (< 640px): a disclosure button with the dropdown panel right after the header in the DOM,
-   so Tab moves from the button into the links. Closes on Escape (focus back to the button), a click
-   outside, choosing a link, opening the command menu, or widening the window past the phone layout. */
-function setNavPanel(open, { focusButton = false } = {}) {
+/* Phone menu (< 640px): a disclosure button with the dropdown panel right after the header in the DOM.
+   Opening moves focus to the first link. While closed the panel is hidden, inert and aria-hidden, so
+   neither Tab nor a screen reader reaches its duplicate links and toggles. Closes on Escape (focus back
+   to the button), a click outside, Tab past its last control, choosing a link, opening the command
+   menu, or widening the window past the phone layout. */
+function setNavPanel(open, { focusButton = false, focusFirst = false } = {}) {
   const btn = $("#menu-btn"), panel = $("#nav-panel");
   if (!btn || !panel || panel.hidden === !open) return;
   panel.hidden = !open;
+  panel.inert = !open;
+  open ? panel.removeAttribute("aria-hidden") : panel.setAttribute("aria-hidden", "true");
   btn.setAttribute("aria-expanded", String(open));
+  if (open && focusFirst) $(".nav-link, button", panel)?.focus();
   if (!open && focusButton) btn.focus();
 }
 function setupMenu() {
   const btn = $("#menu-btn"), panel = $("#nav-panel");
   if (!btn || !panel) return;
-  btn.addEventListener("click", () => setNavPanel(panel.hidden));
+  btn.addEventListener("click", () => setNavPanel(panel.hidden, { focusFirst: true }));
   panel.addEventListener("click", (e) => { if (e.target.closest(".nav-link")) setNavPanel(false); });
+  panel.addEventListener("focusout", (e) => { if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== btn) setNavPanel(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) setNavPanel(false, { focusButton: true }); });
   document.addEventListener("pointerdown", (e) => { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) setNavPanel(false); });
   window.matchMedia("(min-width: 640px)").addEventListener?.("change", (e) => { if (e.matches) setNavPanel(false); });
+}
+
+/* "Get in touch": a disclosure button that opens a small panel with the address as selectable text,
+   a mailto link and a copy button. The status line is a polite live region, so screen readers hear
+   "copied". Opening moves focus to the first action; Escape closes and returns focus to the button;
+   a click outside or Tab past the panel closes it. */
+function setContactPop(open, { focusButton = false } = {}) {
+  const btn = $("#cta-contact"), pop = $("#contact-pop");
+  if (!btn || !pop || pop.hidden === !open) return;
+  pop.hidden = !open;
+  pop.inert = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  if (open) {
+    $("#contact-pop-status").textContent = "";
+    $("#contact-pop-mail").focus();
+  } else if (focusButton) btn.focus();
+}
+function setupContactPop() {
+  const btn = $("#cta-contact"), pop = $("#contact-pop"), wrap = $("#contact-pop-wrap");
+  if (!btn || !pop) return;
+  btn.addEventListener("click", () => setContactPop(pop.hidden));
+  $("#contact-pop-copy").addEventListener("click", async () => {
+    const ok = await copyText(D.contact.email, pop);
+    const status = $("#contact-pop-status"), label = $("#contact-pop-copy span");
+    status.textContent = "";
+    // A fresh text node after a tick, so a second copy is announced again.
+    setTimeout(() => { status.textContent = ok ? t("contact.copiedStatus") : t("contact.copyFailed"); }, 50);
+    if (ok) {
+      label.textContent = t("hero.copied");
+      clearTimeout(label._t);
+      label._t = setTimeout(() => (label.textContent = t("contact.copyAddress")), 2000);
+    } else {
+      const r = document.createRange();
+      r.selectNodeContents($("#contact-pop-email"));
+      getSelection().removeAllRanges();
+      getSelection().addRange(r);
+    }
+  });
+  wrap.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { e.stopPropagation(); setContactPop(false, { focusButton: true }); } });
+  wrap.addEventListener("focusout", (e) => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) setContactPop(false); });
+  document.addEventListener("pointerdown", (e) => { if (!pop.hidden && !wrap.contains(e.target)) setContactPop(false); });
 }
 
 function route() {
@@ -4543,6 +4904,7 @@ function setupEvents() {
   $$(".lang-opt").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
   $("#lang-toggle").addEventListener("click", toggleLang);
   setupMenu();
+  setupContactPop();
 
   const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   document.addEventListener("keydown", (e) => {
