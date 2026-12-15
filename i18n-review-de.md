@@ -91,7 +91,7 @@ architecture diagrams, and the PDF CV. The three published post-mortem notes are
 | `writing.min` | {n} min read | {n} Min. Lesezeit |  |
 | `writing.minShort` | {n} min | {n} Min. |  |
 | `contact.title` | Looking for an AI/ML working student? | KI/ML-Werkstudent gesucht? | Addresses no one directly; the German copy uses "Sie" or impersonal phrasing throughout. |
-| `contact.lineOpen` | I'm based in Cottbus. Send me the job description and I'll point you to the project closest to it. | Ich wohne in Cottbus. Schicken Sie mir die Stellenbeschreibung, und ich zeige Ihnen das Projekt, das am besten dazu passt. |  |
+| `contact.lineOpen` | I'm based in Berlin. Send me the job description and I'll point you to the project closest to it. | Ich wohne in Berlin. Schicken Sie mir die Stellenbeschreibung, und ich zeige Ihnen das Projekt, das am besten dazu passt. |  |
 | `contact.line` | Questions about a project, or an idea to discuss? I'd like to hear about it. | Fragen zu einem Projekt oder eine Idee? Ich freue mich über eine Nachricht. |  |
 | `contact.email` | Email me | E-Mail schreiben |  |
 | `contact.copyAria` | Copy {email} | {email} kopieren |  |
