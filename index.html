@@ -284,44 +284,44 @@ const PORTFOLIO_DATA = {
       },
     },
     {
-      slug: "end-to-end-ml-pipeline",
-      title: "End-to-End ML Pipeline",
-      year: "2025", // TODO: verify (estimated, not confirmed)
+      slug: "ml-pipeline-dvc-mlflow",
+      title: "ML Pipeline with DVC, MLflow & DagsHub",
+      year: "2026", // from the repo's commits and its MLflow runs (December 2026)
       categories: ["mlops", "ml"],
       diagram: "pipeline",
       summary:
-        "**Problem:** notebook-driven ML is hard to reproduce: data changes unnoticed and deployment means copying a model file by hand. **Built:** data versioning with DVC, experiment tracking with MLflow, a FastAPI inference endpoint in Docker, and CI/CD with GitHub Actions on every push.",
-      metric: "Automated CI/CD + DVC",
+        "**Problem:** experiments in notebooks are hard to reproduce: data, parameters and results drift apart between runs. **Built:** a three-stage DVC pipeline (preprocess → train → evaluate) for a random forest on the Pima Indians Diabetes data ({n:768} patients), with a 24-configuration grid search, MLflow tracking, and data, models and runs hosted on DagsHub. **Result:** `dvc repro` reruns only the stages whose inputs changed; the tuned model reaches about {pct:75} test accuracy (majority class: {pct:65.1}), and every run is public in MLflow.",
+      metric: "DVC + MLflow · DagsHub",
       de: {
         summary:
-          "**Problem:** ML aus Notebooks ist kaum reproduzierbar: Daten ändern sich unbemerkt, und das Deployment ist eine von Hand kopierte Modelldatei. **Umsetzung:** Datenversionierung mit DVC, Experiment-Tracking mit MLflow, ein FastAPI-Inferenz-Endpunkt in Docker und CI/CD mit GitHub Actions bei jedem Push.",
-        metric: "Automatisiertes CI/CD + DVC",
+          "**Problem:** Experimente in Notebooks sind schwer reproduzierbar: Daten, Parameter und Ergebnisse laufen zwischen den Läufen auseinander. **Umsetzung:** Eine dreistufige DVC-Pipeline (Preprocessing → Training → Evaluation) für einen Random Forest auf dem Pima-Indians-Diabetes-Datensatz ({n:768} Patientinnen), mit Grid Search über 24 Konfigurationen, Tracking in MLflow sowie Daten, Modellen und Läufen auf DagsHub. **Ergebnis:** `dvc repro` führt nur Stufen mit geänderten Eingaben erneut aus; das abgestimmte Modell erreicht rund {pct:75} Testgenauigkeit (Mehrheitsklasse: {pct:65.1}), und jeder Lauf ist öffentlich in MLflow einsehbar.",
+        metric: "DVC + MLflow · DagsHub",
       },
-      stack: ["MLflow", "DVC", "Docker", "FastAPI", "GitHub Actions"],
-      repo: "", // TODO: paste the repository URL once it is public (empty = no repo button or badge)
-      demo: null,
-      // TODO: verify this case study. Problem/architecture follow your project summary; the "decisions" were inferred, not confirmed.
+      stack: ["Python", "Scikit-learn", "Pandas", "DVC", "MLflow", "DagsHub"],
+      repo: "https://github.com/md-zaid-10/ML-Pipeline-with-DVC-MLFlow-DagsHub",
+      demo: null, // no app; the experiments are public in MLflow on DagsHub (linked in the case study)
+      // Case study written from the repo (README, dvc.yaml, params.yaml, src/) and its public MLflow runs on DagsHub.
       caseStudy: {
         problem:
-          "Notebook-driven ML decays quietly: data changes without anyone noticing, the best run can't be reproduced, and deployment is a manual copy of a model file. The aim was a pipeline where every deployed model traces back to the exact data, code and parameters that produced it, and where shipping a new model is a commit rather than a ritual.",
+          "Machine learning that lives in notebooks loses track of itself. Which data produced this model, with which parameters, and was the run before last week's change better or worse? The aim was a small but complete pipeline where data, code and parameters are versioned together, one command reproduces any result, and every experiment lands in a tracking server that others can open. The task: predict diabetes (`Outcome`) from eight clinical measurements in the Pima Indians Diabetes dataset of 768 patients, 268 of them diabetic.",
         architecture: [
-          ["Data ingestion", "Raw data is pulled and split into versioned train and test artefacts."],
-          ["Data validation", "Schema and column checks run before anything trains, and failures stop the pipeline."],
-          ["Training", "The model trains on parameters from config, and every run is logged to MLflow."],
-          ["Evaluation", "Metrics are computed and logged next to the model artefact for side-by-side comparison."],
-          ["Serving", "The trained model is exposed through a FastAPI prediction endpoint and packaged with Docker."],
-          ["CI/CD", "GitHub Actions runs tests and builds on every push; DVC versions the data and pipeline stages."],
+          ["Versioned data", "`data/raw/data.csv` is tracked by DVC through a small pointer file (`data.csv.dvc`, holding its MD5 hash). The file itself lives in a DVC remote on DagsHub and is fetched with `dvc pull`."],
+          ["Pipeline as code", "`dvc.yaml` declares the three stages with their dependencies, their parameters from `params.yaml` and their outputs. `dvc.lock` records the hash of every input and output, so `dvc repro` knows which stages are out of date."],
+          ["Preprocess", "`src/preprocess.py` reads its input and output paths from `params.yaml` and writes `data/processed/data.csv`."],
+          ["Train", "`src/train.py` holds out 20% of the data and runs `GridSearchCV` (3-fold) over 24 random-forest configurations: `n_estimators` 100/200, `max_depth` 5/10/None, `min_samples_split` 2/5 and `min_samples_leaf` 1/2."],
+          ["Track", "Inside one MLflow run, the script logs test accuracy, the best hyperparameters, the confusion matrix and the classification report to the MLflow server on DagsHub, registers the model as “Best Model” and saves it to `models/model.pkl`."],
+          ["Evaluate", "`src/evaluate.py` loads the saved model, predicts on the dataset and logs the accuracy to MLflow as a separate run."],
         ],
         decisions: [
-          ["Stages, not scripts", "Each stage declares its inputs and outputs in DVC, so only stages with changed dependencies re-run."],
-          ["MLflow as the ledger", "Parameters, metrics and artefacts are logged for every run, which makes comparisons and rollbacks explicit."],
-          ["Validation as a gate", "Training depends on validation, so a broken upstream file fails loudly instead of producing a worse model."],
-          ["The container is the deployment unit", "The same Docker image runs locally, in CI and in deployment."],
+          ["DVC next to Git", "Git versions the code; DVC versions the data and the model, which are too large or binary for Git, and knows which stage depends on which file."],
+          ["One hosted home for runs and data", "DagsHub provides both the DVC remote and an MLflow server, so experiments can be compared in a browser without running any infrastructure."],
+          ["Tuning inside the tracked run", "The grid search runs inside the MLflow run, so the winning parameters are logged together with the model they produced."],
+          ["Settings in params.yaml", "Paths and training settings live in one file that DVC tracks; changing a value marks the dependent stages as out of date."],
         ],
         outcomes: [
-          "Reproducible runs: data version, parameters and metrics tied together for every experiment.",
-          "Automated testing and versioned deployments through GitHub Actions and DVC.",
-          "A validated FastAPI endpoint serving predictions from the trained model.",
+          "A three-stage pipeline that reproduces with `dvc repro`, with the data and the model pulled from DagsHub by `dvc pull`.",
+          "About **75% test accuracy** for the tuned random forest (116 of 154 held-out patients in the latest finished run), against **65.1%** for always predicting “not diabetic”.",
+          "Every run, with its parameters and metrics, is public in the [MLflow UI on DagsHub](https://dagshub.com/md-zaid-10/ML_Pipeline.mlflow).",
         ],
       },
     },
@@ -1364,7 +1364,7 @@ const i18n = {
 
     "dg.rag": "Architecture: a follow-up question is rewritten into a standalone question using the session's chat history, matched against PDF chunks in Chroma, and answered by GPT-OSS 20B on Groq.",
     "dg.agent": "Architecture: a tool-calling agent on GPT-OSS 120B routes each question to Wikipedia, ArXiv or a FAISS retriever over the LangSmith docs, and loops on tool results until it can answer.",
-    "dg.pipeline": "Architecture: ingest, validate, train, evaluate and serve stages, with DVC data versioning, MLflow tracking and GitHub Actions CI.",
+    "dg.pipeline": "Architecture: raw data versioned with DVC flows through preprocess, train (grid search) and evaluate stages; runs and the registered model are tracked in MLflow on DagsHub, and dvc repro reruns only the stages whose inputs changed.",
     "dg.sequence": "Architecture: tokens are embedded, passed through recurrent LSTM or GRU cells, and a softmax predicts the next word.",
     "dg.ann": "Architecture: customer features are encoded and scaled, passed through dense layers of 64 and 32 units, and a sigmoid output gives the churn probability.",
     "dg.grounded": "Architecture: a question is matched against 7,770 NASA passages with keyword and embedding search, an LLM drafts a summary, and a checker withholds it unless every number and citation appears in NASA's text. Below, the flame map shows burn rates from labeled BASS-II steps across the tested oxygen range.",
@@ -1554,7 +1554,7 @@ const i18n = {
 
     "dg.rag": "Architektur: Eine Rückfrage wird mithilfe des Gesprächsverlaufs der Sitzung zu einer eigenständigen Frage umformuliert, mit PDF-Abschnitten in Chroma abgeglichen und von GPT-OSS 20B auf Groq beantwortet.",
     "dg.agent": "Architektur: Ein Tool-Calling-Agent auf GPT-OSS 120B leitet jede Frage an Wikipedia, ArXiv oder einen FAISS-Retriever über die LangSmith-Dokumentation weiter und wertet die Tool-Ergebnisse aus, bis er antworten kann.",
-    "dg.pipeline": "Architektur: Stufen für Datenaufnahme, Validierung, Training, Evaluation und Bereitstellung, mit Datenversionierung in DVC, Tracking in MLflow und CI über GitHub Actions.",
+    "dg.pipeline": "Architektur: Mit DVC versionierte Rohdaten durchlaufen die Stufen Preprocessing, Training (Grid Search) und Evaluation; Läufe und das registrierte Modell werden in MLflow auf DagsHub erfasst, und dvc repro führt nur Stufen mit geänderten Eingaben erneut aus.",
     "dg.sequence": "Architektur: Tokens werden eingebettet und durch rekurrente LSTM- oder GRU-Zellen geführt; ein Softmax sagt das nächste Wort vorher.",
     "dg.ann": "Architektur: Kundenmerkmale werden kodiert und skaliert, durch Dense-Schichten mit 64 und 32 Units geführt, und ein Sigmoid-Ausgang liefert die Abwanderungswahrscheinlichkeit.",
     "dg.grounded": "Architektur: Eine Frage wird per Stichwort- und Embedding-Suche mit 7.770 NASA-Passagen abgeglichen, ein LLM entwirft eine Zusammenfassung, und eine Prüfung hält sie zurück, wenn eine Zahl oder Quelle nicht in NASAs Text steht. Darunter zeigt die Flammenkarte Brennraten aus gelabelten BASS-II-Schritten über den getesteten Sauerstoffbereich.",
@@ -3577,22 +3577,22 @@ const DIAGRAMS = {
     ].join("");
   },
   pipeline(id) {
-    const xs = [8, 79, 150, 221, 292], labels = ["ingest", "validate", "train", "evaluate", "serve"];
+    const xs = [8, 79, 150, 221, 292], labels = ["raw data", "preprocess", "train", "evaluate", "model"];
     const out = [];
     for (let i = 0; i < 4; i++) out.push(dgEdge(id, `M${xs[i] + 58} 44 H${xs[i + 1] - 2}`, { em: true }));
     xs.forEach((x) => out.push(dgEdge(id, `M${x + 29} 58 V90`, { mute: true, arrow: false })));
     out.push(dgEdge(id, "M8 147 H350", { em: true }));
     out.push(dgFlow(`${id}-f1`, "M37 44 H321"), dgFlow(`${id}-f2`, "M8 147 H350"));
     out.push(dgPkt(`${id}-f1`, 2.8), dgPkt(`${id}-f1`, 2.8, 1.4), dgPkt(`${id}-f2`, 3.2, 0.5));
-    xs.forEach((x, i) => out.push(dgNode(x, 30, 58, 28, labels[i], { em: i === 2 })));
+    xs.forEach((x, i) => out.push(dgNode(x, 30, 58, 28, labels[i], i === 2 ? { em: true, sub: "grid ×24" } : {})));
     out.push(
-      dgNode(8, 90, 129, 24, "dvc · data versions", { dash: true }),
-      dgNode(150, 90, 129, 24, "mlflow · runs, metrics", { dash: true }),
-      dgNode(292, 90, 58, 24, "docker", { dash: true }),
-      dgText(8, 134, "CI · GITHUB ACTIONS", "t-mute", "start"),
-      dgNode(150, 140, 44, 14, "test", { small: true }),
-      dgNode(206, 140, 44, 14, "build", { small: true }),
-      dgNode(262, 140, 50, 14, "deploy", { small: true }),
+      dgNode(8, 90, 129, 24, "dvc · dagshub remote", { dash: true }),
+      dgNode(150, 90, 129, 24, "mlflow · dagshub", { dash: true }),
+      dgNode(292, 90, 58, 24, "registry", { dash: true }),
+      dgText(8, 134, "DVC REPRO · CHANGED STAGES ONLY", "t-mute", "start"),
+      dgNode(188, 140, 44, 14, "params", { small: true }),
+      dgNode(244, 140, 44, 14, "code", { small: true }),
+      dgNode(300, 140, 44, 14, "data", { small: true }),
     );
     return out.join("");
   },
@@ -4402,7 +4402,7 @@ const Dialogs = {
 const setHash = (hash) => history.replaceState(null, "", hash || location.pathname + location.search);
 
 // Old project links that were shared before a slug changed keep working.
-const PROJECT_SLUG_ALIASES = { "search-agent-langgraph": "agentic-search-engine" };
+const PROJECT_SLUG_ALIASES = { "search-agent-langgraph": "agentic-search-engine", "end-to-end-ml-pipeline": "ml-pipeline-dvc-mlflow" };
 function openProject(slug) {
   slug = PROJECT_SLUG_ALIASES[slug] || slug;
   const p = D.projects.find((x) => x.slug === slug);
